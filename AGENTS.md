@@ -94,6 +94,17 @@
 - Skill UI (`emotion-ui-ux`, `web-design-guidelines`) tetap wajib untuk
   task UI/UX sesuai bagian UI/UX Animation Standard: Emotion.
 
+### Skill Umum (Non-Accurate)
+| Kata kunci / konteks task | Skill |
+| --- | --- |
+| `$gitpush`, minta push perubahan ke remote, commit & push | `gitpush` |
+| "find a skill for X", "is there a skill that can...", "how do I do X" (kandidat fitur yang mungkin ada skillnya) | `find-skills` |
+- `gitpush` (`skills/gitpush/SKILL.md`): pull dulu dari branch aktif, analisis
+  perubahan, lalu commit + push ke branch aktif. Hentikan dan laporkan jika ada
+  merge conflict; jangan `--force` kecuali user eksplisit meminta.
+- `find-skills` (`skills/find-skills/SKILL.md`): cari dan install skill lewat
+  Skills CLI (`npx skills find/add`). Verifikasi kualitas (jumlah install,
+  sumber, star GitHub) sebelum merekomendasikan ke user.
 ## UI/UX Animation Standard: Emotion
 
 - **Emotion adalah standar WAJIB untuk semua styling dan animasi UI/UX**
