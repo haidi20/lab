@@ -15,6 +15,7 @@ API key dibaca dari environment JEROUTER_API_KEY atau file .env di root repo.
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import unittest
@@ -100,15 +101,56 @@ def ekstrak_content(body):
         return json.dumps(body, ensure_ascii=False)
 
 
+def status_error(obj):
+    status = obj.get('status') if isinstance(obj, dict) else None
+    if isinstance(status, int) and status >= 400:
+        return status
+    if isinstance(status, str) and status.isdigit() and int(status) >= 400:
+        return int(status)
+    return None
+
+
+def pesan_error(obj):
+    if not isinstance(obj, dict):
+        return None
+    error = obj.get('error')
+    if isinstance(error, dict):
+        return str(error.get('message') or error.get('code') or error)
+    if error:
+        return str(error)
+    kode = status_error(obj)
+    if kode is not None:
+        return str(obj.get('message') or obj.get('detail') or kode)
+    return None
+
+
+def objek_dari_teks(teks):
+    for baris in (teks or '').splitlines():
+        isi = baris.strip()
+        if isi.startswith('data:'):
+            isi = isi[5:].strip()
+        if not isi.startswith('{'):
+            continue
+        try:
+            obj, _ = json.JSONDecoder().raw_decode(isi)
+        except ValueError:
+            continue
+        if isinstance(obj, dict):
+            yield obj
+
+
+def ekor_error(teks):
+    cocok = re.search(r'\(reset after [^)]+\)', teks or '')
+    return ' ' + cocok.group(0) if cocok else ''
+
+
 def baca_json(response):
     try:
         return response.json()
     except ValueError:
-        teks = response.text or ''
-        akhir = teks.rfind('}')
-        if akhir == -1:
-            raise
-        return json.loads(teks[:akhir + 1])
+        for obj in objek_dari_teks(response.text or ''):
+            return obj
+        raise
 
 
 def tes_model(model=MODEL_DEFAULT, pertanyaan=PERTANYAAN_DEFAULT, api_key=None, timeout=60.0):
@@ -131,7 +173,39 @@ def tes_model(model=MODEL_DEFAULT, pertanyaan=PERTANYAAN_DEFAULT, api_key=None, 
 
     durasi = time.perf_counter() - mulai
     if response.status_code == 200:
-        body = baca_json(response)
+        teks = response.text or ''
+        try:
+            body = baca_json(response)
+        except ValueError:
+            body = None
+        if not isinstance(body, dict):
+            body = None
+        pesan = pesan_error(body) if body is not None else None
+        kode = status_error(body) if body is not None else None
+        if not pesan:
+            for obj in objek_dari_teks(teks):
+                pesan = pesan_error(obj)
+                if pesan:
+                    kode = status_error(obj)
+                    break
+        if pesan:
+            return {
+                'ok': False,
+                'status_code': kode or 200,
+                'model': model,
+                'url': CHAT_ENDPOINT,
+                'error': pesan + ekor_error(teks),
+                'durasi': durasi,
+            }
+        if body is None:
+            return {
+                'ok': False,
+                'status_code': 200,
+                'model': model,
+                'url': CHAT_ENDPOINT,
+                'error': teks or 'respons tidak dikenali',
+                'durasi': durasi,
+            }
         pilihan = body.get('choices') or [{}]
         return {
             'ok': True,
@@ -394,6 +468,51 @@ class TestRequest(unittest.TestCase):
         self.assertEqual(h['status_code'], 404)
         self.assertIn('model tidak ada', h['error'])
 
+    def test_http_200_body_status_error_tetap_gagal(self):
+        body = {
+            'status': 404,
+            'message': 'Upstream error. Contact support if this persists.',
+        }
+        r = self._response(status_code=200, body=body)
+        with mock.patch.dict(os.environ, {API_KEY_ENV: 'k'}, clear=True), \
+                mock.patch.object(requests, 'post', return_value=r):
+            h = tes_model()
+        self.assertFalse(h['ok'])
+        self.assertEqual(h['status_code'], 404)
+        self.assertIn('Upstream error', h['error'])
+    def test_http_200_body_error_dengan_ekor_reset_tetap_gagal(self):
+        text = json.dumps({
+            'status': 404,
+            'message': 'Upstream error. Contact support if this persists.',
+        }) + ' (reset after 22s), url: http://127.0.0.1:20128/v1/responses'
+        r = self._response(status_code=200, text=text)
+        with mock.patch.dict(os.environ, {API_KEY_ENV: 'k'}, clear=True), \
+                mock.patch.object(requests, 'post', return_value=r):
+            h = tes_model()
+        self.assertFalse(h['ok'])
+        self.assertEqual(h['status_code'], 404)
+        self.assertIn('Upstream error', h['error'])
+        self.assertIn('reset after 22s', h['error'])
+    def test_http_200_sse_error_event_tetap_gagal(self):
+        text = 'data: ' + json.dumps({
+            'status': 404,
+            'message': 'Upstream error. Contact support if this persists.',
+        }) + '\n\n'
+        r = self._response(status_code=200, text=text)
+        with mock.patch.dict(os.environ, {API_KEY_ENV: 'k'}, clear=True), \
+                mock.patch.object(requests, 'post', return_value=r):
+            h = tes_model()
+        self.assertFalse(h['ok'])
+        self.assertEqual(h['status_code'], 404)
+        self.assertIn('Upstream error', h['error'])
+    def test_http_200_body_bukan_json_dianggap_gagal(self):
+        r = self._response(status_code=200, text='bukan respons completion')
+        with mock.patch.dict(os.environ, {API_KEY_ENV: 'k'}, clear=True), \
+                mock.patch.object(requests, 'post', return_value=r):
+            h = tes_model()
+        self.assertFalse(h['ok'])
+        self.assertEqual(h['status_code'], 200)
+        self.assertIn('bukan respons completion', h['error'])
     def test_error_jaringan(self):
         with mock.patch.dict(os.environ, {API_KEY_ENV: 'k'}, clear=True), \
                 mock.patch.object(requests, 'post',
