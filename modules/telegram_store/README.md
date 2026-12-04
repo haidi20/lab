@@ -11,6 +11,8 @@ TELEGRAM_BOT_TOKEN=token-bot-telegram
 TELEGRAM_BOT_USERNAME=@hn_assistent_bot
 DIGIFLAZZ_USERNAME=username-digiflazz
 DIGIFLAZZ_API_KEY=api-key-digiflazz
+DIGIFLAZZ_DEVELOPMENT_KEY=development-key-dari-dashboard-sandbox
+DIGIFLAZZ_SANDBOX_USERNAME=username-akun-sandbox
 DIGIFLAZZ_TESTING=false
 STORE_MARKUP_PERCENT=0
 TRELLO_API_KEY=trello-api-key
@@ -91,4 +93,4 @@ pesan bahwa fitur belum tersedia.
 
 ## Catatan
 
-Transaksi memakai alur buyer Digiflazz: SKU produk dikirim ke Digiflazz dengan `ref_id` invoice internal. Harga jual bisa dinaikkan dengan `STORE_MARKUP_PERCENT`. Mode `DIGIFLAZZ_TESTING=true` hanya untuk pengujian sandbox Digiflazz.
+Transaksi memakai alur buyer Digiflazz: SKU produk dikirim ke Digiflazz dengan `ref_id` invoice internal. Harga jual bisa dinaikkan dengan `STORE_MARKUP_PERCENT`. Mode `DIGIFLAZZ_TESTING=true` hanya untuk pengujian sandbox Digiflazz. Sandbox memakai pasangan `DIGIFLAZZ_SANDBOX_USERNAME` + `DIGIFLAZZ_DEVELOPMENT_KEY` dan tidak pernah memakai `DIGIFLAZZ_API_KEY`; bila kredensial sandbox kosong, mode sandbox menolak aktif alih-alih diam-diam memakai kredensial production. Semua test real berjalan di sandbox (`DIGIFLAZZ_REAL_TESTS=1`) dan tidak menyentuh production.

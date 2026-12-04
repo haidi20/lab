@@ -17,18 +17,31 @@ class DigiflazzClient:
         base_url: str = "https://api.digiflazz.com",
         transport: Transport | None = None,
         development_key: str | None = None,
+        sandbox_username: str | None = None,
         timeout: float = 30,
     ) -> None:
         self.username = username
+        self.production_username = username
+        self.sandbox_username = sandbox_username or username
         self.production_key = api_key
-        self.development_key = development_key or api_key
+        self.development_key = development_key
         self.api_key = api_key
+        self.mode = "prod"
         self.base_url = base_url.rstrip("/")
         self.transport = transport or self._http_transport
         self.timeout = timeout
 
     def set_mode(self, mode: str) -> None:
-        self.api_key = self.production_key if mode == "prod" else self.development_key
+        if mode == "prod":
+            self.api_key = self.production_key
+            self.username = self.production_username
+            self.mode = "prod"
+            return
+        if not self.development_key:
+            raise RuntimeError("Kredensial sandbox Digiflazz belum diisi (DIGIFLAZZ_DEVELOPMENT_KEY)")
+        self.api_key = self.development_key
+        self.username = self.sandbox_username
+        self.mode = "sandbox"
 
     def _http_transport(self, method: str, url: str, payload: dict[str, object]) -> dict[str, object]:
         request = urllib.request.Request(
@@ -80,14 +93,16 @@ class DigiflazzClient:
 
     def price_list(self, code: str | None = None) -> list[dict[str, object]]:
         payload: dict[str, object] = {
-            "cmd": "price",
+            "cmd": "prepaid",
             "username": self.username,
-            "sign": self._sign("pricetype"),
+            "sign": self._sign("pricelist"),
         }
         if code:
             payload["code"] = code
         response = self._invoke("POST", f"{self.base_url}/v1/price-list", payload)
         data = response.get("data", [])
+        if isinstance(data, dict):
+            raise RuntimeError(str(data.get("message") or "Digiflazz menolak permintaan daftar harga."))
         return data if isinstance(data, list) else []
 
     def create_transaction(

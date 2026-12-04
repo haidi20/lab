@@ -77,3 +77,6 @@ def main() -> None:
     supervisor = Supervisor([sys.executable, "-m", "modules.telegram_store"], max_restarts=max_restarts)
     supervisor.configure(float(os.environ.get("TELEGRAM_STORE_HEALTHY_SECONDS", "60")))
     supervisor.run()
+
+if __name__ == "__main__":
+    main()

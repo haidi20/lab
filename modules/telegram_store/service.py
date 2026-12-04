@@ -86,12 +86,30 @@ class TelegramStoreService:
             parts.append(str(item.get(key, "")))
         return " ".join(parts).lower()
 
+    def _fresh_catalog_products(self) -> list[dict[str, object]]:
+        if self.catalog is None:
+            return []
+        get_fresh = getattr(self.catalog, "get_all_fresh", None)
+        if get_fresh is None:
+            return []
+        return get_fresh()
+
     def list_products(self, query: str = "", limit: int = 10) -> list[dict[str, object]]:
-        products = self.digiflazz.price_list()
-        if not products and self.catalog is not None:
-            products = self.catalog.get_all()
-        elif products and self.catalog is not None:
-            self.catalog.replace_all(products)
+        cached = self._fresh_catalog_products()
+        products = cached
+        provider_error: Exception | None = None
+        if not products:
+            try:
+                products = self.digiflazz.price_list()
+            except Exception as error:
+                provider_error = error
+                products = []
+            if products and self.catalog is not None:
+                self.catalog.replace_all(products)
+            elif self.catalog is not None:
+                products = self.catalog.get_all()
+        if not products and provider_error is not None:
+            raise provider_error
         needle = query.lower().strip()
         result: list[dict[str, object]] = []
         for item in products:

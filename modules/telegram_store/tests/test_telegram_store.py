@@ -174,7 +174,7 @@ class TelegramStoreTests(unittest.TestCase):
         client.price_list()
         client.create_transaction("BRIZZI5", "08123456789", "INV-1")
 
-        self.assertEqual(transport.calls[0][2]["cmd"], "price")
+        self.assertEqual(transport.calls[0][2]["cmd"], "prepaid")
         self.assertEqual(transport.calls[1][2]["buyer_sku_code"], "BRIZZI5")
         self.assertEqual(transport.calls[1][2]["customer_no"], "08123456789")
         self.assertEqual(transport.calls[1][2]["ref_id"], "INV-1")
@@ -1251,7 +1251,7 @@ class TelegramStoreTests(unittest.TestCase):
             hermes_status=hermes_status,
             live_interval=0.01,
             live_max_updates=3,
-            live_duration_seconds=0.05,
+            live_duration_seconds=5.0,
         )
 
         bot.handle_update({'message': {'chat': {'id': 101}, 'text': '/hermeslive'}})

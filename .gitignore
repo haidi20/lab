@@ -31,3 +31,4 @@ modules/inaproc/web/dist/
 
 # log shim CutadAI (run manual dari root repo)
 shim*.log
+modules/telegram_store/logs/

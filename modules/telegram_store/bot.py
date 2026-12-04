@@ -381,14 +381,22 @@ class TelegramStoreBot:
                 )
             elif command in {"produk", "product"}:
                 self.safe_send_message(chat_id, "⏳ <b>Memuat produk…</b>")
-                products = self.service.list_products(" ".join(args))
+                try:
+                    products = self.service.list_products(" ".join(args))
+                except Exception as error:
+                    self.send_message(chat_id, f"Daftar produk gagal dimuat: {error}")
+                    return
                 self._catalog_numbers[chat_id] = sorted(products, key=product_priority)
                 if not products:
                     self.send_message(chat_id, "Produk tidak ditemukan.")
                     return
                 self.send_message(chat_id, format_product_list(products), product_keyboard(products))
             elif command == "pilih":
-                matches = self.service.digiflazz.price_list(args[0])
+                try:
+                    matches = self.service.digiflazz.price_list(args[0])
+                except Exception as error:
+                    self.send_message(chat_id, f"Daftar produk gagal dimuat: {error}")
+                    return
                 if not matches:
                     self.send_message(chat_id, "Produk tidak ditemukan.")
                     return
@@ -498,11 +506,15 @@ class TelegramStoreBot:
                 self.service.testing = False
                 self.send_message(chat_id, "<b>Mode Production aktif.</b>\nSemua transaksi akan diproses nyata.")
             elif command == "sandbox":
+                try:
+                    self.service.digiflazz.set_mode("sandbox")
+                except RuntimeError as error:
+                    self.send_message(chat_id, f"<b>Mode Sandbox gagal diaktifkan.</b>\n{error}")
+                    return
                 self.mode = "sandbox"
                 self._selected_products.clear()
                 self._deposit_amounts.clear()
                 self._deposit_banks.clear()
-                self.service.digiflazz.set_mode("sandbox")
                 self.service.testing = True
                 self.send_message(chat_id, "<b>Mode Sandbox aktif.</b>\nTransaksi ditandai testing=True.")
             elif command == "bank":

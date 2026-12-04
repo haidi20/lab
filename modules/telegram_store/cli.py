@@ -49,7 +49,8 @@ def build_bot_from_env(
         digiflazz = DigiflazzClient(
             digiflazz_username,
             digiflazz_api_key,
-            development_key=digiflazz_development_key or digiflazz_api_key,
+            development_key=digiflazz_development_key or None,
+            sandbox_username=os.environ.get("DIGIFLAZZ_SANDBOX_USERNAME", "") or None,
         )
     else:
         digiflazz = UnconfiguredDigiflazzClient()

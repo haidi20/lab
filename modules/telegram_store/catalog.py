@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import time
 from pathlib import Path
 
 
@@ -37,3 +38,10 @@ class SQLiteProductCatalog:
     def get_all(self) -> list[dict[str, object]]:
         rows = self.connection.execute("SELECT payload FROM products ORDER BY buyer_sku_code").fetchall()
         return [dict(json.loads(row["payload"])) for row in rows]
+
+    def get_all_fresh(self) -> list[dict[str, object]]:
+        row = self.connection.execute("SELECT MAX(updated_at) FROM products").fetchone()
+        newest = row[0] if row is not None else None
+        if newest is None or time.time() - int(newest) > self.ttl_seconds:
+            return []
+        return self.get_all()
