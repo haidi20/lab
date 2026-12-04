@@ -392,21 +392,24 @@ class TelegramStoreBot:
                     return
                 self.send_message(chat_id, format_product_list(products), product_keyboard(products))
             elif command == "pilih":
+                if not args:
+                    self.send_message(chat_id, "Format: /pilih <SKU>")
+                    return
                 try:
-                    matches = self.service.digiflazz.price_list(args[0])
+                    product = self.service.find_product(args[0])
+                except ValueError as error:
+                    self.send_message(chat_id, str(error))
+                    return
                 except Exception as error:
                     self.send_message(chat_id, f"Daftar produk gagal dimuat: {error}")
                     return
-                if not matches:
-                    self.send_message(chat_id, "Produk tidak ditemukan.")
-                    return
-                product = matches[0]
                 self._selected_products[chat_id] = product
+                harga = int(product.get("sale_price", product.get("price", 0)))
                 self.send_message(
                     chat_id,
                     f"Produk dipilih: <b>{product['product_name']}</b>\n"
                     f"SKU: <code>{product['buyer_sku_code']}</code>\n"
-                    f"Harga: <code>{TelegramStoreService.format_rupiah(int(product.get('price', 0)))}</code>\n\n"
+                    f"Harga: <code>{TelegramStoreService.format_rupiah(harga)}</code>\n\n"
                     "Kirim nomor tujuan sekarang.",
                 )
             elif command == "beli":

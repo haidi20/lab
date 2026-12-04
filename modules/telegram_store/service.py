@@ -132,16 +132,32 @@ class TelegramStoreService:
                 break
         return result
 
+    def _with_sale_price(self, product: dict[str, object]) -> dict[str, object]:
+        price = int(product.get("price", 0))
+        return {**product, "sale_price": self.sale_price(price, self.markup_percent)}
+
+    def find_product(self, buyer_sku_code: str) -> dict[str, object]:
+        provider_error: Exception | None = None
+        try:
+            matches = self.digiflazz.price_list(buyer_sku_code)
+        except Exception as error:
+            provider_error = error
+            matches = []
+        if matches:
+            return self._with_sale_price(matches[0])
+        if self.catalog is not None:
+            for product in self.catalog.get_all():
+                if product.get("buyer_sku_code") == buyer_sku_code:
+                    return self._with_sale_price(product)
+        if provider_error is not None:
+            raise provider_error
+        raise ValueError(f"Produk tidak ditemukan: {buyer_sku_code}")
+
     def order(self, buyer_sku_code: str, customer_no: str) -> dict[str, object]:
         balance = int(self.digiflazz.balance())
         if balance <= 0 and not self.testing:
             raise ValueError("Isi saldo dulu melalui menu Isi Saldo.")
-        matches = self.digiflazz.price_list(buyer_sku_code)
-        if not matches and self.catalog is not None:
-            matches = [product for product in self.catalog.get_all() if product.get("buyer_sku_code") == buyer_sku_code]
-        if not matches:
-            raise ValueError(f"Produk tidak ditemukan: {buyer_sku_code}")
-        product = matches[0]
+        product = self.find_product(buyer_sku_code)
         if not product.get("buyer_product_status") or not product.get("seller_product_status"):
             raise ValueError(f"Produk tidak tersedia: {buyer_sku_code}")
         sale_price = self.sale_price(int(product.get("price", 0)), self.markup_percent)
@@ -184,8 +200,8 @@ class TelegramStoreService:
         order = self.orders.find(invoice)
         order.update(
             {
-                "status": response.get("status", order.get("status", "Pending")),
-                "message": response.get("message", order.get("message", "")),
+                "status": response.get("status") or order.get("status", "Pending"),
+                "message": response.get("message") or order.get("message", ""),
             }
         )
         self.orders.save(order)
