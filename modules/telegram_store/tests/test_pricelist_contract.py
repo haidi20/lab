@@ -87,7 +87,7 @@ class DigiflazzPriceListContractTests(unittest.TestCase):
 
     def test_price_list_signature_uses_development_key_in_sandbox(self) -> None:
         client, transport = self.build({"data": []})
-        client.set_mode("sandbox")
+        client.set_mode("sandbox", allow_production_username=True)
         client.price_list()
         self.assertEqual(
             sign_for("zowije", "development-key", "pricelist"),
@@ -96,7 +96,7 @@ class DigiflazzPriceListContractTests(unittest.TestCase):
 
     def test_price_list_returns_to_production_key_after_mode_switch(self) -> None:
         client, transport = self.build({"data": []})
-        client.set_mode("sandbox")
+        client.set_mode("sandbox", allow_production_username=True)
         client.set_mode("prod")
         client.price_list()
         self.assertEqual(

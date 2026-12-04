@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
@@ -73,7 +74,7 @@ class WebhookServer:
                 self.wfile.write(data)
 
             def log_message(self, format: str, *args: object) -> None:
-                print(f"Webhook: {format % args}", flush=True)
+                logging.info("Webhook: %s", format % args)
 
         self.httpd = WebhookHTTPServer(server_address, Handler)
 
@@ -104,6 +105,10 @@ def build_webhook_server_from_env() -> WebhookServer:
 
 def main() -> None:
     server = build_webhook_server_from_env()
+    logging.basicConfig(
+        level=logging.INFO,
+        format="[%(asctime)s] %(levelname)s %(message)s",
+    )
     print("Telegram Store webhook listening", server.server_address, flush=True)
     server.serve_forever()
 

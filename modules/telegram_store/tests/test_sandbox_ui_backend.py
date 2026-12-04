@@ -21,15 +21,17 @@ class SandboxUiBackendFlowTests(unittest.TestCase):
         if os.environ.get("DIGIFLAZZ_REAL_TESTS", "0") != "1":
             raise unittest.SkipTest("Real Digiflazz tests require DIGIFLAZZ_REAL_TESTS=1")
         load_env_file(".env")
-        cls.username = os.environ.get("DIGIFLAZZ_USERNAME", "")
-        production_key = os.environ.get("DIGIFLAZZ_API_KEY", "")
-        development_key = os.environ.get("DIGIFLAZZ_DEVELOPMENT_KEY", "")
-        if not all([cls.username, production_key, development_key]):
-            raise unittest.SkipTest("Kredensial sandbox Digiflazz belum lengkap")
+        cls.username = os.environ.get("DIGIFLAZZ_SANDBOX_USERNAME", "").strip()
+        development_key = os.environ.get("DIGIFLAZZ_DEVELOPMENT_KEY", "").strip()
+        if not all([cls.username, development_key]):
+            raise unittest.SkipTest(
+                "Isi DIGIFLAZZ_SANDBOX_USERNAME dan DIGIFLAZZ_DEVELOPMENT_KEY untuk test sandbox"
+            )
         cls.client = DigiflazzClient(
             username=cls.username,
-            api_key=production_key,
+            api_key=development_key,
             development_key=development_key,
+            sandbox_username=cls.username,
         )
         cls.client.set_mode("sandbox")
         cls.directory = TemporaryDirectory()

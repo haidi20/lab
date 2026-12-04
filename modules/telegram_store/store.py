@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
+import time
 from pathlib import Path
 from typing import Iterable
 
@@ -13,13 +15,16 @@ class SQLiteOrderStore:
         self.connection.execute("PRAGMA busy_timeout = 5000")
         self.connection.execute("PRAGMA journal_mode = WAL")
         self.connection.execute("PRAGMA synchronous = NORMAL")
+        self._bot_state_lock = threading.RLock()
+        self._db_lock = threading.RLock()
         self._initialize()
 
     def close(self) -> None:
-        self.connection.close()
+        with self._db_lock:
+            self.connection.close()
 
     def _initialize(self) -> None:
-        with self.connection:
+        with self._db_lock, self.connection:
             self.connection.execute(
                 """
                 CREATE TABLE IF NOT EXISTS orders (
@@ -85,6 +90,14 @@ class SQLiteOrderStore:
             )
             self.connection.execute(
                 """
+                CREATE TABLE IF NOT EXISTS processed_updates (
+                    update_id INTEGER PRIMARY KEY,
+                    processed_at TEXT DEFAULT CURRENT_TIMESTAMP
+                )
+                """
+            )
+            self.connection.execute(
+                """
                 CREATE TABLE IF NOT EXISTS update_errors (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     update_id INTEGER NOT NULL,
@@ -96,7 +109,14 @@ class SQLiteOrderStore:
                 """
             )
 
-    def save(self, order: dict[str, object]) -> None:
+    @staticmethod
+    def _db_locked(method):
+        def locked(self, *args, **kwargs):
+            with self._db_lock:
+                return method(self, *args, **kwargs)
+        return locked
+
+    def save_unlocked(self, order: dict[str, object]) -> None:
         with self.connection:
             self.connection.execute(
                 """
@@ -111,7 +131,8 @@ class SQLiteOrderStore:
                 ),
             )
 
-    def find(self, invoice: str) -> dict[str, object]:
+    @_db_locked
+    def find_unlocked(self, invoice: str) -> dict[str, object]:
         row = self.connection.execute(
             "SELECT payload FROM orders WHERE invoice = ?", (invoice,)
         ).fetchone()
@@ -119,18 +140,21 @@ class SQLiteOrderStore:
             raise KeyError(f"Invoice tidak ditemukan: {invoice}")
         return dict(json.loads(row["payload"]))
 
-    def find_all(self) -> list[dict[str, object]]:
+    @_db_locked
+    def find_all_unlocked(self) -> list[dict[str, object]]:
         rows = self.connection.execute("SELECT payload FROM orders ORDER BY invoice").fetchall()
         return [dict(json.loads(row["payload"])) for row in rows]
 
     def ledger_entries(self, invoice: str) -> list[dict[str, object]]:
-        rows = self.connection.execute(
-            "SELECT invoice, event_type, amount FROM ledger_entries WHERE invoice = ? ORDER BY id",
-            (invoice,),
-        ).fetchall()
+        with self._db_lock:
+            rows = self.connection.execute(
+                "SELECT invoice, event_type, amount FROM ledger_entries WHERE invoice = ? ORDER BY id",
+                (invoice,),
+            ).fetchall()
         return [dict(row) for row in rows]
 
-    def record_ledger(self, invoice: str, event_type: str, amount: int) -> bool:
+    @_db_locked
+    def record_ledger_unlocked(self, invoice: str, event_type: str, amount: int) -> bool:
         try:
             with self.connection:
                 self.connection.execute(
@@ -141,7 +165,8 @@ class SQLiteOrderStore:
         except sqlite3.IntegrityError:
             return False
 
-    def save_deposit(self, deposit: dict[str, object]) -> None:
+    @_db_locked
+    def save_deposit_unlocked(self, deposit: dict[str, object]) -> None:
         ticket_no = str(deposit.get("notes", ""))
         with self.connection:
             self.connection.execute(
@@ -153,7 +178,8 @@ class SQLiteOrderStore:
                 (ticket_no, json.dumps(deposit, sort_keys=True), str(deposit.get("status", "Pending"))),
             )
 
-    def find_deposit(self, ticket_no: str) -> dict[str, object]:
+    @_db_locked
+    def find_deposit_unlocked(self, ticket_no: str) -> dict[str, object]:
         row = self.connection.execute(
             "SELECT payload FROM deposit_tickets WHERE ticket_no = ?", (ticket_no,)
         ).fetchone()
@@ -161,7 +187,8 @@ class SQLiteOrderStore:
             raise KeyError(f"Tiket deposit tidak ditemukan: {ticket_no}")
         return json.loads(row["payload"])
 
-    def record_webhook(self, payload: dict[str, object]) -> bool:
+    @_db_locked
+    def record_webhook_unlocked(self, payload: dict[str, object]) -> bool:
         invoice = str(payload.get("ref_id", ""))
         status = str(payload.get("status", ""))
         message = str(payload.get("message", ""))
@@ -177,9 +204,10 @@ class SQLiteOrderStore:
             return False
 
     def webhook_events(self) -> list[dict[str, object]]:
-        rows = self.connection.execute(
-            "SELECT event_key, invoice, payload, status FROM webhook_events ORDER BY received_at, event_key"
-        ).fetchall()
+        with self._db_lock:
+            rows = self.connection.execute(
+                "SELECT event_key, invoice, payload, status FROM webhook_events ORDER BY received_at, event_key"
+            ).fetchall()
         return [
             {
                 "event_key": row["event_key"],
@@ -190,7 +218,8 @@ class SQLiteOrderStore:
             for row in rows
         ]
 
-    def record_audit(self, invoice: str, action: str, status: str, message: str) -> bool:
+    @_db_locked
+    def record_audit_unlocked(self, invoice: str, action: str, status: str, message: str) -> bool:
         try:
             with self.connection:
                 self.connection.execute(
@@ -202,12 +231,14 @@ class SQLiteOrderStore:
             return False
 
     def audit_logs(self) -> list[dict[str, object]]:
-        rows = self.connection.execute(
-            "SELECT invoice, action, status, message FROM audit_logs ORDER BY id"
-        ).fetchall()
+        with self._db_lock:
+            rows = self.connection.execute(
+                "SELECT invoice, action, status, message FROM audit_logs ORDER BY id"
+            ).fetchall()
         return [dict(row) for row in rows]
 
-    def record_update_error(self, update_id: int, error: str, payload: object) -> bool:
+    @_db_locked
+    def record_update_error_unlocked(self, update_id: int, error: str, payload: object) -> bool:
         serialized_payload = json.dumps(payload, sort_keys=True, default=str)
         try:
             with self.connection:
@@ -220,25 +251,104 @@ class SQLiteOrderStore:
             return False
 
     def update_errors(self) -> list[dict[str, object]]:
-        rows = self.connection.execute(
-            "SELECT update_id, error, payload FROM update_errors ORDER BY id"
-        ).fetchall()
-        return [
-            {
-                "update_id": row["update_id"],
-                "error": row["error"],
-                "payload": json.loads(row["payload"]),
-            }
-            for row in rows
-        ]
+        with self._db_lock:
+            rows = self.connection.execute(
+                "SELECT update_id, error, payload FROM update_errors ORDER BY id"
+            ).fetchall()
+        return [dict(row) for row in rows]
 
-    def get_update_offset(self) -> int:
+    @_db_locked
+    def claim_update_unlocked(self, update_id: int) -> bool:
+        try:
+            with self.connection:
+                self.connection.execute(
+                    "INSERT INTO processed_updates(update_id) VALUES (?)", (int(update_id),)
+                )
+            return True
+        except sqlite3.IntegrityError:
+            return False
+
+    @_db_locked
+    def release_update_unlocked(self, update_id: int) -> None:
+        with self.connection:
+            self.connection.execute(
+                "DELETE FROM processed_updates WHERE update_id = ?", (int(update_id),)
+            )
+
+    @_db_locked
+    def prune_processed_updates_unlocked(self, keep: int = 5000) -> int:
+        keep = max(int(keep), 0)
+        with self.connection:
+            self.connection.execute(
+                """
+                DELETE FROM processed_updates
+                WHERE update_id NOT IN (
+                    SELECT update_id FROM processed_updates ORDER BY update_id DESC LIMIT ?
+                )
+                """,
+                (keep,),
+            )
+        return self.connection.total_changes
+
+    @_db_locked
+    def save_bot_state_unlocked(self, key: str, value: object, ttl_seconds: int) -> None:
+        expires_at = int(time.time()) + max(int(ttl_seconds), 0)
+        payload = json.dumps(value, sort_keys=True, default=str)
+        with self._bot_state_lock, self.connection:
+            self.connection.execute(
+                """
+                INSERT INTO bot_states(key, value) VALUES (?, ?)
+                ON CONFLICT(key) DO UPDATE SET value = excluded.value
+                """,
+                (f"botstate:{key}", f"{expires_at}\n{payload}"),
+            )
+
+    @_db_locked
+    def load_bot_state_unlocked(self, key: str) -> object | None:
+        with self._bot_state_lock:
+            row = self.connection.execute(
+                "SELECT value FROM bot_states WHERE key = ?", (f"botstate:{key}",)
+            ).fetchone()
+        if row is None:
+            return None
+        expires_at, _, payload = str(row["value"]).partition("\n")
+        try:
+            if int(expires_at) <= int(time.time()):
+                self.delete_bot_state_unlocked(key)
+                return None
+            return json.loads(payload)
+        except (TypeError, ValueError):
+            self.delete_bot_state_unlocked(key)
+            return None
+
+    @_db_locked
+    def delete_bot_state_unlocked(self, key: str) -> None:
+        with self._bot_state_lock, self.connection:
+            self.connection.execute("DELETE FROM bot_states WHERE key = ?", (f"botstate:{key}",))
+
+    @_db_locked
+    def prune_expired_bot_state_unlocked(self) -> int:
+        now = str(int(time.time()))
+        with self._bot_state_lock, self.connection:
+            cursor = self.connection.execute(
+                """
+                DELETE FROM bot_states
+                WHERE key LIKE 'botstate:%'
+                  AND CAST(substr(value, 1, instr(value, char(10)) - 1) AS INTEGER) <= ?
+                """,
+                (now,),
+            )
+            return cursor.rowcount
+
+    @_db_locked
+    def get_update_offset_unlocked(self) -> int:
         row = self.connection.execute(
             "SELECT value FROM bot_states WHERE key = 'update_offset'"
         ).fetchone()
         return int(row["value"]) if row else 0
 
-    def set_update_offset(self, value: int) -> None:
+    @_db_locked
+    def set_update_offset_unlocked(self, value: int) -> None:
         with self.connection:
             self.connection.execute(
                 """
@@ -247,3 +357,57 @@ class SQLiteOrderStore:
                 """,
                 (str(int(value)),),
             )
+
+    def save(self, order: dict[str, object]) -> None:
+        self.save_unlocked(order)
+
+    def find(self, invoice: str) -> dict[str, object]:
+        return self.find_unlocked(invoice)
+
+    def find_all(self) -> list[dict[str, object]]:
+        return self.find_all_unlocked()
+
+    def record_ledger(self, invoice: str, event_type: str, amount: int) -> bool:
+        return self.record_ledger_unlocked(invoice, event_type, amount)
+
+    def save_deposit(self, deposit: dict[str, object]) -> None:
+        self.save_deposit_unlocked(deposit)
+
+    def find_deposit(self, ticket_no: str) -> dict[str, object]:
+        return self.find_deposit_unlocked(ticket_no)
+
+    def record_webhook(self, payload: dict[str, object]) -> bool:
+        return self.record_webhook_unlocked(payload)
+
+    def record_audit(self, invoice: str, action: str, status: str, message: str) -> bool:
+        return self.record_audit_unlocked(invoice, action, status, message)
+
+    def record_update_error(self, update_id: int, error: str, payload: object) -> bool:
+        return self.record_update_error_unlocked(update_id, error, payload)
+
+    def claim_update(self, update_id: int) -> bool:
+        return self.claim_update_unlocked(update_id)
+
+    def release_update(self, update_id: int) -> None:
+        self.release_update_unlocked(update_id)
+
+    def prune_processed_updates(self, keep: int = 5000) -> int:
+        return self.prune_processed_updates_unlocked(keep)
+
+    def save_bot_state(self, key: str, value: object, ttl_seconds: int) -> None:
+        self.save_bot_state_unlocked(key, value, ttl_seconds)
+
+    def load_bot_state(self, key: str) -> object | None:
+        return self.load_bot_state_unlocked(key)
+
+    def delete_bot_state(self, key: str) -> None:
+        self.delete_bot_state_unlocked(key)
+
+    def prune_expired_bot_state(self) -> int:
+        return self.prune_expired_bot_state_unlocked()
+
+    def get_update_offset(self) -> int:
+        return self.get_update_offset_unlocked()
+
+    def set_update_offset(self, value: int) -> None:
+        self.set_update_offset_unlocked(value)

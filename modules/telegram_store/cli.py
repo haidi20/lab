@@ -42,6 +42,8 @@ def build_bot_from_env(
     digiflazz_username = os.environ.get("DIGIFLAZZ_USERNAME", "")
     digiflazz_api_key = os.environ.get("DIGIFLAZZ_API_KEY", "")
     digiflazz_development_key = os.environ.get("DIGIFLAZZ_DEVELOPMENT_KEY", "")
+    digiflazz_testing = os.environ.get("DIGIFLAZZ_TESTING", "false").lower() == "true"
+    digiflazz_sandbox_username = digiflazz_sandbox_username_from_env(env_path)
     if not token:
         raise RuntimeError("Environment belum lengkap: TELEGRAM_BOT_TOKEN")
 
@@ -50,17 +52,17 @@ def build_bot_from_env(
             digiflazz_username,
             digiflazz_api_key,
             development_key=digiflazz_development_key or None,
-            sandbox_username=os.environ.get("DIGIFLAZZ_SANDBOX_USERNAME", "") or None,
+            sandbox_username=digiflazz_sandbox_username or None,
         )
     else:
         digiflazz = UnconfiguredDigiflazzClient()
     service = TelegramStoreService(
         digiflazz,
         markup_percent=float(os.environ.get("STORE_MARKUP_PERCENT", "0")),
-        testing=os.environ.get("DIGIFLAZZ_TESTING", "false").lower() == "true",
+        testing=digiflazz_testing,
         catalog=SQLiteProductCatalog(os.environ.get("PRODUCT_CATALOG_PATH", "modules/telegram_store/data/products.sqlite3")),
     )
-    service.testing = os.environ.get("DIGIFLAZZ_TESTING", "false").lower() == "true"
+    service.testing = digiflazz_testing
     update_store = SQLiteOrderStore(os.environ.get("TELEGRAM_STORE_STATE_PATH", "modules/telegram_store/data/store.sqlite3"))
     service.orders = update_store
     webhook_key = os.environ.get("DIGIFLAZZ_WEBHOOK_API_KEY", "")
@@ -109,7 +111,20 @@ def build_bot_from_env(
         fallback_providers=fallback_providers,
     )
     if digiflazz_username and digiflazz_api_key:
-        digiflazz.set_mode("sandbox" if service.testing else "prod")
+        if service.testing:
+            if not digiflazz_development_key:
+                raise RuntimeError("Kredensial sandbox Digiflazz belum diisi (DIGIFLAZZ_DEVELOPMENT_KEY)")
+            allow_production_username = (
+                os.environ.get("DIGIFLAZZ_SANDBOX_ALLOW_PRODUCTION_USERNAME", "false").lower() == "true"
+            )
+            if not digiflazz_sandbox_username and not allow_production_username:
+                raise RuntimeError(
+                    "Username sandbox Digiflazz belum diisi (DIGIFLAZZ_SANDBOX_USERNAME). "
+                    "Isi username akun sandbox; mode sandbox tidak memakai username production secara otomatis."
+                )
+            digiflazz.set_mode("sandbox", allow_production_username=allow_production_username)
+        else:
+            digiflazz.set_mode("prod")
     return TelegramStoreBot(
         token,
         service,
@@ -124,6 +139,17 @@ def build_bot_from_env(
         update_offset_store=update_store,
         mode="sandbox" if service.testing else "prod",
     )
+
+
+def digiflazz_sandbox_username_from_env(env_path: str | Path) -> str:
+    """Read the sandbox username from the requested file, not the first loaded .env."""
+    env_path = Path(env_path)
+    if env_path.exists():
+        for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if line.startswith("DIGIFLAZZ_SANDBOX_USERNAME="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
+    return os.environ.get("DIGIFLAZZ_SANDBOX_USERNAME", "").strip()
 
 
 def _fetch_trello(url: str) -> object:

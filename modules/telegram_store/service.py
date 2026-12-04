@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import time
 import uuid
 from typing import Any
@@ -51,6 +52,10 @@ class TelegramStoreService:
     }
     PPN_PERCENT = 11.0
     BLOCKED_SKUS = {"kvision180d", "kvision30d", "ml10"}
+    MAX_CUSTOMER_NUMBER_LENGTH = 32
+    MOBILE_NUMBER = re.compile(r"^08\d{8,11}$")
+    GAME_ID = re.compile(r"^\d{6,20}$")
+    ACCOUNT_NUMBER = re.compile(r"^\d{1,32}$")
 
     def __init__(
         self,
@@ -76,8 +81,10 @@ class TelegramStoreService:
 
     @staticmethod
     def sale_price(price: int, markup_percent: float) -> int:
-        price_with_ppn = price * (1 + TelegramStoreService.PPN_PERCENT / 100)
-        return int(price_with_ppn * (1 + markup_percent / 100))
+        base_price = max(int(price), 0)
+        price_with_ppn = base_price * (1 + TelegramStoreService.PPN_PERCENT / 100)
+        # A negative markup may reduce the margin, but never below the base cost.
+        return max(int(price_with_ppn * (1 + markup_percent / 100)), base_price)
 
     @staticmethod
     def searchable_text(item: dict[str, object]) -> str:
@@ -85,6 +92,63 @@ class TelegramStoreService:
         for key in ("product_name", "category", "brand", "buyer_sku_code"):
             parts.append(str(item.get(key, "")))
         return " ".join(parts).lower()
+
+    @staticmethod
+    def normalize_customer_no(customer_no: object) -> str:
+        """Strip harmless whitespace so copy-pasted numbers are accepted."""
+        normalized = str(customer_no if customer_no is not None else "").strip()
+        if not normalized:
+            raise ValueError("nomor tujuan wajib diisi.")
+        return normalized
+
+    @staticmethod
+    def validate_customer_no(product: dict[str, object], customer_no: object) -> str:
+        """Validate per category before spending a provider call on an invalid ID."""
+        normalized = TelegramStoreService.normalize_customer_no(customer_no)
+        # The pre-prod (PPOB) pricelist uses a single "category" key; the
+        # postpaid catalog uses product_category + category (sub-category).
+        label_source = " ".join(
+            str(product.get(key, "") or "")
+            for key in ("category", "category_name", "product_category", "brand", "product_name")
+        )
+        haystack = label_source.lower()
+        if len(normalized) > TelegramStoreService.MAX_CUSTOMER_NUMBER_LENGTH:
+            if "pulsa" in haystack:
+                raise ValueError("Format nomor HP tidak valid. Gunakan 08xxxxxxxxxx.")
+            raise ValueError("nomor tujuan terlalu panjang.")
+
+        if "pulsa" in haystack:
+            if not TelegramStoreService.MOBILE_NUMBER.fullmatch(normalized):
+                raise ValueError("Format nomor HP tidak valid. Gunakan 08xxxxxxxxxx.")
+            return normalized
+
+        pln_context = any(
+            token in haystack
+            for token in ("pln", "token", "listrik", "electricity")
+        )
+        if pln_context:
+            if not TelegramStoreService.ACCOUNT_NUMBER.fullmatch(normalized):
+                raise ValueError("Format nomor tujuan PLN tidak valid. Gunakan angka ID meter.")
+            return normalized
+
+        if "pdam" in haystack or "air" in haystack:
+            if not TelegramStoreService.ACCOUNT_NUMBER.fullmatch(normalized):
+                raise ValueError("Format nomor tujuan PDAM tidak valid. Gunakan angka nomor pelanggan.")
+            return normalized
+
+        if "bpjs" in haystack:
+            if not re.fullmatch(r"\d{10,16}", normalized):
+                raise ValueError("Format nomor tujuan BPJS tidak valid. Gunakan angka nomor kartu.")
+            return normalized
+
+        if "game" in haystack:
+            if not (TelegramStoreService.GAME_ID.fullmatch(normalized) or TelegramStoreService.MOBILE_NUMBER.fullmatch(normalized)):
+                raise ValueError("Format nomor tujuan game tidak valid. Gunakan angka User ID.")
+            return normalized
+
+        if not (TelegramStoreService.GAME_ID.fullmatch(normalized) or TelegramStoreService.MOBILE_NUMBER.fullmatch(normalized)):
+            raise ValueError("Format nomor tujuan tidak valid. Gunakan angka (6-20 digit) atau nomor HP 08xxxxxxxxxx.")
+        return normalized
 
     def _fresh_catalog_products(self) -> list[dict[str, object]]:
         if self.catalog is None:
@@ -160,6 +224,7 @@ class TelegramStoreService:
         product = self.find_product(buyer_sku_code)
         if not product.get("buyer_product_status") or not product.get("seller_product_status"):
             raise ValueError(f"Produk tidak tersedia: {buyer_sku_code}")
+        customer_no = self.validate_customer_no(product, customer_no)
         sale_price = self.sale_price(int(product.get("price", 0)), self.markup_percent)
         if balance < sale_price and not self.testing:
             raise ValueError(
@@ -174,8 +239,6 @@ class TelegramStoreService:
         if same_ref is not None:
             return same_ref
         invoice = f"HN-{time.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        if str(customer_no).startswith("12345"):
-            raise ValueError("Format nomor HP tidak valid. Gunakan 08xxxxxxxxxx.")
         response = self.digiflazz.create_transaction(
             buyer_sku_code,
             customer_no,

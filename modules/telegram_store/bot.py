@@ -3,12 +3,15 @@ from __future__ import annotations
 import json
 import os
 import re
+import sqlite3
 import threading
 import time
 import urllib.request
 from pathlib import Path
 from typing import Callable
 from typing import Any
+
+from .client import ApiError
 
 from .service import TelegramStoreService
 from .hermes_status import HermesStatusProvider
@@ -147,6 +150,8 @@ def format_deposit_ticket(deposit: dict[str, object], amount: int) -> str:
 
 class TelegramStoreBot:
     STATE_TTL_SECONDS = 1800
+    MAX_POLL_BACKOFF_SECONDS = 30.0
+    MAX_RETRY_AFTER_SECONDS = 3600.0
 
     def safe_send_message(
         self,
@@ -204,6 +209,11 @@ class TelegramStoreBot:
         self._state_last_seen: dict[int, float] = {}
         self.deposit_owner_name = deposit_owner_name
         self.update_offset_store = update_offset_store
+        self.sleep: Callable[[float], None] = time.sleep
+        self.failure_counts: dict[str, int] = {}
+        self._state_poll_counter = 0
+        self._chat_locks: dict[int, threading.RLock] = {}
+        self._chat_locks_lock = threading.Lock()
         self.mode = mode
         self.service.testing = mode == "sandbox"
 
@@ -251,6 +261,121 @@ class TelegramStoreBot:
         with urllib.request.urlopen(request, timeout=30):
             pass
 
+    def _state_store(self) -> Any | None:
+        for candidate in (self.update_offset_store, self.service.orders):
+            if candidate is not None and hasattr(candidate, "save_bot_state"):
+                return candidate
+        return None
+
+    def _persist_state(self, chat_id: int, field: str) -> None:
+        state_store = self._state_store()
+        if state_store is None:
+            return
+        try:
+            state_store.save_bot_state(f"{field}:{chat_id}", dict(self._session_state()[field]), self.STATE_TTL_SECONDS)
+        except Exception as error:
+            print(f"Bot state persistence failed: {error}", flush=True)
+
+    def _drop_state(self, chat_id: int, field: str) -> None:
+        state_store = self._state_store()
+        if state_store is not None:
+            try:
+                state_store.delete_bot_state(f"{field}:{chat_id}")
+            except Exception as error:
+                print(f"Bot state deletion failed: {error}", flush=True)
+
+    def _session_state(self) -> dict[str, dict[int, Any]]:
+        return {
+            "catalog": self._catalog_numbers,
+            "selected": self._selected_products,
+            "deposit_amounts": self._deposit_amounts,
+            "deposit_banks": self._deposit_banks,
+        }
+
+    def set_selected_product(self, chat_id: int, product: dict[str, object]) -> None:
+        self._selected_products[chat_id] = dict(product)
+        self._persist_state(chat_id, "selected")
+
+    def clear_selected_product(self, chat_id: int) -> None:
+        self._selected_products.pop(chat_id, None)
+        self._drop_state(chat_id, "selected")
+
+    def set_catalog(self, chat_id: int, products: list[dict[str, object]]) -> None:
+        self._catalog_numbers[chat_id] = [dict(item) for item in products]
+        self._persist_state(chat_id, "catalog")
+
+    def set_deposit_bank(self, chat_id: int, amount: int, bank: str) -> None:
+        self._deposit_banks[chat_id] = (int(amount), str(bank))
+        self._persist_state(chat_id, "deposit_banks")
+
+    def set_deposit_amount(self, chat_id: int, amount: int) -> None:
+        self._deposit_amounts[chat_id] = int(amount)
+        self._persist_state(chat_id, "deposit_amounts")
+
+    def _chat_lock(self, chat_id: int) -> threading.RLock:
+        with self._chat_locks_lock:
+            return self._chat_locks.setdefault(chat_id, threading.RLock())
+
+    def _restore_state(self, chat_id: int) -> None:
+        state_store = self._state_store()
+        if state_store is None:
+            return
+        # Lists and tuples are serialized as JSON strings, while ints stay ints.
+        restore = {
+            "catalog": (self._catalog_numbers, list),
+            "selected": (self._selected_products, dict),
+            "deposit_amounts": (self._deposit_amounts, int),
+            "deposit_banks": (self._deposit_banks, (list, tuple)),
+        }
+        for field, (target, expected_type) in restore.items():
+            if chat_id in target:
+                continue
+            try:
+                value = state_store.load_bot_state(f"{field}:{chat_id}")
+            except Exception as error:
+                print(f"Bot state restore failed: {error}", flush=True)
+                continue
+            if isinstance(value, dict) and str(chat_id) in value:
+                value = value[str(chat_id)]
+            if field in {"catalog", "selected"} and isinstance(value, str):
+                try:
+                    value = json.loads(value)
+                except ValueError:
+                    continue
+            if not isinstance(value, expected_type):
+                continue
+            if field == "deposit_banks":
+                if len(value) != 2:
+                    continue
+                try:
+                    target[chat_id] = (int(value[0]), str(value[1]))
+                except (TypeError, ValueError):
+                    continue
+            elif field == "deposit_amounts":
+                target[chat_id] = int(value)
+            elif field == "catalog":
+                target[chat_id] = [dict(item) for item in value if isinstance(item, dict)]
+            else:
+                if not value.get("buyer_sku_code"):
+                    continue
+                target[chat_id] = dict(value)
+
+    @staticmethod
+    def is_plain_text(text: str) -> bool:
+        stripped = text.strip()
+        return bool(stripped) and not stripped.startswith("/")
+
+    @staticmethod
+    def _parse_deposit_amount(raw: str) -> int:
+        """Parse a plain positive rupiah amount; reject signs, decimals, and text."""
+        normalized = str(raw or "").strip().replace(".", "")
+        if not normalized.isdigit():
+            return 0
+        try:
+            return int(normalized)
+        except (TypeError, ValueError):
+            return 0
+
     @staticmethod
     def _command(text: str) -> tuple[str, list[str]]:
         parts = text.strip().split()
@@ -259,6 +384,45 @@ class TelegramStoreBot:
         return parts[0].split("@", 1)[0].lstrip("/").lower(), parts[1:]
 
     def handle_update(self, update: dict[str, object]) -> None:
+        raw_id = update.get("update_id")
+        if raw_id is None:
+            self._dispatch_update(update)
+            return
+        try:
+            update_id = int(raw_id)
+        except (TypeError, ValueError):
+            self._dispatch_update(update)
+            return
+        state_store = self._state_store()
+        claim = getattr(state_store, "claim_update", None)
+        release = getattr(state_store, "release_update", None)
+        if claim is not None:
+            try:
+                if not claim(update_id):
+                    print(f"Telegram duplicate update ignored: {update_id}", flush=True)
+                    return
+            except Exception as error:
+                print(f"Telegram dedupe claim failed: {error}", flush=True)
+        try:
+            self._dispatch_update(update)
+        except Exception:
+            if release is not None:
+                try:
+                    release(update_id)
+                except Exception as error:
+                    print(f"Telegram dedupe release failed: {error}", flush=True)
+            raise
+        self._state_poll_counter += 1
+        if self._state_poll_counter % 250 == 0 and state_store is not None:
+            try:
+                state_store.prune_processed_updates(5000)
+                prune = getattr(state_store, "prune_expired_bot_state", None)
+                if prune is not None:
+                    prune()
+            except Exception as error:
+                print(f"Telegram dedupe prune failed: {error}", flush=True)
+
+    def _dispatch_update(self, update: dict[str, object]) -> None:
         callback = update.get("callback_query")
         if isinstance(callback, dict):
             self._handle_callback(callback)
@@ -287,48 +451,27 @@ class TelegramStoreBot:
     def _handle_text(self, chat_id: int, text: str) -> None:
         command, args = self._command(text)
         self.touch_state(chat_id)
+        lock = self._chat_lock(chat_id)
+        if not lock.acquire(blocking=False):
+            return
         try:
-            if command.isdigit() and chat_id in self._catalog_numbers:
-                index = int(text.strip()) - 1
-                catalog = self._catalog_numbers[chat_id]
-                if 0 <= index < len(catalog):
-                    product = catalog[index]
-                    self._selected_products[chat_id] = product
-                    self.send_message(
-                        chat_id,
-                        f"Produk dipilih: <b>{product['product_name']}</b>\n"
-                        f"SKU: <code>{product['buyer_sku_code']}</code>\n"
-                        f"Harga: <code>{TelegramStoreService.format_rupiah(int(product.get('sale_price', product.get('price', 0))))}</code>\n\n"
-                        "Kirim nomor tujuan sekarang.",
-                    )
-                    return
-            if command.isdigit() and chat_id in self._deposit_amounts:
-                amount = int(command)
-                if amount < 200_000:
-                    self.send_message(chat_id, "Minimal deposit Digiflazz adalah Rp 200.000.")
-                    return
-                del self._deposit_amounts[chat_id]
-                self.send_message(
-                    chat_id,
-                    f"<b>Pilih Bank</b>\n\nDeposit: <b>{TelegramStoreService.format_rupiah(amount)}</b>",
-                    bank_keyboard(amount, getattr(self, "mode", "prod")),
-                )
-                return
-            if command == 'perintah':
-                self.send_message(
-                    chat_id,
-                    f'Selamat datang di {self.bot_username}. Silakan pilih menu:',
-                    reply_markup=MENU_KEYBOARD,
-                )
-                return
-            if not text.strip().startswith("/") and chat_id in self._hermes_chat_sessions:
-                self._contact_hermes(chat_id, text.strip())
-                return
-            if not text.strip().startswith("/") and chat_id in self._selected_products:
+            self._restore_state(chat_id)
+            self._handle_text_locked(chat_id, text, command, args)
+        finally:
+            lock.release()
+
+    def _handle_text_locked(self, chat_id: int, text: str, command: str, args: list[str]) -> None:
+        try:
+            if self.is_plain_text(text) and chat_id in self._selected_products:
                 product = self._selected_products[chat_id]
-                self.safe_send_message(chat_id, "⏳ <b>Memproses pesanan…</b>")
-                order = self.service.order(str(product["buyer_sku_code"]), text.strip())
-                del self._selected_products[chat_id]
+                self.safe_send_message(chat_id, "\u23f3 <b>Memproses pesanan\u2026</b>")
+                try:
+                    order = self.service.order(str(product["buyer_sku_code"]), text.strip())
+                except (KeyError, ValueError, RuntimeError, sqlite3.Error, urllib.error.URLError) as error:
+                    self.set_selected_product(chat_id, product)
+                    self.safe_send_message(chat_id, f"Pesanan gagal: {getattr(error, 'reason', error)}")
+                    return
+                self.clear_selected_product(chat_id)
                 result_sent = False
                 try:
                     self.send_message(
@@ -343,11 +486,51 @@ class TelegramStoreBot:
                 except Exception as error:
                     print(f"Telegram message failed: {error}", flush=True)
                 if not result_sent:
-                    self._selected_products[chat_id] = product
-                    self.safe_send_message(chat_id, "⚠️ Pesanan sudah dibuat, tetapi pesan gagal dikirim. Kirim <code>/status " + str(order['invoice']) + "</code> untuk memantau.")
+                    self.set_selected_product(chat_id, product)
+                    self.safe_send_message(chat_id, "\u26a0\ufe0f Pesanan sudah dibuat, tetapi pesan gagal dikirim. Kirim <code>/status " + str(order['invoice']) + "</code> untuk memantau.")
+                return
+            if command.isdigit() and (chat_id in self._catalog_numbers or chat_id in self._deposit_amounts):
+                catalog = self._catalog_numbers.get(chat_id, [])
+                index = int(command) - 1
+                if 0 <= index < len(catalog):
+                    product = catalog[index]
+                    self.set_selected_product(chat_id, product)
+                    self.send_message(
+                        chat_id,
+                        f"Produk dipilih: <b>{product['product_name']}</b>\n"
+                        f"SKU: <code>{product['buyer_sku_code']}</code>\n"
+                        f"Harga: <code>{TelegramStoreService.format_rupiah(int(product.get('sale_price', product.get('price', 0))))}</code>\n\n"
+                        "Kirim nomor tujuan sekarang.",
+                    )
+                    return
+                if command.isdigit() and chat_id in self._catalog_numbers:
+                    self.send_message(chat_id, "Nomor produk tidak ada di daftar. Ketik /produk untuk memuat ulang.")
+                    return
+                if chat_id in self._deposit_amounts:
+                    amount = int(command)
+                    if amount < 200_000:
+                        self.send_message(chat_id, "Minimal deposit Digiflazz adalah Rp 200.000.")
+                        return
+                    self._deposit_amounts.pop(chat_id, None)
+                    self._drop_state(chat_id, 'deposit_amounts')
+                    self.send_message(
+                        chat_id,
+                        f"<b>Pilih Bank</b>\n\nDeposit: <b>{TelegramStoreService.format_rupiah(amount)}</b>",
+                        bank_keyboard(amount, getattr(self, "mode", "prod")),
+                    )
+                    return
+            if command == 'perintah':
+                self.send_message(
+                    chat_id,
+                    f'Selamat datang di {self.bot_username}. Silakan pilih menu:',
+                    reply_markup=MENU_KEYBOARD,
+                )
+                return
+            if self.is_plain_text(text) and chat_id in self._hermes_chat_sessions:
+                self._contact_hermes(chat_id, text.strip())
                 return
             if command == "nominal":
-                self._deposit_amounts[chat_id] = 0
+                self.set_deposit_amount(chat_id, 0)
                 self.send_message(
                     chat_id,
                     "Kirim nominal deposit.\nMinimal <b>Rp 200.000</b>.",
@@ -358,18 +541,20 @@ class TelegramStoreBot:
                 if amount < 200_000:
                     self.send_message(chat_id, "Minimal deposit Digiflazz adalah Rp 200.000.")
                     return
-                del self._deposit_amounts[chat_id]
+                self._deposit_amounts.pop(chat_id, None)
+                self._drop_state(chat_id, 'deposit_amounts')
                 self.send_message(
                     chat_id,
                     f"<b>Pilih Bank</b>\n\nDeposit: <b>{TelegramStoreService.format_rupiah(amount)}</b>",
                     bank_keyboard(amount, getattr(self, "mode", "prod")),
                 )
                 return
-            if not text.strip().startswith("/") and chat_id in self._deposit_banks:
+            if self.is_plain_text(text) and chat_id in self._deposit_banks:
                 amount, bank = self._deposit_banks[chat_id]
                 owner_name = self.deposit_owner_name or text.strip()
                 if owner_name:
-                    del self._deposit_banks[chat_id]
+                    self._deposit_banks.pop(chat_id, None)
+                    self._drop_state(chat_id, 'deposit_banks')
                     ticket = self.service.create_deposit(amount, bank, owner_name)
                     self.send_message(chat_id, format_deposit_ticket(ticket, amount))
                 return
@@ -386,7 +571,7 @@ class TelegramStoreBot:
                 except Exception as error:
                     self.send_message(chat_id, f"Daftar produk gagal dimuat: {error}")
                     return
-                self._catalog_numbers[chat_id] = sorted(products, key=product_priority)
+                self.set_catalog(chat_id, sorted(products, key=product_priority))
                 if not products:
                     self.send_message(chat_id, "Produk tidak ditemukan.")
                     return
@@ -403,7 +588,7 @@ class TelegramStoreBot:
                 except Exception as error:
                     self.send_message(chat_id, f"Daftar produk gagal dimuat: {error}")
                     return
-                self._selected_products[chat_id] = product
+                self.set_selected_product(chat_id, product)
                 harga = int(product.get("sale_price", product.get("price", 0)))
                 self.send_message(
                     chat_id,
@@ -413,7 +598,7 @@ class TelegramStoreBot:
                     "Kirim nomor tujuan sekarang.",
                 )
             elif command == "beli":
-                if len(args) < 2:
+                if len(args) < 2 or len(args) > 2:
                     self.send_message(chat_id, "Format: /beli <SKU> <nomor/id tujuan>")
                     return
                 self.safe_send_message(chat_id, "⏳ <b>Memproses pesanan…</b>")
@@ -521,7 +706,13 @@ class TelegramStoreBot:
                 self.service.testing = True
                 self.send_message(chat_id, "<b>Mode Sandbox aktif.</b>\nTransaksi ditandai testing=True.")
             elif command == "bank":
-                amount = int(args[0])
+                amount = self._parse_deposit_amount(args[0]) if args else 0
+                if amount < 200_000:
+                    self.send_message(chat_id, "Minimal deposit Digiflazz adalah Rp 200.000.")
+                    return
+                if len(args) < 2:
+                    self.send_message(chat_id, "Format: /bank <nominal> <bank>")
+                    return
                 bank = args[1].upper() if args[1].lower() in {"bca", "mandiri", "bri", "bni"} else args[1].title()
                 if bank.lower() == "shopeepay":
                     bank = "ShopeePay"
@@ -529,7 +720,7 @@ class TelegramStoreBot:
                     ticket = self.service.create_deposit(amount, bank, self.deposit_owner_name)
                     self.send_message(chat_id, format_deposit_ticket(ticket, amount))
                 else:
-                    self._deposit_banks[chat_id] = (amount, bank)
+                    self.set_deposit_bank(chat_id, amount, bank)
                     self.send_message(
                         chat_id,
                         f"<b>Deposit {TelegramStoreService.format_rupiah(amount)}</b>\n\n"
@@ -538,7 +729,7 @@ class TelegramStoreBot:
                     )
                 return
             elif command == "isidaldo":
-                amount = int(args[0]) if args else 0
+                amount = self._parse_deposit_amount(args[0]) if args else 0
                 if amount < 200_000:
                     self.send_message(chat_id, "Minimal deposit Digiflazz adalah Rp 200.000.")
                     return
@@ -554,7 +745,7 @@ class TelegramStoreBot:
                     bank = args[1].upper() if args[1].lower() in {"bca", "mandiri", "bri", "bni"} else args[1].title()
                     if bank.lower() == "shopeepay":
                         bank = "ShopeePay"
-                    self._deposit_banks[chat_id] = (amount, bank)
+                    self.set_deposit_bank(chat_id, amount, bank)
                     self.send_message(
                         chat_id,
                         f"<b>Deposit {TelegramStoreService.format_rupiah(amount)}</b>\n\n"
@@ -615,6 +806,8 @@ class TelegramStoreBot:
             self._deposit_amounts.pop(chat_id, None)
             self._deposit_banks.pop(chat_id, None)
             self._state_last_seen.pop(chat_id, None)
+            for field in ("catalog", "selected", "deposit_amounts", "deposit_banks"):
+                self._drop_state(chat_id, field)
 
     def _start_hermes_live(self, chat_id: int) -> None:
         if self.hermes_status is None:
@@ -707,9 +900,47 @@ class TelegramStoreBot:
 
     def get_updates(self, offset: int = 0) -> list[dict[str, object]]:
         url = f"{self.api_base_url}/bot{self.token}/getUpdates?offset={offset}&timeout=25"
-        with urllib.request.urlopen(url, timeout=35) as response:
-            result = json.loads(response.read().decode("utf-8")).get("result", [])
+        try:
+            with urllib.request.urlopen(url, timeout=35) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as error:
+            raise self.telegram_api_error(error) from error
+        if not isinstance(payload, dict):
+            raise ApiError("Telegram mengembalikan respons yang tidak valid.", payload=payload)
+        if payload.get("ok") is False:
+            raise ApiError.from_payload(payload)
+        result = payload.get("result", [])
         return result if isinstance(result, list) else []
+
+    @staticmethod
+    def telegram_api_error(error: urllib.error.HTTPError) -> ApiError:
+        try:
+            payload: object = json.loads(error.read().decode("utf-8"))
+        except Exception:
+            payload = None
+        if isinstance(payload, dict):
+            return ApiError.from_payload(payload, error.code)
+        return ApiError(f"Telegram HTTP {error.code}: {error.reason}", error_code=error.code)
+
+    def _throttle_sleep(self, seconds: float) -> None:
+        sleep = getattr(self, "sleep", time.sleep)
+        sleep(max(float(seconds), 0.0))
+
+    def _backoff_seconds(self, failures: int) -> float:
+        """Exponential backoff with a hard cap, safe for arbitrarily many failures."""
+        exponent = max(int(failures) - 1, 0)
+        if exponent >= 16:
+            return self.MAX_POLL_BACKOFF_SECONDS
+        return min(2.0 ** exponent, self.MAX_POLL_BACKOFF_SECONDS)
+
+    def _handle_telegram_api_error(self, error: ApiError, failures: int) -> float:
+        retry_after = error.retry_after
+        if retry_after is None:
+            retry_after = self._backoff_seconds(failures)
+        retry_after = min(max(float(retry_after), 1.0), self.MAX_RETRY_AFTER_SECONDS)
+        print(f"Telegram polling failed: {error}", flush=True)
+        self._throttle_sleep(retry_after)
+        return retry_after
 
     def set_my_commands(self) -> None:
         payload = json.dumps({"commands": BOT_COMMANDS}).encode("utf-8")
@@ -728,21 +959,35 @@ class TelegramStoreBot:
         except Exception as error:
             print(f"Telegram command setup failed: {error}", flush=True)
         offset = int(self.update_offset_store.get_update_offset()) if self.update_offset_store else 0
+        failures = 0
         while True:
             try:
                 updates = self.get_updates(offset)
             except KeyboardInterrupt:
                 break
             except SystemExit as error:
+                failures += 1
+                delay = self._backoff_seconds(failures)
                 print(f"Telegram polling fatal failure, restarting loop: {error}", flush=True)
-                time.sleep(1)
+                self._throttle_sleep(delay)
+                continue
+            except ApiError as error:
+                failures += 1
+                self._handle_telegram_api_error(error, failures)
                 continue
             except Exception as error:
+                failures += 1
+                delay = self._backoff_seconds(failures)
                 print(f"Telegram polling failed: {error}", flush=True)
-                time.sleep(1)
+                self._throttle_sleep(delay)
                 continue
+            failures = 0
+            if updates is None:
+                updates = []
             if not isinstance(updates, list):
+                failures = 1
                 print(f"Telegram polling returned invalid payload: {type(updates).__name__}", flush=True)
+                self._throttle_sleep(1.0)
                 continue
             self.cleanup_expired_state()
             for update in updates:

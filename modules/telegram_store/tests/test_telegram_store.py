@@ -220,7 +220,7 @@ class TelegramStoreTests(unittest.TestCase):
             development_key="development-key",
         )
 
-        client.set_mode("sandbox")
+        client.set_mode("sandbox", allow_production_username=True)
         client.create_transaction("xld10", "087800001230", "sandbox-ref", testing=True)
         self.assertEqual(client.api_key, "development-key")
         self.assertEqual(transport.calls[0][2]["sign"], client._sign("sandbox-ref"))
@@ -2327,10 +2327,11 @@ class TelegramStoreTests(unittest.TestCase):
             'DIGIFLAZZ_USERNAME=store-user\n'
             'DIGIFLAZZ_API_KEY=production-key\n'
             'DIGIFLAZZ_DEVELOPMENT_KEY=development-key\n'
+            'DIGIFLAZZ_SANDBOX_USERNAME=sandbox-user\n'
             'DIGIFLAZZ_TESTING=true\n',
             encoding='utf-8',
         )
-        env_keys = ['TELEGRAM_BOT_TOKEN', 'DIGIFLAZZ_USERNAME', 'DIGIFLAZZ_API_KEY', 'DIGIFLAZZ_DEVELOPMENT_KEY', 'DIGIFLAZZ_TESTING']
+        env_keys = ['TELEGRAM_BOT_TOKEN', 'DIGIFLAZZ_USERNAME', 'DIGIFLAZZ_API_KEY', 'DIGIFLAZZ_DEVELOPMENT_KEY', 'DIGIFLAZZ_SANDBOX_USERNAME', 'DIGIFLAZZ_TESTING']
         try:
             for key in env_keys:
                 os.environ.pop(key, None)

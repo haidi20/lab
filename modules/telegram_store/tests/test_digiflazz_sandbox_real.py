@@ -123,20 +123,21 @@ class DigiflazzSandboxRealTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         load_env_file(".env")
-        cls.username = os.environ.get("DIGIFLAZZ_USERNAME", "")
-        cls.production_key = os.environ.get("DIGIFLAZZ_API_KEY", "")
-        cls.development_key = os.environ.get("DIGIFLAZZ_DEVELOPMENT_KEY", "")
-        if not all([cls.username, cls.production_key, cls.development_key]):
-            raise unittest.SkipTest("Kredensial sandbox Digiflazz belum lengkap")
-
-        cls.client = DigiflazzClient(
-            username=cls.username,
-            api_key=cls.production_key,
-            development_key=cls.development_key,
-        )
-        cls.client.set_mode("sandbox")
         if os.environ.get("DIGIFLAZZ_REAL_TESTS", "0") != "1":
             raise unittest.SkipTest("Real Digiflazz tests require DIGIFLAZZ_REAL_TESTS=1")
+        cls.username = os.environ.get("DIGIFLAZZ_SANDBOX_USERNAME", "").strip()
+        cls.development_key = os.environ.get("DIGIFLAZZ_DEVELOPMENT_KEY", "").strip()
+        if not all([cls.username, cls.development_key]):
+            raise unittest.SkipTest(
+                "Isi DIGIFLAZZ_SANDBOX_USERNAME dan DIGIFLAZZ_DEVELOPMENT_KEY untuk test sandbox"
+            )
+        cls.client = DigiflazzClient(
+            username=cls.username,
+            api_key=cls.development_key,
+            development_key=cls.development_key,
+            sandbox_username=cls.username,
+        )
+        cls.client.set_mode("sandbox")
 
     def request(self, payload: dict[str, object]) -> dict[str, object]:
         request = urllib.request.Request(

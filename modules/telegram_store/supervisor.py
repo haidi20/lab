@@ -6,6 +6,8 @@ import sys
 import time
 from collections.abc import Callable
 
+from .__main__ import configure_logging
+
 class Supervisor:
     def __init__(self, command: list[str], max_restarts: int = 5, max_restart_delay: float = 30.0) -> None:
         self.command = command
@@ -76,6 +78,8 @@ def main() -> None:
     max_restarts = int(os.environ.get("TELEGRAM_STORE_MAX_RESTARTS", "5"))
     supervisor = Supervisor([sys.executable, "-m", "modules.telegram_store"], max_restarts=max_restarts)
     supervisor.configure(float(os.environ.get("TELEGRAM_STORE_HEALTHY_SECONDS", "60")))
+    configure_logging()
+    print("start supervisor", flush=True)
     supervisor.run()
 
 if __name__ == "__main__":
