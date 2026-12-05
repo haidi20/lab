@@ -301,9 +301,14 @@ class TelegramStoreService:
 
     def apply_status(self, invoice: str, response: dict[str, object]) -> dict[str, object]:
         order = self.orders.find(invoice)
+        current_status = str(order.get("status", "Pending"))
+        incoming_status = str(response.get("status") or current_status)
+        # A success can still be refunded (Gagal), but must never slide back to Pending.
+        if current_status == "Sukses" and incoming_status == "Pending":
+            return order
         order.update(
             {
-                "status": response.get("status") or order.get("status", "Pending"),
+                "status": incoming_status,
                 "message": response.get("message") or order.get("message", ""),
             }
         )
@@ -337,6 +342,8 @@ class TelegramStoreService:
         except KeyError:
             return False
         if current.get("status") == payload.get("status"):
+            return False
+        if current.get("status") == "Sukses" and payload.get("status") == "Pending":
             return False
         record_webhook = getattr(self.orders, "record_webhook", None)
         if record_webhook is not None and not record_webhook(payload):
