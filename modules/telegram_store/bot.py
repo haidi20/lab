@@ -17,6 +17,7 @@ from .client import ApiError
 from .service import TelegramStoreService
 from .hermes_status import HermesStatusProvider
 from .hermes_chat import HermesChatClient
+from .runtime import code_stale
 
 BOT_COMMANDS = [
     {"command": "start", "description": "Mulai bot"},
@@ -710,6 +711,7 @@ class TelegramStoreBot:
                 except Exception:
                     product_count = 0
                 mode_label = "Production" if getattr(self, "mode", "prod") == "prod" else "Sandbox"
+                code_line = "Kode: <b>Belum di-restart</b>" if code_stale() else "Kode: <b>Terbaru</b>"
                 try:
                     offset = int(self.update_offset_store.get_update_offset()) if self.update_offset_store else None
                     state_status = "OK" if self.update_offset_store else "Belum aktif"
@@ -736,6 +738,7 @@ class TelegramStoreBot:
                     f"Digiflazz: <b>{digiflazz_status}</b>\n"
                     f"Saldo: <code>{TelegramStoreService.format_rupiah(balance)}</code>\n"
                     f"Mode: <b>{mode_label}</b>\n"
+                    f"{code_line}\n"
                     f"{cache_line}\n"
                     f"{state_lines}",
                 )
