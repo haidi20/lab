@@ -148,6 +148,10 @@ Implementasi:
 
 ### Task 6 - Restart di setiap langkah
 
+- [x] Selesai. Test: `modules/telegram_store/tests/test_restart_steps_tdd.py`
+  (3 test) bersama test persistensi yang sudah ada di
+  `test_session_state.py` dan `test_deposit_flow_tdd.py`.
+
 Test merah:
 
 - `test_deposit_bank_choice_survives_restart`
