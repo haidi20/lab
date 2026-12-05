@@ -12,9 +12,8 @@ Bot Telegram ini menghubungkan user dengan katalog produk Digiflazz. Mode transa
 2. Bot menampilkan menu tombol:
    - **Mulai**
    - **Daftar Produk**
-   - **Beli Produk**
    - **Cek Status**
-   - **Isi Saldo**
+   - **Tambah Saldo**
    - **Mode Transaksi**
    - **Prod**
    - **Sandbox**
@@ -67,24 +66,16 @@ Ada dua cara.
    - Produk.
    - Status awal.
 
-#### Cara cepat
+### 5. Menambah Saldo
 
-1. User mengirim:
-   - `/beli SKU nomor`
-2. Bot langsung membuat order.
-3. Bot mengirim invoice dan status.
-
-### 5. Mengisi Saldo
-
-1. User mengirim `/saldo` atau menekan **Isi Saldo**.
+1. User mengirim `/tambahsaldo` (alias `/saldo`) atau menekan **Tambah Saldo**.
 2. Bot menampilkan:
    - Mode aktif.
    - Saldo Digiflazz saat ini.
    - Pilihan nominal: `Rp 200.000`, `Rp 500.000`, `Rp 1.000.000`, `Rp 2.000.000`.
-3. User memilih nominal.
-4. Bot meminta format:
-   - `/isidaldo nominal bank nama-pemilik`
-5. User mengirim perintah tersebut.
+3. User memilih nominal, atau menekan **Input Nominal** lalu mengirim nominal manual (minimal Rp 200.000).
+4. Bot menampilkan pilihan bank sesuai mode.
+5. User memilih bank dan mengirim nama pemilik rekening.
 6. Bot memanggil API deposit Digiflazz.
 7. Digiflazz membuat tiket deposit.
 8. Bot menampilkan:
@@ -93,16 +84,23 @@ Ada dua cara.
    - Nomor VA atau rekening tanpa spasi agar mudah disalin.
    - Nominal transfer.
    - Berita transfer atau kode unik.
+9. Bot menyimpan saldo sebelum deposit dan menampilkan tombol **Cek Saldo Masuk**.
+10. Setelah transfer, user menekan tombol tersebut atau mengirim `/ceksaldo <tiket>`.
+11. Bot membandingkan saldo sekarang dengan `balance_before + nominal`. Jika sudah masuk, tiket berstatus `Sukses` dan bot menampilkan **Saldo Berhasil Ditambahkan** beserta saldo terbaru.
+
+Konfirmasi bersifat idempotent: menekan tombol lagi hanya menampilkan bahwa deposit sudah dikonfirmasi tanpa memanggil ulang cek saldo.
 
 Digiflazz tidak menyediakan QRIS pada endpoint deposit, jadi bot menggunakan bank transfer atau Virtual Account.
 
-### 6. Memeriksa Status Transaksi
+### 6. Memeriksa Status Transaksi dan Saldo
 
-1. User mengirim `/cekstatus invoice`.
-2. Bot membaca order lokal.
-3. Bot mengirim permintaan status ke Digiflazz.
-4. Jika provider memberikan status baru, bot memperbarui data order lokal.
-5. Bot menampilkan:
+1. User mengirim `/cekstatus` atau `/cekstatus invoice`.
+2. Bot menampilkan saldo Digiflazz saat ini; jika gagal, tampil `tidak tersedia`.
+3. Bot membaca order lokal.
+4. Bot mengirim permintaan status ke Digiflazz.
+5. Jika provider memberikan status baru, bot memperbarui data order lokal.
+6. Bot menampilkan:
+   - Saldo Digiflazz.
    - Invoice.
    - Status terbaru.
    - Pesan provider.

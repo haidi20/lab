@@ -62,9 +62,10 @@ di aplikasi Telegram.
 
 - `/start`, `/help`, atau `/bantuan`: menampilkan menu tombol interaktif.
 - `/produk [kata kunci]`: cari produk; nomor produk muncul di keyboard bawah kolom input dan bisa disembunyikan dengan tombol `Sembunyikan`. Gunakan tombol `Tampilkan angka` atau `/angka` untuk memunculkannya lagi.
-- `/beli <SKU> <nomor/id tujuan>`: buat transaksi.
-- `/cekstatus` atau `/status`: cek transaksi terakhir di chat; tambahkan `<invoice>` untuk memeriksa invoice tertentu. Hasil status punya tombol Refresh.
-- `/saldo`: buat tiket deposit Digiflazz dengan pilihan nominal dan bank.
+- Membeli produk: buka `/produk`, pilih nomor produk, lalu kirim nomor/id tujuan.
+- `/cekstatus` atau `/status`: tampilkan saldo Digiflazz dan cek transaksi terakhir di chat; tambahkan `<invoice>` untuk memeriksa invoice tertentu. Hasil status punya tombol Refresh.
+- `/tambahsaldo` (alias `/saldo`): buat tiket deposit Digiflazz dengan pilihan nominal dan bank.
+- `/ceksaldo <tiket>`: cek apakah dana deposit sudah masuk ke saldo Digiflazz.
 - `/hermes`, `/starthermes`, atau `/statushermes`: lihat kartu Trello di
   progress, checklist-nya, dan status cron Hermes.
 - `/hermeslive` atau `/livehermes`: mulai monitoring realtime. Bot mengirim

@@ -57,7 +57,7 @@ Konfigurasi SQLite:
 Agar bot tidak terlihat stuck, bot mengirim pesan proses sebelum operasi provider:
 
 - `/produk`: `⏳ Memuat produk…`
-- `/beli` atau checkout produk pilihan: `⏳ Memproses pesanan…`
+- Checkout produk pilihan: `⏳ Memproses pesanan…`
 - `/status` atau `/cekstatus`: `⏳ Memeriksa status…`
 
 Pengiriman loading dan pesan hasil menggunakan `safe_send_message`, sehingga kegagalan Telegram tidak membuat order atau polling gagal.
@@ -68,7 +68,7 @@ Checkout juga punya recovery: jika order sudah dibuat tetapi pesan hasil gagal d
 
 Alur deposit:
 
-1. User membuka `/saldo`.
+1. User membuka `/tambahsaldo` (alias `/saldo`).
 2. Bot menampilkan saldo dan pilihan nominal.
 3. User memilih nominal atau input manual.
 4. User memilih bank.
