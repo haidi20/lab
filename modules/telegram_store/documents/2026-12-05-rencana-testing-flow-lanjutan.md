@@ -110,6 +110,11 @@ Implementasi:
 
 ### Task 4 - Konfirmasi deposit tahan refund
 
+- [x] Selesai. Test: `modules/telegram_store/tests/test_deposit_balance_mutations_tdd.py`
+  (4 test). Implementasi: `balance_effect` per order,
+  `TelegramStoreService.balance_effect_total()`, `DEPOSIT_TTL_SECONDS` 24 jam,
+  dan `created_at` pada tiket deposit.
+
 Test merah:
 
 - `test_refund_after_failed_purchase_does_not_confirm_deposit`

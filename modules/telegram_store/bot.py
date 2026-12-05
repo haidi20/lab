@@ -180,6 +180,7 @@ def deposit_ticket_keyboard(ticket_no: str) -> dict[str, object]:
 class TelegramStoreBot:
     STATE_TTL_SECONDS = 1800
     DEPOSIT_IDEMPOTENCY_SECONDS = 120.0
+    DEPOSIT_TTL_SECONDS = 24 * 60 * 60
     MAX_POLL_BACKOFF_SECONDS = 30.0
     MAX_RETRY_AFTER_SECONDS = 3600.0
 
@@ -856,6 +857,15 @@ class TelegramStoreBot:
                         f"Saldo sekarang: {format_balance(ticket.get('balance_after'))}",
                     )
                     return
+                created_at = float(ticket.get("created_at") or 0)
+                if created_at and time.time() - created_at > self.DEPOSIT_TTL_SECONDS:
+                    self.send_message(
+                        chat_id,
+                        "<b>Tiket deposit kedaluwarsa</b>\n\n"
+                        "Virtual Account ini sudah lewat masa berlaku. Buat tiket baru "
+                        "melalui menu Tambah Saldo.",
+                    )
+                    return
                 if "balance_before" not in ticket:
                     self.send_message(
                         chat_id,
@@ -877,7 +887,11 @@ class TelegramStoreBot:
                     return
                 amount = int(ticket["amount"])
                 balance_before = int(ticket["balance_before"])
-                if balance >= balance_before + amount:
+                other_mutations = self.service.balance_effect_total(chat_id) - int(
+                    ticket.get("balance_effect", 0) or 0
+                )
+                expected = balance_before + amount + other_mutations
+                if balance >= expected:
                     ticket["status"] = "Sukses"
                     ticket["balance_after"] = balance
                     self.service.orders.save_deposit(ticket)
@@ -893,7 +907,8 @@ class TelegramStoreBot:
                     chat_id,
                     "<b>Saldo Belum Masuk</b>\n\n"
                     f"Nominal: <code>{TelegramStoreService.format_rupiah(amount)}</code>\n"
-                    f"Saldo saat ini: <code>{TelegramStoreService.format_rupiah(balance)}</code>\n\n"
+                    f"Saldo saat ini: <code>{TelegramStoreService.format_rupiah(balance)}</code>\n"
+                    f"Saldo minimal yang diharapkan: <code>{TelegramStoreService.format_rupiah(expected)}</code>\n\n"
                     "Tunggu beberapa saat lalu tekan Cek Saldo Masuk lagi.",
                 )
             elif command == "mode":

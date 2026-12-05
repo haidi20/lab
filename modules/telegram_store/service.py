@@ -55,6 +55,8 @@ class TelegramStoreService:
     MAX_CUSTOMER_NUMBER_LENGTH = 32
     ORDER_DEDUPE_SECONDS = 120.0
     FINAL_STATUSES = {"Sukses", "Gagal"}
+    # A failed order refunds the price back to Digiflazz balance.
+    REFUNDED_STATUS = "Gagal"
     MOBILE_NUMBER = re.compile(r"^08\d{8,11}$")
     GAME_ID = re.compile(r"^\d{6,20}$")
     ACCOUNT_NUMBER = re.compile(r"^\d{1,32}$")
@@ -262,6 +264,7 @@ class TelegramStoreService:
             "mode": mode,
             "created_at": time.time(),
         }
+        order["balance_effect"] = 0 if self.testing else -int(order["sale_price"])
         if chat_id is not None:
             order["chat_id"] = int(chat_id)
         self.orders.save(order)
@@ -312,12 +315,47 @@ class TelegramStoreService:
                 "message": response.get("message") or order.get("message", ""),
             }
         )
+        self._apply_balance_effect(order, current_status, incoming_status)
         self.orders.save(order)
         self._record_ledger(invoice, str(order.get("sale_price", 0)), str(order["status"]), "status")
         record_audit = getattr(self.orders, "record_audit", None)
         if record_audit is not None:
             record_audit(invoice, "status", str(order["status"]), str(order.get("message", "")))
         return self.orders.find(invoice)
+
+    def _apply_balance_effect(
+        self,
+        order: dict[str, object],
+        previous_status: str,
+        incoming_status: str,
+    ) -> None:
+        """Track how an order changes Digiflazz balance for deposit checks.
+
+        A successful order spends money, while a failure returns it. Only
+        the delta between the previous and the new status is recorded so a
+        repeated webhook cannot skew the value.
+        """
+        if order.get("mode") == "sandbox":
+            return
+        price = abs(int(order.get("sale_price", 0) or 0))
+        was_debited = previous_status != self.REFUNDED_STATUS
+        is_debited = incoming_status != self.REFUNDED_STATUS
+        if was_debited == is_debited:
+            return
+        delta = price if was_debited else -price
+        order["balance_effect"] = int(order.get("balance_effect", 0) or 0) + delta
+
+    def balance_effect_total(self, chat_id: int) -> int:
+        """Sum known balance movements of this chat's orders."""
+        total = 0
+        for order in self.orders.find_all():
+            if order.get("chat_id") != chat_id:
+                continue
+            try:
+                total += int(order.get("balance_effect", 0) or 0)
+            except (TypeError, ValueError):
+                continue
+        return total
 
     def apply_webhook(
         self,
@@ -417,6 +455,8 @@ class TelegramStoreService:
             deposit["chat_id"] = int(chat_id)
         if balance_before is not None:
             deposit["balance_before"] = int(balance_before)
+        deposit.setdefault("created_at", time.time())
+        deposit["balance_effect"] = 0
         if hasattr(self.orders, "save_deposit"):
             self.orders.save_deposit(deposit)
         return deposit
