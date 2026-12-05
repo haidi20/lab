@@ -179,6 +179,7 @@ def deposit_ticket_keyboard(ticket_no: str) -> dict[str, object]:
 
 class TelegramStoreBot:
     STATE_TTL_SECONDS = 1800
+    DEPOSIT_IDEMPOTENCY_SECONDS = 120.0
     MAX_POLL_BACKOFF_SECONDS = 30.0
     MAX_RETRY_AFTER_SECONDS = 3600.0
 
@@ -235,6 +236,10 @@ class TelegramStoreBot:
         self._catalog_numbers: dict[int, list[dict[str, object]]] = {}
         self._deposit_amounts: dict[int, int] = {}
         self._deposit_banks: dict[int, tuple[int, str]] = {}
+        self._deposit_ticket_cache: dict[
+            int, tuple[tuple[int, str, str], int, str, float]
+        ] = {}
+        self._deposit_flow_ids: dict[int, int] = {}
         self._last_invoices: dict[int, str] = {}
         self._state_last_seen: dict[int, float] = {}
         self.deposit_owner_name = deposit_owner_name
@@ -345,8 +350,46 @@ class TelegramStoreBot:
 
     def clear_deposit_bank(self, chat_id: int) -> None:
         """Drop a bank chosen for an older nominal so the user re-picks it."""
+        self._deposit_ticket_cache.pop(chat_id, None)
         if self._deposit_banks.pop(chat_id, None) is not None:
             self._drop_state(chat_id, "deposit_banks")
+
+    def _create_deposit_once(
+        self,
+        chat_id: int,
+        amount: int,
+        bank: str,
+        owner_name: str,
+    ) -> dict[str, object]:
+        """Reuse a ticket created moments ago for the same request.
+
+        Telegram can deliver the same inline button twice. The second tap
+        must show the existing Virtual Account instead of opening another
+        deposit ticket at Digiflazz.
+        """
+        signature = (int(amount), str(bank), str(owner_name))
+        flow_id = self._deposit_flow_ids.get(chat_id, 0)
+        cached = self._deposit_ticket_cache.get(chat_id)
+        if cached is not None:
+            cached_signature, cached_flow, ticket_no, created_at = cached
+            fresh = time.monotonic() - created_at <= self.DEPOSIT_IDEMPOTENCY_SECONDS
+            if fresh and cached_signature == signature and cached_flow == flow_id:
+                find_deposit = getattr(self.service.orders, "find_deposit", None)
+                if find_deposit is not None:
+                    try:
+                        ticket = find_deposit(ticket_no)
+                    except KeyError:
+                        ticket = None
+                    if ticket is not None and ticket.get("status") == "Pending":
+                        return ticket
+        ticket = self.service.create_deposit(amount, bank, owner_name, chat_id=chat_id)
+        self._deposit_ticket_cache[chat_id] = (
+            signature,
+            flow_id,
+            str(ticket.get("notes", "")),
+            time.monotonic(),
+        )
+        return ticket
 
     def set_last_invoice(self, chat_id: int, invoice: str) -> None:
         self._last_invoices[chat_id] = str(invoice)
@@ -509,13 +552,11 @@ class TelegramStoreBot:
         command, args = self._command(text)
         self.touch_state(chat_id)
         lock = self._chat_lock(chat_id)
-        if not lock.acquire(blocking=False):
-            return
-        try:
+        # Queue updates per chat instead of dropping the ones that arrive
+        # while a slow provider call is still running.
+        with lock:
             self._restore_state(chat_id)
             self._handle_text_locked(chat_id, text, command, args)
-        finally:
-            lock.release()
 
     def _handle_text_locked(self, chat_id: int, text: str, command: str, args: list[str]) -> None:
         try:
@@ -650,7 +691,7 @@ class TelegramStoreBot:
                     self._drop_state(chat_id, 'deposit_banks')
                     self._deposit_amounts.pop(chat_id, None)
                     self._drop_state(chat_id, 'deposit_amounts')
-                    ticket = self.service.create_deposit(amount, bank, owner_name, chat_id=chat_id)
+                    ticket = self._create_deposit_once(chat_id, amount, bank, owner_name)
                     self.send_message(
                         chat_id,
                         format_deposit_ticket(ticket, amount),
@@ -770,6 +811,10 @@ class TelegramStoreBot:
                     },
                 )
             elif command in {"saldo", "tambahsaldo"}:
+                self._deposit_flow_ids[chat_id] = (
+                    self._deposit_flow_ids.get(chat_id, 0) + 1
+                )
+                self._deposit_ticket_cache.pop(chat_id, None)
                 try:
                     balance = self.service.digiflazz.balance()
                 except Exception as error:
@@ -941,8 +986,8 @@ class TelegramStoreBot:
                 if self.deposit_owner_name:
                     self._deposit_amounts.pop(chat_id, None)
                     self._drop_state(chat_id, 'deposit_amounts')
-                    ticket = self.service.create_deposit(
-                        amount, bank, self.deposit_owner_name, chat_id=chat_id
+                    ticket = self._create_deposit_once(
+                        chat_id, amount, bank, self.deposit_owner_name
                     )
                     self.send_message(
                         chat_id,
@@ -984,8 +1029,8 @@ class TelegramStoreBot:
                     if self.deposit_owner_name:
                         self._deposit_amounts.pop(chat_id, None)
                         self._drop_state(chat_id, 'deposit_amounts')
-                        ticket = self.service.create_deposit(
-                            amount, bank, self.deposit_owner_name, chat_id=chat_id
+                        ticket = self._create_deposit_once(
+                            chat_id, amount, bank, self.deposit_owner_name
                         )
                         self.send_message(
                             chat_id,
@@ -1011,8 +1056,8 @@ class TelegramStoreBot:
                         "Gunakan salah satu bank pada menu Tambah Saldo.",
                     )
                     return
-                ticket = self.service.create_deposit(
-                    amount, bank, " ".join(args[2:]), chat_id=chat_id
+                ticket = self._create_deposit_once(
+                    chat_id, amount, bank, " ".join(args[2:])
                 )
                 self.send_message(
                     chat_id,

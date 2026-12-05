@@ -75,6 +75,10 @@ Implementasi:
 
 ### Task 2 - Status transaksi tidak turun
 
+- [x] Selesai. Test: `modules/telegram_store/tests/test_order_status_guard_tdd.py`
+  (6 test). Implementasi: penjaga `Sukses -> Pending` di `apply_status` dan
+  `apply_webhook`; refund `Sukses -> Gagal` tetap diizinkan.
+
 Test merah:
 
 - `test_late_pending_webhook_does_not_downgrade_success`
@@ -87,6 +91,10 @@ Implementasi:
 - Tetap izinkan `Gagal` menjadi `Sukses` bila provider mengoreksi hasil.
 
 ### Task 3 - Antrean update dan idempotensi aksi
+
+- [x] Selesai. Test: `modules/telegram_store/tests/test_chat_queue_and_idempotency_tdd.py`
+  (4 test). Implementasi: lock per chat menunggu giliran,
+  `_create_deposit_once()` memakai cache 120 detik per alur deposit.
 
 Test merah:
 

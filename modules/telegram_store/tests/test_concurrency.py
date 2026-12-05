@@ -37,7 +37,7 @@ class ConcurrencyTests(unittest.TestCase):
             answer_callback_query=lambda callback_query_id: None,
         )
 
-    def test_simultaneous_buy_updates_create_one_order(self) -> None:
+    def test_simultaneous_duplicate_buy_updates_create_one_order(self) -> None:
         service = self.service()
         calls = 0
 
@@ -50,7 +50,7 @@ class ConcurrencyTests(unittest.TestCase):
         service.digiflazz.create_transaction = create  # type: ignore[method-assign]
         bot = self.bot(service)
         first = {"update_id": 901, "message": {"chat": {"id": 71}, "text": "/beli tsel10 081234567890"}}
-        second = {"update_id": 902, "message": {"chat": {"id": 71}, "text": "/beli tsel10 08123456789"}}
+        second = {"update_id": 902, "message": {"chat": {"id": 71}, "text": "/beli tsel10 081234567890"}}
         threads = [threading.Thread(target=bot.handle_update, args=(update,)) for update in (first, second)]
         for thread in threads:
             thread.start()
@@ -58,6 +58,27 @@ class ConcurrencyTests(unittest.TestCase):
             thread.join(timeout=2)
 
         self.assertEqual(1, calls)
+
+    def test_simultaneous_distinct_buy_updates_create_two_orders(self) -> None:
+        service = self.service()
+        calls: list[str] = []
+
+        def create(sku: str, customer_no: str, ref_id: str, testing: bool = False) -> dict[str, object]:
+            calls.append(customer_no)
+            return {"price": 10_000, "status": "Pending", "message": "Pesanan diterima"}
+
+        service.digiflazz.create_transaction = create  # type: ignore[method-assign]
+        bot = self.bot(service)
+        first = {"update_id": 911, "message": {"chat": {"id": 72}, "text": "/beli tsel10 081234567890"}}
+        second = {"update_id": 912, "message": {"chat": {"id": 72}, "text": "/beli tsel10 081234567891"}}
+        threads = [threading.Thread(target=bot.handle_update, args=(update,)) for update in (first, second)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=2)
+
+        self.assertEqual(2, len(calls))
+        self.assertEqual({"081234567890", "081234567891"}, set(calls))
 
     def test_state_persistence_does_not_block_order_reads(self) -> None:
         service = self.service()
