@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import threading
 import time
 import uuid
 from typing import Any
@@ -78,6 +79,12 @@ class TelegramStoreService:
         self.digiflazz_username = digiflazz_username
         self.digiflazz_api_key = digiflazz_api_key
         self.catalog = catalog
+        self._webhook_locks: dict[str, threading.Lock] = {}
+        self._webhook_locks_guard = threading.Lock()
+
+    def _webhook_lock(self, invoice: str) -> threading.Lock:
+        with self._webhook_locks_guard:
+            return self._webhook_locks.setdefault(invoice, threading.Lock())
 
     @staticmethod
     def format_rupiah(value: int) -> str:
@@ -375,19 +382,22 @@ class TelegramStoreService:
             if not valid:
                 return False
         invoice = str(payload.get("ref_id", ""))
-        try:
-            current = self.orders.find(invoice)
-        except KeyError:
-            return False
-        if current.get("status") == payload.get("status"):
-            return False
-        if current.get("status") == "Sukses" and payload.get("status") == "Pending":
-            return False
-        record_webhook = getattr(self.orders, "record_webhook", None)
-        if record_webhook is not None and not record_webhook(payload):
-            return False
-        self.apply_status(invoice, payload)
-        return True
+        # Status check, dedupe insert, and status update must be one operation
+        # so simultaneous deliveries cannot slip past each other.
+        with self._webhook_lock(invoice):
+            try:
+                current = self.orders.find(invoice)
+            except KeyError:
+                return False
+            if current.get("status") == payload.get("status"):
+                return False
+            if current.get("status") == "Sukses" and payload.get("status") == "Pending":
+                return False
+            record_webhook = getattr(self.orders, "record_webhook", None)
+            if record_webhook is not None and not record_webhook(payload):
+                return False
+            self.apply_status(invoice, payload)
+            return True
 
     def verify_signature(self, signature: str, ref_id: str) -> bool:
         return verify_digiflazz_signature(

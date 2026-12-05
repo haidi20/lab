@@ -104,6 +104,39 @@ def product_keypad(products: list[dict[str, object]]) -> dict[str, object]:
 DEPOSIT_NOMINALS = (200_000, 500_000, 1_000_000, 2_000_000)
 PRODUCTION_BANKS = ("BCA", "MANDIRI", "BRI", "BNI", "Flip", "ShopeePay")
 SANDBOX_BANKS = ("Flip", "ShopeePay")
+TELEGRAM_MESSAGE_LIMIT = 4096
+
+
+def split_message(text: str, limit: int = TELEGRAM_MESSAGE_LIMIT) -> list[str]:
+    """Split text into Telegram-sized parts without losing any characters.
+
+    Normal lines stay separated by the original newline, while a line that is
+    longer than the limit is cut into consecutive chunks. The caller can send
+    each returned part as its own message.
+    """
+    if limit <= 0:
+        raise ValueError("limit harus lebih besar dari 0")
+    if not text:
+        return [""]
+    parts: list[str] = []
+    current = ""
+    for line in text.split("\n"):
+        if len(line) > limit:
+            if current:
+                parts.append(current)
+                current = ""
+            for start in range(0, len(line), limit):
+                parts.append(line[start : start + limit])
+            continue
+        candidate = line if not current else f"{current}\n{line}"
+        if len(candidate) <= limit:
+            current = candidate
+        else:
+            parts.append(current)
+            current = line
+    if current:
+        parts.append(current)
+    return parts
 
 
 def normalize_bank(raw: str, mode: str = "prod") -> str | None:
@@ -259,23 +292,27 @@ class TelegramStoreBot:
         text: str,
         reply_markup: dict[str, object] | None = None,
     ) -> None:
-        payload_data: dict[str, object] = {
-            "chat_id": chat_id,
-            "text": text,
-            "parse_mode": "HTML",
-        }
-        if reply_markup is not None:
-            payload_data["reply_markup"] = reply_markup
-        request = self._send_telegram_payload("/sendMessage", payload_data)
-        try:
-            with urllib.request.urlopen(request, timeout=30):
-                pass
-        except urllib.error.HTTPError:
-            payload_data.pop("parse_mode", None)
-            payload_data["text"] = re.sub(r"<[^>]+>", "", str(payload_data.get("text", "")))
+        parts = split_message(text)
+        for index, part in enumerate(parts):
+            payload_data: dict[str, object] = {
+                "chat_id": chat_id,
+                "text": part,
+                "parse_mode": "HTML",
+            }
+            if reply_markup is not None and index == len(parts) - 1:
+                payload_data["reply_markup"] = reply_markup
             request = self._send_telegram_payload("/sendMessage", payload_data)
-            with urllib.request.urlopen(request, timeout=30):
-                pass
+            try:
+                with urllib.request.urlopen(request, timeout=30):
+                    pass
+            except urllib.error.HTTPError:
+                payload_data.pop("parse_mode", None)
+                payload_data["text"] = re.sub(
+                    r"<[^>]+>", "", str(payload_data.get("text", ""))
+                )
+                request = self._send_telegram_payload("/sendMessage", payload_data)
+                with urllib.request.urlopen(request, timeout=30):
+                    pass
 
     def _send_telegram_payload(self, method: str, payload_data: dict[str, object]) -> urllib.request.Request:
         payload = json.dumps(payload_data).encode("utf-8")

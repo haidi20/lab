@@ -129,6 +129,11 @@ Implementasi:
 
 ### Task 5 - Batas Telegram dan grup
 
+- [x] Selesai. Test:
+  `modules/telegram_store/tests/test_telegram_limits_and_group_tdd.py`
+  (4 test). Implementasi: `split_message()`, pemecahan di `_send_message()`,
+  dan lock per invoice pada `apply_webhook()`.
+
 Test merah:
 
 - `test_long_message_is_split_below_telegram_limit`
