@@ -110,12 +110,13 @@ class SandboxUiBackendFlowTests(unittest.TestCase):
         print("PRODUCT_SENT", self.sent, flush=True)
         inventory = next((markup for _, _, markup in self.sent if markup is not None), None)
         self.assertIsNotNone(inventory)
-        product_callbacks = [
-            str(button["callback_data"])
-            for row in inventory.get("inline_keyboard", [])
+        product_labels = [
+            str(button["text"])
+            for row in inventory.get("keyboard", [])
             for button in row
         ]
-        self.assertIn(f"/pilih {sku}", product_callbacks)
+        self.assertIn("1", product_labels)
+        self.assertEqual("Sembunyikan", product_labels[-1])
 
         self.bot.handle_update({"callback_query": {"id": "cb-product", "data": f"/pilih {sku}", "message": {"chat": {"id": 820001}}}})
         if not any("Produk dipilih" in message for _, message, _ in self.sent):

@@ -61,9 +61,9 @@ di aplikasi Telegram.
 ## Perintah bot
 
 - `/start`, `/help`, atau `/bantuan`: menampilkan menu tombol interaktif.
-- `/produk [kata kunci]`: cari produk.
+- `/produk [kata kunci]`: cari produk; nomor produk muncul di keyboard bawah kolom input dan bisa disembunyikan dengan tombol `Sembunyikan`. Gunakan tombol `Tampilkan angka` atau `/angka` untuk memunculkannya lagi.
 - `/beli <SKU> <nomor/id tujuan>`: buat transaksi.
-- `/cekstatus <invoice>` atau `/status <invoice>`: cek status transaksi.
+- `/cekstatus` atau `/status`: cek transaksi terakhir di chat; tambahkan `<invoice>` untuk memeriksa invoice tertentu. Hasil status punya tombol Refresh.
 - `/saldo`: buat tiket deposit Digiflazz dengan pilihan nominal dan bank.
 - `/hermes`, `/starthermes`, atau `/statushermes`: lihat kartu Trello di
   progress, checklist-nya, dan status cron Hermes.

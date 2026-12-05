@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -20,6 +21,7 @@ from .hermes_chat import HermesChatClient
 BOT_COMMANDS = [
     {"command": "start", "description": "Mulai bot"},
     {"command": "produk", "description": "Daftar produk"},
+    {"command": "angka", "description": "Tampilkan nomor produk"},
     {"command": "beli", "description": "Beli produk"},
     {"command": "cekstatus", "description": "Cek status transaksi"},
     {"command": "saldo", "description": "Isi saldo"},
@@ -61,20 +63,19 @@ def load_env_file(path: str | Path = ".env") -> None:
 def format_product_list(products: list[dict[str, object]]) -> str:
     lines = ["<b>Daftar Produk</b>", ""]
     for index, item in enumerate(products, start=1):
-        brand = str(item.get("brand", "") or item.get("seller_name", ""))
-        category = str(item.get("category", ""))
+        brand = html.escape(str(item.get("brand", "") or item.get("seller_name", "")))
+        category = html.escape(str(item.get("category", "")))
         lines.extend(
             [
-                f"{index}. <b>{item['product_name']}</b>",
+                f"{index}. <b>{html.escape(str(item['product_name']))}</b>",
                 f"   {brand} • {category}",
-                f"   <code>{item['buyer_sku_code']}</code> • "
+                f"   <code>{html.escape(str(item['buyer_sku_code']))}</code> • "
                 f"{TelegramStoreService.format_rupiah(int(item['sale_price']))}",
                 "",
             ]
         )
-    lines.append("Pilih berdasarkan nomor produk.")
+    lines.append("Pilih nomor pada keyboard di bawah.")
     return "\n".join(lines)
-
 def product_priority(item: dict[str, object]) -> tuple[int, str]:
     parts: list[str] = []
     for key in ("product_name", "category", "brand", "buyer_sku_code"):
@@ -88,14 +89,18 @@ def product_priority(item: dict[str, object]) -> tuple[int, str]:
         return (2, str(item.get("product_name", "")).lower())
     return (3, str(item.get("product_name", "")).lower())
 
-def product_keyboard(products: list[dict[str, object]]) -> dict[str, object]:
-    ordered = sorted(products, key=product_priority)
-    rows = [
-        [{"text": str(item["product_name"]), "callback_data": f"/pilih {item['buyer_sku_code']}"}]
-        for item in ordered
-    ]
-    return {"inline_keyboard": rows}
-
+def product_keypad(products: list[dict[str, object]]) -> dict[str, object]:
+    rows: list[list[dict[str, str]]] = []
+    row: list[dict[str, str]] = []
+    for index in range(1, len(products) + 1):
+        row.append({"text": str(index)})
+        if len(row) == 5:
+            rows.append(row)
+            row = []
+    if row:
+        rows.append(row)
+    rows.append([{"text": "Sembunyikan"}])
+    return {"keyboard": rows, "resize_keyboard": True}
 DEPOSIT_NOMINALS = (200_000, 500_000, 1_000_000, 2_000_000)
 PRODUCTION_BANKS = ("BCA", "MANDIRI", "BRI", "BNI", "Flip", "ShopeePay")
 SANDBOX_BANKS = ("Flip", "ShopeePay")
@@ -206,6 +211,7 @@ class TelegramStoreBot:
         self._catalog_numbers: dict[int, list[dict[str, object]]] = {}
         self._deposit_amounts: dict[int, int] = {}
         self._deposit_banks: dict[int, tuple[int, str]] = {}
+        self._last_invoices: dict[int, str] = {}
         self._state_last_seen: dict[int, float] = {}
         self.deposit_owner_name = deposit_owner_name
         self.update_offset_store = update_offset_store
@@ -290,6 +296,7 @@ class TelegramStoreBot:
             "selected": self._selected_products,
             "deposit_amounts": self._deposit_amounts,
             "deposit_banks": self._deposit_banks,
+            "last_invoice": self._last_invoices,
         }
 
     def set_selected_product(self, chat_id: int, product: dict[str, object]) -> None:
@@ -311,6 +318,23 @@ class TelegramStoreBot:
     def set_deposit_amount(self, chat_id: int, amount: int) -> None:
         self._deposit_amounts[chat_id] = int(amount)
         self._persist_state(chat_id, "deposit_amounts")
+    def set_last_invoice(self, chat_id: int, invoice: str) -> None:
+        self._last_invoices[chat_id] = str(invoice)
+        self._persist_state(chat_id, "last_invoice")
+    def show_product_keypad(self, chat_id: int) -> None:
+        products = self._catalog_numbers.get(chat_id) or []
+        if not products:
+            self.send_message(chat_id, "Daftar produk belum dimuat. Ketik /produk dulu.")
+            return
+        self.clear_selected_product(chat_id)
+        self.send_message(chat_id, "Pilih nomor produk:", product_keypad(products))
+    def hide_product_keypad(self, chat_id: int) -> None:
+        self.send_message(chat_id, "Keyboard angka disembunyikan.", {"remove_keyboard": True})
+        self.send_message(
+            chat_id,
+            "Tekan tombol berikut untuk menampilkan lagi.",
+            {"inline_keyboard": [[{"text": "Tampilkan angka", "callback_data": "/angka"}]]},
+        )
 
     def _chat_lock(self, chat_id: int) -> threading.RLock:
         with self._chat_locks_lock:
@@ -326,6 +350,7 @@ class TelegramStoreBot:
             "selected": (self._selected_products, dict),
             "deposit_amounts": (self._deposit_amounts, int),
             "deposit_banks": (self._deposit_banks, (list, tuple)),
+            "last_invoice": (self._last_invoices, str),
         }
         for field, (target, expected_type) in restore.items():
             if chat_id in target:
@@ -353,6 +378,8 @@ class TelegramStoreBot:
                     continue
             elif field == "deposit_amounts":
                 target[chat_id] = int(value)
+            elif field == "last_invoice":
+                target[chat_id] = str(value)
             elif field == "catalog":
                 target[chat_id] = [dict(item) for item in value if isinstance(item, dict)]
             else:
@@ -462,11 +489,18 @@ class TelegramStoreBot:
 
     def _handle_text_locked(self, chat_id: int, text: str, command: str, args: list[str]) -> None:
         try:
+            if command in {"sembunyikan", "hideangka"}:
+                self.hide_product_keypad(chat_id)
+                return
+            if command in {"angka", "tampilkanangka"}:
+                self.show_product_keypad(chat_id)
+                return
             if self.is_plain_text(text) and chat_id in self._selected_products:
                 product = self._selected_products[chat_id]
                 self.safe_send_message(chat_id, "\u23f3 <b>Memproses pesanan\u2026</b>")
                 try:
                     order = self.service.order(str(product["buyer_sku_code"]), text.strip())
+                    self.set_last_invoice(chat_id, str(order["invoice"]))
                 except (KeyError, ValueError, RuntimeError, sqlite3.Error, urllib.error.URLError) as error:
                     self.set_selected_product(chat_id, product)
                     self.safe_send_message(chat_id, f"Pesanan gagal: {getattr(error, 'reason', error)}")
@@ -501,6 +535,7 @@ class TelegramStoreBot:
                         f"SKU: <code>{product['buyer_sku_code']}</code>\n"
                         f"Harga: <code>{TelegramStoreService.format_rupiah(int(product.get('sale_price', product.get('price', 0))))}</code>\n\n"
                         "Kirim nomor tujuan sekarang.",
+                        {"remove_keyboard": True},
                     )
                     return
                 if command.isdigit() and chat_id in self._catalog_numbers:
@@ -571,11 +606,13 @@ class TelegramStoreBot:
                 except Exception as error:
                     self.send_message(chat_id, f"Daftar produk gagal dimuat: {error}")
                     return
-                self.set_catalog(chat_id, sorted(products, key=product_priority))
+                ordered = sorted(products, key=product_priority)
+                self.clear_selected_product(chat_id)
+                self.set_catalog(chat_id, ordered)
                 if not products:
                     self.send_message(chat_id, "Produk tidak ditemukan.")
                     return
-                self.send_message(chat_id, format_product_list(products), product_keyboard(products))
+                self.send_message(chat_id, format_product_list(ordered), product_keypad(ordered))
             elif command == "pilih":
                 if not args:
                     self.send_message(chat_id, "Format: /pilih <SKU>")
@@ -596,6 +633,7 @@ class TelegramStoreBot:
                     f"SKU: <code>{product['buyer_sku_code']}</code>\n"
                     f"Harga: <code>{TelegramStoreService.format_rupiah(harga)}</code>\n\n"
                     "Kirim nomor tujuan sekarang.",
+                    {"remove_keyboard": True},
                 )
             elif command == "beli":
                 if len(args) < 2 or len(args) > 2:
@@ -603,6 +641,7 @@ class TelegramStoreBot:
                     return
                 self.safe_send_message(chat_id, "⏳ <b>Memproses pesanan…</b>")
                 order = self.service.order(args[0], " ".join(args[1:]))
+                self.set_last_invoice(chat_id, str(order["invoice"]))
                 self.send_message(
                     chat_id,
                     "<b>Pesanan Dibuat</b>\n\n"
@@ -612,17 +651,32 @@ class TelegramStoreBot:
                     "Gunakan <code>/status " + str(order['invoice']) + "</code> untuk memantau.",
                 )
             elif command in {"status", "cekstatus"}:
-                if not args:
-                    self.send_message(chat_id, "Format: /status <invoice>")
+                invoice = args[0] if args else self._last_invoices.get(chat_id)
+                if not invoice:
+                    self.send_message(
+                        chat_id,
+                        "Belum ada transaksi di chat ini.\n"
+                        "Kirim <code>/status &lt;invoice&gt;</code> untuk memeriksa invoice tertentu.",
+                    )
                     return
                 self.safe_send_message(chat_id, "⏳ <b>Memeriksa status…</b>")
-                order = self.service.status(args[0])
+                order = self.service.status(invoice)
                 self.safe_send_message(
                     chat_id,
                     "<b>Status Transaksi</b>\n\n"
                     f"Invoice: <code>{order['invoice']}</code>\n"
                     f"Status: <b>{order['status']}</b>\n"
                     f"Pesan: {order['message']}",
+                    {
+                        "inline_keyboard": [
+                            [
+                                {
+                                    "text": "Refresh",
+                                    "callback_data": f"/status {order['invoice']}",
+                                }
+                            ]
+                        ]
+                    },
                 )
             elif command == "saldo":
                 balance = self.service.digiflazz.balance()
