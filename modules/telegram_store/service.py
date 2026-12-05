@@ -53,6 +53,8 @@ class TelegramStoreService:
     PPN_PERCENT = 11.0
     BLOCKED_SKUS = {"kvision180d", "kvision30d", "ml10"}
     MAX_CUSTOMER_NUMBER_LENGTH = 32
+    ORDER_DEDUPE_SECONDS = 120.0
+    FINAL_STATUSES = {"Sukses", "Gagal"}
     MOBILE_NUMBER = re.compile(r"^08\d{8,11}$")
     GAME_ID = re.compile(r"^\d{6,20}$")
     ACCOUNT_NUMBER = re.compile(r"^\d{1,32}$")
@@ -223,30 +225,23 @@ class TelegramStoreService:
         customer_no: str,
         chat_id: int | None = None,
     ) -> dict[str, object]:
+        mode = "sandbox" if self.testing else "prod"
+        product = self.find_product(buyer_sku_code)
+        customer_no = self.validate_customer_no(product, customer_no)
+        same_ref = self._recent_duplicate(buyer_sku_code, customer_no, chat_id, mode)
+        if same_ref is not None:
+            return same_ref
         balance = int(self.digiflazz.balance())
         if balance <= 0 and not self.testing:
             raise ValueError("Isi saldo dulu melalui menu Tambah Saldo.")
-        product = self.find_product(buyer_sku_code)
         if not product.get("buyer_product_status") or not product.get("seller_product_status"):
             raise ValueError(f"Produk tidak tersedia: {buyer_sku_code}")
-        customer_no = self.validate_customer_no(product, customer_no)
         sale_price = self.sale_price(int(product.get("price", 0)), self.markup_percent)
         if balance < sale_price and not self.testing:
             raise ValueError(
                 f"Saldo tidak cukup. Butuh {self.format_rupiah(sale_price)}, "
                 f"saldo {self.format_rupiah(balance)}."
             )
-        same_ref = None
-        for candidate in self.orders.find_all():
-            if (
-                candidate.get("sku") == buyer_sku_code
-                and candidate.get("customer_no") == customer_no
-                and candidate.get("chat_id") == chat_id
-            ):
-                same_ref = candidate
-                break
-        if same_ref is not None:
-            return same_ref
         invoice = f"HN-{time.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         response = self.digiflazz.create_transaction(
             buyer_sku_code,
@@ -264,11 +259,45 @@ class TelegramStoreService:
             "sale_price": self.sale_price(price, self.markup_percent),
             "status": response.get("status", "Pending"),
             "message": response.get("message", ""),
+            "mode": mode,
+            "created_at": time.time(),
         }
         if chat_id is not None:
             order["chat_id"] = int(chat_id)
         self.orders.save(order)
         return order
+
+    def _recent_duplicate(
+        self,
+        buyer_sku_code: str,
+        customer_no: str,
+        chat_id: int | None,
+        mode: str,
+    ) -> dict[str, object] | None:
+        """Reuse a pending order only for a quick retry of the same request."""
+        cutoff = time.time() - self.ORDER_DEDUPE_SECONDS
+        newest: dict[str, object] | None = None
+        newest_at = 0.0
+        for candidate in self.orders.find_all():
+            if candidate.get("sku") != buyer_sku_code:
+                continue
+            if candidate.get("customer_no") != customer_no:
+                continue
+            if candidate.get("chat_id") != chat_id:
+                continue
+            if candidate.get("mode") != mode:
+                continue
+            if candidate.get("status") in self.FINAL_STATUSES:
+                continue
+            try:
+                created_at = float(candidate.get("created_at"))
+            except (TypeError, ValueError):
+                continue
+            if created_at < cutoff or created_at <= newest_at:
+                continue
+            newest = candidate
+            newest_at = created_at
+        return newest
 
     def apply_status(self, invoice: str, response: dict[str, object]) -> dict[str, object]:
         order = self.orders.find(invoice)

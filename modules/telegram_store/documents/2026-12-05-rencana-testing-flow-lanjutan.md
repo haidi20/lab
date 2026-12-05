@@ -54,6 +54,10 @@ Celah yang sudah dibuktikan lewat probe:
 
 ### Task 1 - Dedupe order per mode dan jendela waktu
 
+- [x] Selesai. Test: `modules/telegram_store/tests/test_order_dedupe_tdd.py`
+  (8 test). Implementasi: `TelegramStoreService.ORDER_DEDUPE_SECONDS`,
+  `FINAL_STATUSES`, `_recent_duplicate()`.
+
 Test merah:
 
 - `test_sandbox_order_is_not_reused_in_production`
