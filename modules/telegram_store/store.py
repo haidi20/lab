@@ -188,6 +188,13 @@ class SQLiteOrderStore:
         return json.loads(row["payload"])
 
     @_db_locked
+    def find_pending_deposits_unlocked(self) -> list[dict[str, object]]:
+        rows = self.connection.execute(
+            "SELECT payload FROM deposit_tickets WHERE status = 'Pending' ORDER BY rowid"
+        ).fetchall()
+        return [dict(json.loads(row["payload"])) for row in rows]
+
+    @_db_locked
     def record_webhook_unlocked(self, payload: dict[str, object]) -> bool:
         invoice = str(payload.get("ref_id", ""))
         status = str(payload.get("status", ""))
@@ -375,6 +382,9 @@ class SQLiteOrderStore:
 
     def find_deposit(self, ticket_no: str) -> dict[str, object]:
         return self.find_deposit_unlocked(ticket_no)
+
+    def find_pending_deposits(self) -> list[dict[str, object]]:
+        return self.find_pending_deposits_unlocked()
 
     def record_webhook(self, payload: dict[str, object]) -> bool:
         return self.record_webhook_unlocked(payload)

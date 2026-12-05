@@ -72,6 +72,29 @@ class StatusMenuTddTests(unittest.TestCase):
         self.assertIn("Belum ada transaksi", text)
         self.assertIn("/status", text)
 
+    def test_menu_without_history_shows_balance(self) -> None:
+        self.send("/cekstatus")
+        text, _ = self.last_message()
+        self.assertIn("Saldo: <code>Rp 1.000.000</code>", text)
+
+    def test_menu_with_last_transaction_shows_balance(self) -> None:
+        self.place_order()
+        self.provider.status_responses = [{"status": "Sukses", "message": "Transaksi berhasil"}]
+        self.send("/cekstatus")
+        text, _ = self.last_message()
+        self.assertIn("Status Transaksi", text)
+        self.assertIn("Saldo: <code>Rp 1.000.000</code>", text)
+
+    def test_menu_still_works_when_balance_check_fails(self) -> None:
+        def failing_balance() -> int:
+            raise RuntimeError("cek saldo gagal")
+
+        self.provider.balance = failing_balance  # type: ignore[method-assign]
+        self.send("/cekstatus")
+        text, _ = self.last_message()
+        self.assertIn("Saldo: <b>tidak tersedia</b>", text)
+        self.assertIn("Belum ada transaksi", text)
+
     def test_menu_shows_last_transaction_for_chat(self) -> None:
         invoice = self.place_order()
         self.provider.status_responses = [{"status": "Sukses", "message": "Transaksi berhasil"}]
@@ -111,6 +134,32 @@ class StatusMenuTddTests(unittest.TestCase):
         text, _ = self.last_message()
         self.assertIn(invoice, text)
         self.assertIn("Status Transaksi", text)
+
+    def test_unknown_invoice_is_reported_clearly(self) -> None:
+        self.send("/status HN-TIDAKADA")
+
+        text, _ = self.last_message()
+        self.assertIn("Invoice tidak ditemukan", text)
+        self.assertNotIn("Gagal: '", text)
+
+    def test_status_menu_shows_balance_with_explicit_invoice(self) -> None:
+        invoice = self.place_order()
+        self.provider.status_responses = [{"status": "Sukses", "message": "Transaksi berhasil"}]
+
+        self.send(f"/cekstatus {invoice}")
+
+        text, _ = self.last_message()
+        self.assertIn("Saldo: <code>Rp 1.000.000</code>", text)
+        self.assertIn(invoice, text)
+
+    def test_status_does_not_leak_other_chat_invoice(self) -> None:
+        invoice = self.place_order()
+        self.provider.status_responses = [{"status": "Sukses", "message": "Transaksi berhasil"}]
+
+        self.send(f"/status {invoice}", chat_id=OTHER_CHAT_ID)
+
+        text, _ = self.last_message()
+        self.assertIn("Invoice tidak ditemukan", text)
 
 
 if __name__ == "__main__":

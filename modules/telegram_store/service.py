@@ -217,10 +217,15 @@ class TelegramStoreService:
             raise provider_error
         raise ValueError(f"Produk tidak ditemukan: {buyer_sku_code}")
 
-    def order(self, buyer_sku_code: str, customer_no: str) -> dict[str, object]:
+    def order(
+        self,
+        buyer_sku_code: str,
+        customer_no: str,
+        chat_id: int | None = None,
+    ) -> dict[str, object]:
         balance = int(self.digiflazz.balance())
         if balance <= 0 and not self.testing:
-            raise ValueError("Isi saldo dulu melalui menu Isi Saldo.")
+            raise ValueError("Isi saldo dulu melalui menu Tambah Saldo.")
         product = self.find_product(buyer_sku_code)
         if not product.get("buyer_product_status") or not product.get("seller_product_status"):
             raise ValueError(f"Produk tidak tersedia: {buyer_sku_code}")
@@ -233,7 +238,11 @@ class TelegramStoreService:
             )
         same_ref = None
         for candidate in self.orders.find_all():
-            if candidate.get("sku") == buyer_sku_code and candidate.get("customer_no") == customer_no:
+            if (
+                candidate.get("sku") == buyer_sku_code
+                and candidate.get("customer_no") == customer_no
+                and candidate.get("chat_id") == chat_id
+            ):
                 same_ref = candidate
                 break
         if same_ref is not None:
@@ -256,6 +265,8 @@ class TelegramStoreService:
             "status": response.get("status", "Pending"),
             "message": response.get("message", ""),
         }
+        if chat_id is not None:
+            order["chat_id"] = int(chat_id)
         self.orders.save(order)
         return order
 
@@ -345,13 +356,31 @@ class TelegramStoreService:
             pass
         return self.orders.find(invoice)
 
-    def create_deposit(self, amount: int, bank: str, owner_name: str) -> dict[str, object]:
+    def create_deposit(
+        self,
+        amount: int,
+        bank: str,
+        owner_name: str,
+        chat_id: int | None = None,
+        balance_before: int | None = None,
+    ) -> dict[str, object]:
+        if balance_before is None:
+            try:
+                balance_before = int(self.digiflazz.balance())
+            except Exception:
+                balance_before = None
         deposit = dict(self.digiflazz.create_deposit(amount, bank, owner_name))
         if str(deposit.get("rc", "00")) != "00":
             raise RuntimeError(str(deposit.get("message", "Digiflazz menolak permintaan deposit.")))
         deposit.setdefault("status", "Pending")
+        if not deposit.get("amount"):
+            deposit["amount"] = int(amount)
         if not deposit.get("notes"):
             deposit["notes"] = f"DEP-{time.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        if chat_id is not None:
+            deposit["chat_id"] = int(chat_id)
+        if balance_before is not None:
+            deposit["balance_before"] = int(balance_before)
         if hasattr(self.orders, "save_deposit"):
             self.orders.save_deposit(deposit)
         return deposit

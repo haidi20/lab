@@ -23,9 +23,8 @@ BOT_COMMANDS = [
     {"command": "start", "description": "Mulai bot"},
     {"command": "produk", "description": "Daftar produk"},
     {"command": "angka", "description": "Tampilkan nomor produk"},
-    {"command": "beli", "description": "Beli produk"},
     {"command": "cekstatus", "description": "Cek status transaksi"},
-    {"command": "saldo", "description": "Isi saldo"},
+    {"command": "tambahsaldo", "description": "Tambah saldo"},
     {"command": "mode", "description": "Lihat mode transaksi"},
     {"command": "health", "description": "Status bot"},
     {"command": "prod", "description": "Aktifkan mode produksi"},
@@ -40,7 +39,7 @@ MENU_KEYBOARD = {
             {"text": "Daftar Produk", "callback_data": "/produk"},
         ],
         [{"text": "Cek Status", "callback_data": "/cekstatus"}],
-        [{"text": "Isi Saldo", "callback_data": "/saldo"}],
+        [{"text": "Tambah Saldo", "callback_data": "/tambahsaldo"}],
         [
             {"text": "Mode Transaksi", "callback_data": "/mode"},
             {"text": "Prod", "callback_data": "/prod"},
@@ -106,16 +105,32 @@ DEPOSIT_NOMINALS = (200_000, 500_000, 1_000_000, 2_000_000)
 PRODUCTION_BANKS = ("BCA", "MANDIRI", "BRI", "BNI", "Flip", "ShopeePay")
 SANDBOX_BANKS = ("Flip", "ShopeePay")
 
-def format_deposit_menu(balance: int, mode: str = "prod") -> str:
+
+def normalize_bank(raw: str, mode: str = "prod") -> str | None:
+    """Return the canonical bank name, or None when it is not offered in this mode."""
+    allowed = SANDBOX_BANKS if mode == "sandbox" else PRODUCTION_BANKS
+    text = str(raw or "").strip()
+    for bank in allowed:
+        if text.lower() == bank.lower():
+            return bank
+    return None
+
+
+def format_balance(balance: int | None) -> str:
+    if balance is None:
+        return "<b>tidak tersedia</b>"
+    return f"<code>{TelegramStoreService.format_rupiah(balance)}</code>"
+
+def format_deposit_menu(balance: int | None, mode: str = "prod") -> str:
     mode_label = "Production" if mode == "prod" else "Sandbox"
     nominal_lines = "\n".join(
         f"• Rp {nominal:,.0f}".replace(",", ".")
         for nominal in DEPOSIT_NOMINALS
     )
     return (
-        "<b>Isi Saldo</b>\n\n"
+        "<b>Tambah Saldo</b>\n\n"
         f"Mode: <b>{mode_label}</b>\n"
-        f"Saldo saat ini: <code>{TelegramStoreService.format_rupiah(balance)}</code>\n\n"
+        f"Saldo saat ini: {format_balance(balance)}\n\n"
         "Pilih nominal deposit:\n"
         f"{nominal_lines}\n\n"
         "Minimal deposit Digiflazz adalah Rp 200.000."
@@ -152,6 +167,14 @@ def format_deposit_ticket(deposit: dict[str, object], amount: int) -> str:
         f"Berita transfer: <code>{deposit.get('notes', '-')}</code>\n\n"
         "Transfer tepat sesuai nominal dan isi berita transfer di atas."
     )
+
+
+def deposit_ticket_keyboard(ticket_no: str) -> dict[str, object]:
+    return {
+        "inline_keyboard": [
+            [{"text": "Cek Saldo Masuk", "callback_data": f"/ceksaldo {ticket_no}"}]
+        ]
+    }
 
 
 class TelegramStoreBot:
@@ -319,6 +342,12 @@ class TelegramStoreBot:
     def set_deposit_amount(self, chat_id: int, amount: int) -> None:
         self._deposit_amounts[chat_id] = int(amount)
         self._persist_state(chat_id, "deposit_amounts")
+
+    def clear_deposit_bank(self, chat_id: int) -> None:
+        """Drop a bank chosen for an older nominal so the user re-picks it."""
+        if self._deposit_banks.pop(chat_id, None) is not None:
+            self._drop_state(chat_id, "deposit_banks")
+
     def set_last_invoice(self, chat_id: int, invoice: str) -> None:
         self._last_invoices[chat_id] = str(invoice)
         self._persist_state(chat_id, "last_invoice")
@@ -500,7 +529,10 @@ class TelegramStoreBot:
                 product = self._selected_products[chat_id]
                 self.safe_send_message(chat_id, "\u23f3 <b>Memproses pesanan\u2026</b>")
                 try:
-                    order = self.service.order(str(product["buyer_sku_code"]), text.strip())
+                    order = self.service.order(
+                        str(product["buyer_sku_code"]), text.strip(), chat_id=chat_id
+                    )
+                    order = self._attach_chat_id(chat_id, order)
                     self.set_last_invoice(chat_id, str(order["invoice"]))
                 except (KeyError, ValueError, RuntimeError, sqlite3.Error, urllib.error.URLError) as error:
                     self.set_selected_product(chat_id, product)
@@ -539,9 +571,6 @@ class TelegramStoreBot:
                         {"remove_keyboard": True},
                     )
                     return
-                if command.isdigit() and chat_id in self._catalog_numbers:
-                    self.send_message(chat_id, "Nomor produk tidak ada di daftar. Ketik /produk untuk memuat ulang.")
-                    return
                 if chat_id in self._deposit_amounts:
                     amount = int(command)
                     if amount < 200_000:
@@ -555,6 +584,9 @@ class TelegramStoreBot:
                         bank_keyboard(amount, getattr(self, "mode", "prod")),
                     )
                     return
+                if command.isdigit() and chat_id in self._catalog_numbers:
+                    self.send_message(chat_id, "Nomor produk tidak ada di daftar. Ketik /produk untuk memuat ulang.")
+                    return
             if command == 'perintah':
                 self.send_message(
                     chat_id,
@@ -567,6 +599,10 @@ class TelegramStoreBot:
                 return
             if command == "nominal":
                 self.set_deposit_amount(chat_id, 0)
+                self.clear_deposit_bank(chat_id)
+                self.clear_selected_product(chat_id)
+                self._catalog_numbers.pop(chat_id, None)
+                self._drop_state(chat_id, 'catalog')
                 self.send_message(
                     chat_id,
                     "Kirim nominal deposit.\nMinimal <b>Rp 200.000</b>.",
@@ -585,14 +621,43 @@ class TelegramStoreBot:
                     bank_keyboard(amount, getattr(self, "mode", "prod")),
                 )
                 return
+            if self.is_plain_text(text) and self._deposit_amounts.get(chat_id) == 0:
+                typed_amount = self._parse_deposit_amount(text)
+                if typed_amount <= 0:
+                    self.send_message(
+                        chat_id, "Nominal deposit tidak valid. Kirim angka minimal Rp 200.000."
+                    )
+                    return
+                if typed_amount < 200_000:
+                    self.send_message(chat_id, "Minimal deposit Digiflazz adalah Rp 200.000.")
+                    return
+                self._deposit_amounts.pop(chat_id, None)
+                self._drop_state(chat_id, 'deposit_amounts')
+                self.send_message(
+                    chat_id,
+                    f"<b>Pilih Bank</b>\n\nDeposit: <b>{TelegramStoreService.format_rupiah(typed_amount)}</b>",
+                    bank_keyboard(typed_amount, getattr(self, "mode", "prod")),
+                )
+                return
+            if chat_id in self._deposit_banks and not text.strip():
+                self.send_message(chat_id, "Nama pemilik rekening wajib diisi.")
+                return
             if self.is_plain_text(text) and chat_id in self._deposit_banks:
                 amount, bank = self._deposit_banks[chat_id]
                 owner_name = self.deposit_owner_name or text.strip()
                 if owner_name:
                     self._deposit_banks.pop(chat_id, None)
                     self._drop_state(chat_id, 'deposit_banks')
-                    ticket = self.service.create_deposit(amount, bank, owner_name)
-                    self.send_message(chat_id, format_deposit_ticket(ticket, amount))
+                    self._deposit_amounts.pop(chat_id, None)
+                    self._drop_state(chat_id, 'deposit_amounts')
+                    ticket = self.service.create_deposit(amount, bank, owner_name, chat_id=chat_id)
+                    self.send_message(
+                        chat_id,
+                        format_deposit_ticket(ticket, amount),
+                        deposit_ticket_keyboard(str(ticket.get("notes", ""))),
+                    )
+                else:
+                    self.send_message(chat_id, "Nama pemilik rekening wajib diisi.")
                 return
             if command in {"start", "help", "bantuan"}:
                 self.send_message(
@@ -641,7 +706,8 @@ class TelegramStoreBot:
                     self.send_message(chat_id, "Format: /beli <SKU> <nomor/id tujuan>")
                     return
                 self.safe_send_message(chat_id, "⏳ <b>Memproses pesanan…</b>")
-                order = self.service.order(args[0], " ".join(args[1:]))
+                order = self.service.order(args[0], " ".join(args[1:]), chat_id=chat_id)
+                order = self._attach_chat_id(chat_id, order)
                 self.set_last_invoice(chat_id, str(order["invoice"]))
                 self.send_message(
                     chat_id,
@@ -652,12 +718,35 @@ class TelegramStoreBot:
                     "Gunakan <code>/status " + str(order['invoice']) + "</code> untuk memantau.",
                 )
             elif command in {"status", "cekstatus"}:
+                try:
+                    balance = self.service.digiflazz.balance()
+                except Exception as error:
+                    print(f"Cek saldo gagal: {error}", flush=True)
+                    balance = None
                 invoice = args[0] if args else self._last_invoices.get(chat_id)
                 if not invoice:
                     self.send_message(
                         chat_id,
+                        f"Saldo: {format_balance(balance)}\n\n"
                         "Belum ada transaksi di chat ini.\n"
                         "Kirim <code>/status &lt;invoice&gt;</code> untuk memeriksa invoice tertentu.",
+                    )
+                    return
+                try:
+                    stored = self.service.orders.find(invoice)
+                except KeyError:
+                    self.send_message(
+                        chat_id,
+                        "<b>Invoice tidak ditemukan</b>\n\n"
+                        f"Invoice: <code>{invoice}</code>",
+                    )
+                    return
+                order_chat = stored.get("chat_id")
+                if order_chat is not None and int(order_chat) != chat_id:
+                    self.send_message(
+                        chat_id,
+                        "<b>Invoice tidak ditemukan</b>\n\n"
+                        f"Invoice: <code>{invoice}</code>",
                     )
                     return
                 self.safe_send_message(chat_id, "⏳ <b>Memeriksa status…</b>")
@@ -665,6 +754,7 @@ class TelegramStoreBot:
                 self.safe_send_message(
                     chat_id,
                     "<b>Status Transaksi</b>\n\n"
+                    f"Saldo: {format_balance(balance)}\n"
                     f"Invoice: <code>{order['invoice']}</code>\n"
                     f"Status: <b>{order['status']}</b>\n"
                     f"Pesan: {order['message']}",
@@ -679,8 +769,12 @@ class TelegramStoreBot:
                         ]
                     },
                 )
-            elif command == "saldo":
-                balance = self.service.digiflazz.balance()
+            elif command in {"saldo", "tambahsaldo"}:
+                try:
+                    balance = self.service.digiflazz.balance()
+                except Exception as error:
+                    print(f"Cek saldo gagal: {error}", flush=True)
+                    balance = None
                 mode = getattr(self, "mode", "prod")
                 nominal_keyboard = {
                     "inline_keyboard": [
@@ -691,6 +785,72 @@ class TelegramStoreBot:
                     ] + [[{"text": "Input Nominal", "callback_data": "/nominal"}]]
                 }
                 self.send_message(chat_id, format_deposit_menu(balance, mode), nominal_keyboard)
+            elif command == "ceksaldo":
+                if not args:
+                    self.send_message(chat_id, "Format: /ceksaldo <tiket deposit>")
+                    return
+                ticket_no = args[0]
+                find_deposit = getattr(self.service.orders, "find_deposit", None)
+                if find_deposit is None:
+                    self.send_message(chat_id, "Tiket deposit tidak ditemukan.")
+                    return
+                try:
+                    ticket = find_deposit(ticket_no)
+                except KeyError:
+                    self.send_message(chat_id, "Tiket deposit tidak ditemukan.")
+                    return
+                ticket_chat = ticket.get("chat_id")
+                if ticket_chat is not None and int(ticket_chat) != chat_id:
+                    self.send_message(chat_id, "Tiket deposit ini bukan milik chat ini.")
+                    return
+                if ticket.get("status") == "Sukses":
+                    self.send_message(
+                        chat_id,
+                        "<b>Deposit Sudah Dikonfirmasi</b>\n\n"
+                        f"Nominal: <code>{TelegramStoreService.format_rupiah(int(ticket.get('amount', 0)))}</code>\n"
+                        f"Saldo sekarang: {format_balance(ticket.get('balance_after'))}",
+                    )
+                    return
+                if "balance_before" not in ticket:
+                    self.send_message(
+                        chat_id,
+                        "<b>Saldo awal tiket tidak tersedia</b>\n\n"
+                        "Tiket ini dibuat saat cek saldo gagal, jadi deposit tidak bisa dikonfirmasi otomatis.",
+                    )
+                    return
+                try:
+                    balance = int(self.service.digiflazz.balance())
+                except Exception as error:
+                    self.send_message(chat_id, f"Cek saldo gagal: {getattr(error, 'reason', error)}")
+                    return
+                if not ticket.get("amount"):
+                    self.send_message(
+                        chat_id,
+                        "<b>Nominal tiket tidak tersedia</b>\n\n"
+                        "Tiket ini tidak menyimpan nominal deposit, jadi tidak bisa dikonfirmasi otomatis.",
+                    )
+                    return
+                amount = int(ticket["amount"])
+                balance_before = int(ticket["balance_before"])
+                if balance >= balance_before + amount:
+                    ticket["status"] = "Sukses"
+                    ticket["balance_after"] = balance
+                    self.service.orders.save_deposit(ticket)
+                    self._rebase_pending_deposits(chat_id, amount, ticket_no)
+                    self.send_message(
+                        chat_id,
+                        "<b>Saldo Berhasil Ditambahkan</b>\n\n"
+                        f"Nominal: <code>{TelegramStoreService.format_rupiah(amount)}</code>\n"
+                        f"Saldo sekarang: <code>{TelegramStoreService.format_rupiah(balance)}</code>",
+                    )
+                    return
+                self.send_message(
+                    chat_id,
+                    "<b>Saldo Belum Masuk</b>\n\n"
+                    f"Nominal: <code>{TelegramStoreService.format_rupiah(amount)}</code>\n"
+                    f"Saldo saat ini: <code>{TelegramStoreService.format_rupiah(balance)}</code>\n\n"
+                    "Tunggu beberapa saat lalu tekan Cek Saldo Masuk lagi.",
+                )
             elif command == "mode":
                 mode = getattr(self, "mode", "prod")
                 mode_label = "Production" if mode == "prod" else "Sandbox"
@@ -770,12 +930,25 @@ class TelegramStoreBot:
                 if len(args) < 2:
                     self.send_message(chat_id, "Format: /bank <nominal> <bank>")
                     return
-                bank = args[1].upper() if args[1].lower() in {"bca", "mandiri", "bri", "bni"} else args[1].title()
-                if bank.lower() == "shopeepay":
-                    bank = "ShopeePay"
+                bank = normalize_bank(args[1], getattr(self, "mode", "prod"))
+                if bank is None:
+                    self.send_message(
+                        chat_id,
+                        "<b>Bank tidak didukung</b>\n\n"
+                        "Gunakan salah satu bank pada menu Tambah Saldo.",
+                    )
+                    return
                 if self.deposit_owner_name:
-                    ticket = self.service.create_deposit(amount, bank, self.deposit_owner_name)
-                    self.send_message(chat_id, format_deposit_ticket(ticket, amount))
+                    self._deposit_amounts.pop(chat_id, None)
+                    self._drop_state(chat_id, 'deposit_amounts')
+                    ticket = self.service.create_deposit(
+                        amount, bank, self.deposit_owner_name, chat_id=chat_id
+                    )
+                    self.send_message(
+                        chat_id,
+                        format_deposit_ticket(ticket, amount),
+                        deposit_ticket_keyboard(str(ticket.get("notes", ""))),
+                    )
                 else:
                     self.set_deposit_bank(chat_id, amount, bank)
                     self.send_message(
@@ -792,6 +965,7 @@ class TelegramStoreBot:
                     return
                 if len(args) == 1:
                     self._deposit_amounts[chat_id] = amount
+                    self.clear_deposit_bank(chat_id)
                     self.send_message(
                         chat_id,
                         f"<b>Pilih Bank</b>\n\nDeposit: <b>{TelegramStoreService.format_rupiah(amount)}</b>",
@@ -799,9 +973,26 @@ class TelegramStoreBot:
                     )
                     return
                 if len(args) == 2:
-                    bank = args[1].upper() if args[1].lower() in {"bca", "mandiri", "bri", "bni"} else args[1].title()
-                    if bank.lower() == "shopeepay":
-                        bank = "ShopeePay"
+                    bank = normalize_bank(args[1], getattr(self, "mode", "prod"))
+                    if bank is None:
+                        self.send_message(
+                            chat_id,
+                            "<b>Bank tidak didukung</b>\n\n"
+                            "Gunakan salah satu bank pada menu Tambah Saldo.",
+                        )
+                        return
+                    if self.deposit_owner_name:
+                        self._deposit_amounts.pop(chat_id, None)
+                        self._drop_state(chat_id, 'deposit_amounts')
+                        ticket = self.service.create_deposit(
+                            amount, bank, self.deposit_owner_name, chat_id=chat_id
+                        )
+                        self.send_message(
+                            chat_id,
+                            format_deposit_ticket(ticket, amount),
+                            deposit_ticket_keyboard(str(ticket.get("notes", ""))),
+                        )
+                        return
                     self.set_deposit_bank(chat_id, amount, bank)
                     self.send_message(
                         chat_id,
@@ -810,8 +1001,24 @@ class TelegramStoreBot:
                         "Kirim nama pemilik rekening.",
                     )
                     return
-                ticket = self.service.create_deposit(amount, args[1].upper() if args[1].lower() in {"bca", "mandiri", "bri", "bni"} else (args[1].title().replace("Shopeepay", "ShopeePay")), " ".join(args[2:]))
-                self.send_message(chat_id, format_deposit_ticket(ticket, amount))
+                self._deposit_amounts.pop(chat_id, None)
+                self._drop_state(chat_id, 'deposit_amounts')
+                bank = normalize_bank(args[1], getattr(self, "mode", "prod"))
+                if bank is None:
+                    self.send_message(
+                        chat_id,
+                        "<b>Bank tidak didukung</b>\n\n"
+                        "Gunakan salah satu bank pada menu Tambah Saldo.",
+                    )
+                    return
+                ticket = self.service.create_deposit(
+                    amount, bank, " ".join(args[2:]), chat_id=chat_id
+                )
+                self.send_message(
+                    chat_id,
+                    format_deposit_ticket(ticket, amount),
+                    deposit_ticket_keyboard(str(ticket.get("notes", ""))),
+                )
             elif command in {"hermes", "starthermes", "statushermes"}:
                 if self.hermes_status is None:
                     self.send_message(chat_id, "Status Hermes belum tersedia.")
@@ -844,6 +1051,47 @@ class TelegramStoreBot:
             self.send_message(chat_id, f"Digiflazz gagal diproses: {error}")
         except urllib.error.URLError as error:
             self.send_message(chat_id, f"Digiflazz gagal diproses: {error.reason}")
+
+    def _attach_chat_id(self, chat_id: int, order: dict[str, object]) -> dict[str, object]:
+        """Remember which chat owns an invoice so other chats cannot read its status."""
+        if order.get("chat_id") is not None:
+            return order
+        try:
+            stored = self.service.orders.find(str(order["invoice"]))
+        except Exception:
+            stored = {}
+        if stored.get("chat_id") is not None:
+            return {**order, "chat_id": stored["chat_id"]}
+        updated = {**order, "chat_id": int(chat_id)}
+        try:
+            self.service.orders.save(updated)
+        except Exception as error:
+            print(f"Gagal menyimpan pemilik invoice: {error}", flush=True)
+        return updated
+
+    def _rebase_pending_deposits(self, chat_id: int, amount: int, confirmed_ticket: str) -> None:
+        """Move already confirmed credit into the baseline of other pending tickets."""
+        find_pending = getattr(self.service.orders, "find_pending_deposits", None)
+        save_deposit = getattr(self.service.orders, "save_deposit", None)
+        if find_pending is None or save_deposit is None:
+            return
+        try:
+            pending = find_pending()
+        except Exception as error:
+            print(f"Rekonsiliasi tiket deposit gagal: {error}", flush=True)
+            return
+        for other in pending:
+            if str(other.get("notes", "")) == confirmed_ticket:
+                continue
+            if other.get("chat_id") != chat_id:
+                continue
+            if "balance_before" not in other:
+                continue
+            other["balance_before"] = int(other["balance_before"]) + int(amount)
+            try:
+                save_deposit(other)
+            except Exception as error:
+                print(f"Rekonsiliasi tiket deposit gagal: {error}", flush=True)
 
     def touch_state(self, chat_id: int, now: float | None = None) -> float:
         timestamp = time.monotonic() if now is None else now

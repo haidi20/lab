@@ -242,7 +242,7 @@ class TelegramStoreTests(unittest.TestCase):
 
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "/saldo"}})
 
-        self.assertIn("<b>Isi Saldo</b>", sent[0][1])
+        self.assertIn("<b>Tambah Saldo</b>", sent[0][1])
         self.assertIn("Saldo saat ini: <code>Rp 250.000</code>", sent[0][1])
         self.assertIn("Rp 200.000", sent[0][1])
         reply_markup = next(item[2] for item in sent if item[2] is not None) or {}
@@ -1259,7 +1259,7 @@ class TelegramStoreTests(unittest.TestCase):
         self.assertIn("Daftar Produk", row_texts)
         self.assertNotIn("Beli Produk", row_texts)
         self.assertIn("Cek Status", row_texts)
-        self.assertIn("Isi Saldo", row_texts)
+        self.assertIn("Tambah Saldo", row_texts)
 
     def test_start_omits_hermes_monitoring_buttons(self) -> None:
         service = TelegramStoreService(FakeDigiflazz(), markup_percent=10)
@@ -1839,6 +1839,13 @@ class TelegramStoreTests(unittest.TestCase):
         self.assertNotIn('hubungihermes', commands)
         self.assertNotIn('akhirihermes', commands)
 
+    def test_bot_commands_exclude_buy_menu(self) -> None:
+        commands = {item['command'] for item in BOT_COMMANDS}
+        descriptions = {item['description'] for item in BOT_COMMANDS}
+
+        self.assertNotIn('beli', commands)
+        self.assertNotIn('Beli produk', descriptions)
+
     def test_help_command_shows_menu(self) -> None:
         service = TelegramStoreService(FakeDigiflazz(), markup_percent=10)
         sent = []
@@ -1871,7 +1878,7 @@ class TelegramStoreTests(unittest.TestCase):
         self.assertIn("/setMyCommands", request.full_url)
         self.assertIn(b'"produk"', request.data)
         self.assertIn(b'Daftar produk', request.data)
-        self.assertIn(b'"saldo"', request.data)
+        self.assertIn(b'"tambahsaldo"', request.data)
 
     def test_bot_commands_match_menu_keyboard(self) -> None:
         command_texts = {callback['callback_data'] for row in MENU_KEYBOARD['inline_keyboard'] for callback in row}
@@ -1913,7 +1920,7 @@ class TelegramStoreTests(unittest.TestCase):
             "/start": "Selamat datang di @hn_assistent_bot",
             "/produk": "<b>Daftar Produk</b>",
             "/cekstatus": "Belum ada transaksi",
-            "/saldo": "<b>Isi Saldo</b>",
+            "/tambahsaldo": "<b>Tambah Saldo</b>",
             "/mode": "<b>Mode Transaksi</b>",
             "/prod": "<b>Mode Production aktif.</b>",
             "/sandbox": "<b>Mode Sandbox aktif.</b>",
