@@ -1,0 +1,71 @@
+from __future__ import annotations
+
+import hashlib
+import os
+from pathlib import Path
+from typing import Any
+
+BOT_MODULE_PATH = Path(__file__).with_name("bot.py")
+DEFAULT_LOG_PATH = Path("modules/telegram_store/logs/bot.log")
+DEFAULT_LOCK_PATH = Path("modules/telegram_store/data/bot.lock")
+
+
+def code_fingerprint(path: str | Path = BOT_MODULE_PATH) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:12]
+
+
+LOADED_FINGERPRINT = code_fingerprint()
+
+
+def code_stale(
+    path: str | Path = BOT_MODULE_PATH,
+    loaded: str | None = None,
+) -> bool:
+    try:
+        current = code_fingerprint(path)
+    except OSError:
+        return False
+    return current != str(LOADED_FINGERPRINT if loaded is None else loaded)
+
+
+def acquire_instance_lock(path: str | Path = DEFAULT_LOCK_PATH) -> Any | None:
+    locked_path = Path(path)
+    locked_path.parent.mkdir(parents=True, exist_ok=True)
+    handle = open(locked_path, "a+")
+    try:
+        handle.seek(0)
+        if os.name == "nt":
+            import msvcrt
+
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        handle.close()
+        return None
+    handle.seek(0)
+    handle.truncate()
+    handle.write(str(os.getpid()))
+    handle.flush()
+    return handle
+
+
+def release_instance_lock(handle: Any) -> None:
+    if handle is None:
+        return
+    try:
+        handle.seek(0)
+        if os.name == "nt":
+            import msvcrt
+
+            msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+    except OSError:
+        pass
+    finally:
+        handle.close()

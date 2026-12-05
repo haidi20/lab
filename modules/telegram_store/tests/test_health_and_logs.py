@@ -51,9 +51,13 @@ class HealthAndLogsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             log_path = Path(directory) / "logs" / "bot.log"
             calls: list[str] = []
+            original_logging = bot_main.configure_logging
+            original_main = bot_main.main
+            self.addCleanup(setattr, bot_main, "configure_logging", original_logging)
+            self.addCleanup(setattr, bot_main, "main", original_main)
             bot_main.configure_logging = lambda path=log_path: None  # type: ignore[attr-defined]
             bot_main.main = lambda: calls.append("run")  # type: ignore[assignment]
-            bot_main.main_with_logging()
+            bot_main.main_with_logging(log_path=log_path, lock_path=Path(directory) / "bot.lock")
 
         self.assertEqual(["run"], calls)
 
