@@ -1,11 +1,25 @@
 {
-  "version": 1,
   "skills": {
+    "telegram-bot-keyboards-ui": {
+      "commit": "c41fef38ad62677b16a958f448302d9bae9612d3",
+      "computedHash": "ed363d3bb828e866af7b1c75020f410718f3fd6b669c43c3fc942f9941d0c39b",
+      "skillPath": "telegram-bot-keyboards-ui/SKILL.md",
+      "source": "aztech-1729/telegram-skills",
+      "sourceType": "github"
+    },
+    "telegram-bot-ux": {
+      "commit": "c41fef38ad62677b16a958f448302d9bae9612d3",
+      "computedHash": "6c966f9374c8df62c2587610c88350dd5acf20ea52e74f0cde0d775f09b9a0c5",
+      "skillPath": "telegram-bot-ux/SKILL.md",
+      "source": "aztech-1729/telegram-skills",
+      "sourceType": "github"
+    },
     "web-design-guidelines": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/web-design-guidelines/SKILL.md",
-      "computedHash": "a6a44d5498f7e8f68289902f3dedfc6f38ae0cee1e96527c80724cf27f727c2a"
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
