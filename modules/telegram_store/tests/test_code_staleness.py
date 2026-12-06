@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -45,6 +46,31 @@ class CodeStalenessUnitTests(unittest.TestCase):
 
     def test_loaded_fingerprint_is_captured_at_import(self) -> None:
         self.assertEqual(runtime.code_fingerprint(), runtime.LOADED_FINGERPRINT)
+
+    def test_fingerprint_of_directory_covers_every_source_file(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            package = Path(directory)
+            (package / 'bot.py').write_text('VERSION = 1', encoding='utf-8')
+            (package / 'client.py').write_text('KEY = "a"', encoding='utf-8')
+            loaded = runtime.code_fingerprint(package)
+            self.assertFalse(runtime.code_stale(package, loaded))
+
+    def test_change_in_non_bot_module_is_detected_as_stale(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            package = Path(directory)
+            (package / 'bot.py').write_text('VERSION = 1', encoding='utf-8')
+            (package / 'client.py').write_text('KEY = "a"', encoding='utf-8')
+            loaded = runtime.code_fingerprint(package)
+            (package / 'client.py').write_text('KEY = "b"', encoding='utf-8')
+            self.assertTrue(runtime.code_stale(package, loaded))
+
+    def test_default_fingerprint_covers_every_package_source(self) -> None:
+        package = runtime.BOT_MODULE_PATH.parent
+        self.assertTrue(any(path.name == 'client.py' for path in package.glob('*.py')))
+        self.assertNotEqual(
+            runtime.code_fingerprint(),
+            hashlib.sha256(runtime.BOT_MODULE_PATH.read_bytes()).hexdigest()[:12],
+        )
 
 
 class HealthStalenessTests(unittest.TestCase):

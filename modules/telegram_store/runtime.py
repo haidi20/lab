@@ -5,20 +5,28 @@ import os
 from pathlib import Path
 from typing import Any
 
+BOT_PACKAGE_PATH = Path(__file__).parent
 BOT_MODULE_PATH = Path(__file__).with_name("bot.py")
 DEFAULT_LOG_PATH = Path("modules/telegram_store/logs/bot.log")
 DEFAULT_LOCK_PATH = Path("modules/telegram_store/data/bot.lock")
 
 
-def code_fingerprint(path: str | Path = BOT_MODULE_PATH) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:12]
+def code_fingerprint(path: str | Path = BOT_PACKAGE_PATH) -> str:
+    target = Path(path)
+    if target.is_dir():
+        digest = hashlib.sha256()
+        for source in sorted(target.glob("*.py")):
+            digest.update(source.name.encode("utf-8"))
+            digest.update(source.read_bytes())
+        return digest.hexdigest()[:12]
+    return hashlib.sha256(target.read_bytes()).hexdigest()[:12]
 
 
 LOADED_FINGERPRINT = code_fingerprint()
 
 
 def code_stale(
-    path: str | Path = BOT_MODULE_PATH,
+    path: str | Path = BOT_PACKAGE_PATH,
     loaded: str | None = None,
 ) -> bool:
     try:

@@ -53,8 +53,16 @@ class InstanceLockTests(unittest.TestCase):
 
 
 class RuntimeFingerprintTests(unittest.TestCase):
-    def test_fingerprint_tracks_bot_module_content(self) -> None:
-        expected = hashlib.sha256(runtime.BOT_MODULE_PATH.read_bytes()).hexdigest()[:12]
+    def test_package_fingerprint_is_stable_across_repeated_calls(self) -> None:
+        self.assertEqual(runtime.code_fingerprint(), runtime.code_fingerprint())
+
+    def test_fingerprint_tracks_package_source_content(self) -> None:
+        sources = sorted(runtime.BOT_MODULE_PATH.parent.glob("*.py"))
+        digest = hashlib.sha256()
+        for source in sources:
+            digest.update(source.name.encode("utf-8"))
+            digest.update(source.read_bytes())
+        expected = digest.hexdigest()[:12]
         self.assertEqual(expected, runtime.code_fingerprint())
 
     @patch.object(bot_main, "configure_logging", real_configure_logging)
