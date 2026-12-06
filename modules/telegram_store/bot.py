@@ -250,6 +250,8 @@ class TelegramStoreBot:
         mode: str = "prod",
         deposit_owner_name: str = "",
         update_offset_store: Any | None = None,
+        api_call: Callable[[str, dict[str, object]], dict[str, object]] | None = None,
+        cleanup_legacy_pinned: bool = False,
     ) -> None:
         self.token = token
         self.service = service
@@ -257,6 +259,9 @@ class TelegramStoreBot:
         self.api_base_url = api_base_url.rstrip("/")
         self.send_message = send_message or self._send_message
         self.answer_callback_query = answer_callback_query or self._answer_callback_query
+        self.api_call = api_call or self._api_call
+        self.cleanup_legacy_pinned_enabled = cleanup_legacy_pinned
+        self._pinned_cleanup_done: set[int] = set()
         self.hermes_status = hermes_status
         self.hermes_chat = hermes_chat
         self.live_interval = live_interval
@@ -333,6 +338,51 @@ class TelegramStoreBot:
         )
         with urllib.request.urlopen(request, timeout=30):
             pass
+
+    def _api_call(self, method: str, payload: dict[str, object]) -> dict[str, object]:
+        request = urllib.request.Request(
+            f"{self.api_base_url}/bot{self.token}/{method.lstrip('/')}",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.loads(response.read().decode("utf-8"))
+
+    LEGACY_BELI_PIN_PATTERN = re.compile(r"format:\s*/beli\b")
+
+    def cleanup_legacy_beli_pin(self, chat_id: int) -> None:
+        """Remove the outdated pinned "Format: /beli" message once per chat."""
+        if not self.cleanup_legacy_pinned_enabled:
+            return
+        if chat_id in self._pinned_cleanup_done:
+            return
+        try:
+            chat = self.api_call("getChat", {"chat_id": chat_id})
+        except Exception as error:
+            print(f"Legacy pinned lookup failed: {error}", flush=True)
+            return
+        self._pinned_cleanup_done.add(chat_id)
+        try:
+            pinned = (chat.get("result") or {}).get("pinned_message")
+            if not isinstance(pinned, dict):
+                return
+            text = str(pinned.get("text") or pinned.get("caption") or "").strip().lower()
+            if not self.LEGACY_BELI_PIN_PATTERN.search(text):
+                return
+            message_id = pinned.get("message_id")
+            if message_id is not None:
+                try:
+                    self.api_call(
+                        "deleteMessage",
+                        {"chat_id": chat_id, "message_id": message_id},
+                    )
+                except Exception as error:
+                    print(f"Legacy pinned delete failed: {error}", flush=True)
+            self.api_call("unpinChatMessage", {"chat_id": chat_id})
+            print(f"Legacy /beli pinned message cleared for chat {chat_id}", flush=True)
+        except Exception as error:
+            print(f"Legacy pinned cleanup failed: {error}", flush=True)
 
     def _state_store(self) -> Any | None:
         for candidate in (self.update_offset_store, self.service.orders):
@@ -589,6 +639,7 @@ class TelegramStoreBot:
     def _handle_text(self, chat_id: int, text: str) -> None:
         command, args = self._command(text)
         self.touch_state(chat_id)
+        self.cleanup_legacy_beli_pin(chat_id)
         lock = self._chat_lock(chat_id)
         # Queue updates per chat instead of dropping the ones that arrive
         # while a slow provider call is still running.

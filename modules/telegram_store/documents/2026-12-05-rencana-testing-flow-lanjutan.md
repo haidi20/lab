@@ -220,6 +220,39 @@ Implementasi:
   berurutan, sehingga perubahan di `client.py`, `service.py`, atau modul
   lain ikut terdeteksi.
 
+### Task 9 - Bersihkan pinned message lama "Format: /beli"
+
+- [x] Selesai. Test: `test_legacy_beli_pinned_cleanup.py` (9 test).
+  Implementasi: `TelegramStoreBot.cleanup_legacy_beli_pin()` memanggil
+  `getChat`, menghapus pesan pinned yang cocok, lalu `unpinChatMessage`.
+
+Alasan: menu "Beli" sudah dihapus dari kode, tetapi pesan pinned lama
+`Format: /beli` masih tampil di chat dan terbaca sebagai menu. Bot API tidak
+bisa menghapus riwayat tanpa `chat_id`, jadi cleanup dijalankan saat update
+pertama masuk di chat tersebut.
+
+Test merah:
+
+- `test_old_beli_pinned_message_is_deleted_and_unpinned`
+- `test_current_menu_pinned_message_is_left_alone`
+- `test_chat_without_pinned_message_is_left_alone`
+- `test_cleanup_runs_once_per_chat`
+- `test_cleanup_is_skipped_when_disabled`
+- `test_cleanup_failure_does_not_break_the_reply`
+- `test_delete_failure_still_unpins`
+- `test_old_beli_pin_behind_other_text_is_still_cleaned`
+- `test_build_bot_from_env_enables_legacy_pin_cleanup`
+
+Implementasi:
+
+- `build_bot_from_env()` mengirim `cleanup_legacy_pinned=True`.
+- Pola pencarian `format:\s*/beli\b` memakai `search`, sehingga teks
+  pembuka sebelum baris `Format: /beli` tetap terdeteksi.
+- `getChat` gagal tidak menandai chat selesai, jadi cleanup dicoba lagi
+  pada update berikutnya.
+- `deleteMessage` gagal tetap dilanjutkan `unpinChatMessage` agar pesan
+  lama tidak lagi menempel di atas chat.
+
 ## Kriteria Selesai
 
 - Semua test baru hijau.

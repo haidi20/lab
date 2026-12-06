@@ -138,6 +138,7 @@ def build_bot_from_env(
         deposit_owner_name=os.environ.get("DIGIFLAZZ_OWNER_NAME", ""),
         update_offset_store=update_store,
         mode="sandbox" if service.testing else "prod",
+        cleanup_legacy_pinned=True,
     )
 
 
