@@ -128,7 +128,7 @@ class DigiflazzClient:
         response = self._invoke(
             "POST",
             f"{self.base_url}/v1/cek-saldo",
-            {"cmd": "deposit", "username": self.username, "sign": self._sign("deposit")},
+            {"cmd": "deposit", "username": self.username, "sign": self._sign("depo")},
         )
         data = response.get("data")
         if not isinstance(data, dict):
