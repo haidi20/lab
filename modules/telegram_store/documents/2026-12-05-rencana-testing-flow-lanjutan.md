@@ -162,6 +162,64 @@ Implementasi:
 
 - Lengkapi persistensi state yang belum tercakup.
 
+### Task 7 - Kontrak signature cek saldo Digiflazz
+
+- [x] Selesai. Test: `modules/telegram_store/tests/test_balance_contract.py`
+  (6 test). Implementasi: `DigiflazzClient.balance()` memakai salt signature
+  `"depo"`, sesuai dokumentasi cek saldo Digiflazz.
+
+Bukti probe live (read-only, tanpa mengirim pesan ke chat):
+
+- `price-list` production sukses, jadi username dan API key valid.
+- `cek-saldo` production ditolak `rc=41` `Signature Anda salah` saat salt
+  `deposit` dipakai. Salt `Depo`, `DEPO`, dan `cmd=depo` juga ditolak.
+- Dengan salt `depo` dan development key, `cek-saldo` mengembalikan
+  `{"data": {"deposit": 0}}` tanpa `rc`, artinya signature diterima.
+- Setelah salt diperbaiki, `cek-saldo` dengan API key production tetap
+  ditolak `rc=41` untuk salt `depo`, `deposit`, `pricelist`, `cek-saldo`,
+  dan salt kosong, sementara `price-list` dengan key yang sama berhasil.
+  Jadi sisa kegagalan ada di sisi akun/kredensial production (akses fitur
+  deposit atau whitelist IP), bukan di rumus signature.
+
+Test merah:
+
+- `test_balance_signature_uses_depo_salt`
+- `test_balance_signature_uses_development_key_in_sandbox`
+- `test_balance_returns_to_production_key_after_mode_switch`
+
+Verifikasi live menu Telegram lewat Bot API:
+
+- `getMyCommands` tidak memuat `beli`.
+- `MENU_KEYBOARD` hanya berisi `Mulai`, `Daftar Produk`, `Cek Status`,
+  `Tambah Saldo`, `Mode Transaksi`, `Prod`, dan `Sandbox`.
+- `/status` dan `/cekstatus` membentuk baris `Saldo: <code>Rp ...</code>`,
+  atau `Saldo: <b>tidak tersedia</b>` bila cek saldo gagal.
+
+### Task 8 - Fingerprint mencakup seluruh source package
+
+- [x] Selesai. Test: `test_code_staleness.py` dan `test_runtime_guard.py`
+  (5 test baru). Implementasi: `runtime.code_fingerprint()` menghitung hash
+  semua `*.py` di `modules/telegram_store/`, bukan hanya `bot.py`.
+
+Alasan: setelah `client.py` diperbaiki, `/health` tetap bisa menampilkan
+`Kode: Terbaru` karena fingerprint lama hanya membaca `bot.py`. Akibatnya
+bot yang masih memakai kode lama dianggap sudah terbaru.
+
+Test merah:
+
+- `test_fingerprint_of_directory_covers_every_source_file`
+- `test_change_in_non_bot_module_is_detected_as_stale`
+- `test_default_fingerprint_covers_every_package_source`
+- `test_fingerprint_tracks_package_source_content`
+
+Implementasi:
+
+- Tambah `BOT_PACKAGE_PATH`.
+- `code_fingerprint()` mendukung file dan direktori.
+- Hash direktori menggabungkan nama file dan isi setiap `*.py` secara
+  berurutan, sehingga perubahan di `client.py`, `service.py`, atau modul
+  lain ikut terdeteksi.
+
 ## Kriteria Selesai
 
 - Semua test baru hijau.
