@@ -351,8 +351,27 @@ class TelegramStoreBot:
 
     LEGACY_BELI_PIN_PATTERN = re.compile(r"format:\s*/beli\b")
 
+    @staticmethod
+    def _pinned_has_beli_button(pinned: dict[str, object]) -> bool:
+        markup = pinned.get("reply_markup")
+        if not isinstance(markup, dict):
+            return False
+        rows = markup.get("inline_keyboard") or markup.get("keyboard") or []
+        if not isinstance(rows, list):
+            return False
+        for row in rows:
+            if not isinstance(row, list):
+                continue
+            for button in row:
+                if not isinstance(button, dict):
+                    continue
+                label = f"{button.get('text', '')} {button.get('callback_data', '')}".lower()
+                if "beli" in label:
+                    return True
+        return False
+
     def cleanup_legacy_beli_pin(self, chat_id: int) -> None:
-        """Remove the outdated pinned "Format: /beli" message once per chat."""
+        """Remove an outdated pinned purchase menu once per chat."""
         if not self.cleanup_legacy_pinned_enabled:
             return
         if chat_id in self._pinned_cleanup_done:
@@ -368,7 +387,10 @@ class TelegramStoreBot:
             if not isinstance(pinned, dict):
                 return
             text = str(pinned.get("text") or pinned.get("caption") or "").strip().lower()
-            if not self.LEGACY_BELI_PIN_PATTERN.search(text):
+            if not (
+                self.LEGACY_BELI_PIN_PATTERN.search(text)
+                or self._pinned_has_beli_button(pinned)
+            ):
                 return
             message_id = pinned.get("message_id")
             if message_id is not None:
@@ -380,7 +402,7 @@ class TelegramStoreBot:
                 except Exception as error:
                     print(f"Legacy pinned delete failed: {error}", flush=True)
             self.api_call("unpinChatMessage", {"chat_id": chat_id})
-            print(f"Legacy /beli pinned message cleared for chat {chat_id}", flush=True)
+            print(f"Legacy beli pinned menu cleared for chat {chat_id}", flush=True)
         except Exception as error:
             print(f"Legacy pinned cleanup failed: {error}", flush=True)
 

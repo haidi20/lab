@@ -146,6 +146,59 @@ class LegacyBeliPinnedCleanupTests(unittest.TestCase):
                 if value is not None:
                     os.environ[key] = value
 
+    def test_pinned_menu_with_beli_button_is_removed(self) -> None:
+        api = FakeTelegramApi(
+            {
+                "message_id": 43,
+                "text": "Selamat datang di @hn_assistent_bot. Silakan pilih menu:",
+                "reply_markup": {
+                    "inline_keyboard": [
+                        [
+                            {"text": "Lihat Produk", "callback_data": "/produk"},
+                            {"text": "Beli Produk", "callback_data": "/beli"},
+                        ]
+                    ]
+                },
+            }
+        )
+        bot = build_bot(api)
+        bot.handle_update({"message": {"chat": {"id": CHAT_ID}, "text": "/start"}})
+        self.assertIn("deleteMessage", api.methods())
+        self.assertIn("unpinChatMessage", api.methods())
+        delete = [payload for method, payload in api.calls if method == "deleteMessage"][0]
+        self.assertEqual(43, delete["message_id"])
+
+    def test_beli_callback_without_label_is_still_removed(self) -> None:
+        api = FakeTelegramApi(
+            {
+                "message_id": 44,
+                "text": "Menu toko",
+                "reply_markup": {
+                    "inline_keyboard": [[{"text": "tombol", "callback_data": "/beli"}]]
+                },
+            }
+        )
+        bot = build_bot(api)
+        bot.handle_update({"message": {"chat": {"id": CHAT_ID}, "text": "/start"}})
+        self.assertIn("deleteMessage", api.methods())
+
+    def test_pinned_current_menu_without_beli_is_left_alone(self) -> None:
+        api = FakeTelegramApi(
+            {
+                "message_id": 45,
+                "text": "Selamat datang di @hn_assistent_bot. Silakan pilih menu:",
+                "reply_markup": {
+                    "inline_keyboard": [
+                        [{"text": "Daftar Produk", "callback_data": "/produk"}],
+                        [{"text": "Tambah Saldo", "callback_data": "/tambahsaldo"}],
+                    ]
+                },
+            }
+        )
+        bot = build_bot(api)
+        bot.handle_update({"message": {"chat": {"id": CHAT_ID}, "text": "/start"}})
+        self.assertEqual(["getChat"], api.methods())
+
 
 if __name__ == "__main__":
     unittest.main()
