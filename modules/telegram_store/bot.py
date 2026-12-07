@@ -479,6 +479,31 @@ class TelegramStoreBot:
         )
         return ticket
 
+    def _send_deposit_ticket(
+        self,
+        chat_id: int,
+        amount: int,
+        bank: str,
+        owner_name: str,
+    ) -> bool:
+        """Create the ticket and always answer the chat, even when Digiflazz fails."""
+        try:
+            ticket = self._create_deposit_once(chat_id, amount, bank, owner_name)
+        except Exception as error:
+            self.send_message(
+                chat_id,
+                "<b>Deposit gagal dibuat</b>\n\n"
+                f"{getattr(error, 'reason', error)}\n\n"
+                "Silakan ulangi menu Tambah Saldo beberapa saat lagi.",
+            )
+            return False
+        self.send_message(
+            chat_id,
+            format_deposit_ticket(ticket, amount),
+            deposit_ticket_keyboard(str(ticket.get("notes", ""))),
+        )
+        return True
+
     def set_last_invoice(self, chat_id: int, invoice: str) -> None:
         self._last_invoices[chat_id] = str(invoice)
         self._persist_state(chat_id, "last_invoice")
@@ -780,12 +805,7 @@ class TelegramStoreBot:
                     self._drop_state(chat_id, 'deposit_banks')
                     self._deposit_amounts.pop(chat_id, None)
                     self._drop_state(chat_id, 'deposit_amounts')
-                    ticket = self._create_deposit_once(chat_id, amount, bank, owner_name)
-                    self.send_message(
-                        chat_id,
-                        format_deposit_ticket(ticket, amount),
-                        deposit_ticket_keyboard(str(ticket.get("notes", ""))),
-                    )
+                    self._send_deposit_ticket(chat_id, amount, bank, owner_name)
                 else:
                     self.send_message(chat_id, "Nama pemilik rekening wajib diisi.")
                 return
@@ -1089,13 +1109,8 @@ class TelegramStoreBot:
                 if self.deposit_owner_name:
                     self._deposit_amounts.pop(chat_id, None)
                     self._drop_state(chat_id, 'deposit_amounts')
-                    ticket = self._create_deposit_once(
+                    self._send_deposit_ticket(
                         chat_id, amount, bank, self.deposit_owner_name
-                    )
-                    self.send_message(
-                        chat_id,
-                        format_deposit_ticket(ticket, amount),
-                        deposit_ticket_keyboard(str(ticket.get("notes", ""))),
                     )
                 else:
                     self.set_deposit_bank(chat_id, amount, bank)
@@ -1132,13 +1147,8 @@ class TelegramStoreBot:
                     if self.deposit_owner_name:
                         self._deposit_amounts.pop(chat_id, None)
                         self._drop_state(chat_id, 'deposit_amounts')
-                        ticket = self._create_deposit_once(
+                        self._send_deposit_ticket(
                             chat_id, amount, bank, self.deposit_owner_name
-                        )
-                        self.send_message(
-                            chat_id,
-                            format_deposit_ticket(ticket, amount),
-                            deposit_ticket_keyboard(str(ticket.get("notes", ""))),
                         )
                         return
                     self.set_deposit_bank(chat_id, amount, bank)
@@ -1159,13 +1169,8 @@ class TelegramStoreBot:
                         "Gunakan salah satu bank pada menu Tambah Saldo.",
                     )
                     return
-                ticket = self._create_deposit_once(
+                self._send_deposit_ticket(
                     chat_id, amount, bank, " ".join(args[2:])
-                )
-                self.send_message(
-                    chat_id,
-                    format_deposit_ticket(ticket, amount),
-                    deposit_ticket_keyboard(str(ticket.get("notes", ""))),
                 )
             elif command in {"hermes", "starthermes", "statushermes"}:
                 if self.hermes_status is None:
