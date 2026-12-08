@@ -6,6 +6,8 @@ Struktur:
 - check_cutad.py   : definisi monitor ai.cutad.web.id (spek di tests/)
 - setup_monitors.py: daftar monitor ke server yang sedang jalan
 - update_cutad_monitor.py: perbaiki monitor yang sudah ada (url/model/token)
+- backup_db.py     : dump DB live (D:\\learns\\uptime-kuma\\data\\kuma.db)
+                     ke `uptime_kuma_backup_YYYY-MM-DD.sql` di folder ini
 """
 import importlib
 
