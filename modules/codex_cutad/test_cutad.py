@@ -18,6 +18,10 @@ MODELS_ENDPOINT = BASE_URL + '/v1/models'
 MODEL_DEFAULT = 'deepseek-v4-pro'
 PERTANYAAN_DEFAULT = 'pingg'
 MAX_TOKENS_DEFAULT = 8
+ROUTER_BASE_URL = 'http://127.0.0.1:20128/v1'
+ROUTER_CHAT_ENDPOINT = ROUTER_BASE_URL + '/chat/completions'
+ROUTER_MODEL_PREFIX = 'cd/'
+ROUTER_API_KEY_ENV = 'NINEROUTER_API_KEY'
 REPO_ENV_PATH = Path(__file__).resolve().parents[2] / '.env'
 
 
@@ -48,6 +52,26 @@ def buat_header(api_key):
         'Authorization': 'Bearer ' + api_key,
         'Content-Type': 'application/json',
     }
+
+def router_base_url():
+    return os.environ.get('NINEROUTER_BASE_URL', ROUTER_BASE_URL).rstrip('/')
+
+def router_chat_endpoint():
+    return router_base_url() + '/chat/completions'
+
+def router_api_key():
+    return os.environ.get(ROUTER_API_KEY_ENV, '').strip()
+
+def buat_header_router(api_key=None):
+    headers = {'Content-Type': 'application/json'}
+    kunci = router_api_key() if api_key is None else str(api_key).strip()
+    if kunci:
+        headers['Authorization'] = 'Bearer ' + kunci
+    return headers
+
+def model_lewat_router(model, prefix=ROUTER_MODEL_PREFIX):
+    teks = str(model or '').strip()
+    return teks if teks.startswith(prefix) else prefix + teks
 
 
 def buat_payload(model, pertanyaan, max_tokens=MAX_TOKENS_DEFAULT):
@@ -91,8 +115,10 @@ def ekstrak_content(body):
 
 
 def tes_model(model=MODEL_DEFAULT, pertanyaan=PERTANYAAN_DEFAULT, api_key=None,
-              timeout=60.0, url=CHAT_ENDPOINT, max_tokens=MAX_TOKENS_DEFAULT):
-    headers = buat_header(ambil_api_key(api_key))
+              timeout=60.0, url=CHAT_ENDPOINT, max_tokens=MAX_TOKENS_DEFAULT,
+              headers=None):
+    if headers is None:
+        headers = buat_header(ambil_api_key(api_key))
     payload = buat_payload(model, pertanyaan, max_tokens)
     mulai = time.perf_counter()
     try:
@@ -137,6 +163,19 @@ def tes_model(model=MODEL_DEFAULT, pertanyaan=PERTANYAAN_DEFAULT, api_key=None,
         'url': url, 'error': pesan, 'durasi': durasi,
     }
 
+def tes_model_9router(model=MODEL_DEFAULT, pertanyaan=PERTANYAAN_DEFAULT,
+                      api_key=None, timeout=60.0,
+                      max_tokens=MAX_TOKENS_DEFAULT):
+    """Uji model lewat 9router lokal (endpoint chat + prefix cd/)."""
+    return tes_model(
+        model=model_lewat_router(model),
+        pertanyaan=pertanyaan,
+        timeout=timeout,
+        url=router_chat_endpoint(),
+        max_tokens=max_tokens,
+        headers=buat_header_router(api_key),
+    )
+
 
 def format_hasil(hasil):
     if hasil['ok']:
@@ -180,14 +219,20 @@ def _ringkas_error(pesan, batas=160):
     return satu
 def cek_semua(model_ids, pertanyaan=PERTANYAAN_DEFAULT, api_key=None,
               timeout=60.0, jeda=0.0, url=CHAT_ENDPOINT,
-              max_tokens=MAX_TOKENS_DEFAULT, penguji=None):
+              max_tokens=MAX_TOKENS_DEFAULT, penguji=None,
+              lewat_router=False):
     penguji = penguji or tes_model
     hasil = []
     for model in model_ids:
-        hasil.append(penguji(
-            model, pertanyaan, api_key=api_key, timeout=timeout,
-            url=url, max_tokens=max_tokens,
-        ))
+        if lewat_router:
+            hasil.append(tes_model_9router(
+                model, pertanyaan, timeout=timeout, max_tokens=max_tokens,
+            ))
+        else:
+            hasil.append(penguji(
+                model, pertanyaan, api_key=api_key, timeout=timeout,
+                url=url, max_tokens=max_tokens,
+            ))
         if jeda:
             time.sleep(jeda)
     return hasil
@@ -207,6 +252,44 @@ def format_ringkasan(hasil_semua):
     baris.append('Total: ' + str(hijau) + ' hijau / ' + str(len(hasil_semua)) + ' diuji')
     return baris
 
+def bandingkan(model=MODEL_DEFAULT, pertanyaan=PERTANYAAN_DEFAULT,
+               timeout=60.0, max_tokens=MAX_TOKENS_DEFAULT):
+    """Uji model yang sama ke Cutad langsung dan lewat 9router lokal."""
+    return [
+        tes_model(
+            model=model, pertanyaan=pertanyaan,
+            timeout=timeout, max_tokens=max_tokens,
+        ),
+        tes_model_9router(
+            model=model, pertanyaan=pertanyaan,
+            timeout=timeout, max_tokens=max_tokens,
+        ),
+    ]
+
+def format_bandingan(hasil_semua):
+    baris = ['=== Bandingan Cutad vs 9router ===']
+    for hasil in hasil_semua:
+        tanda = 'HIJAU' if hasil['ok'] else 'MERAH'
+        baris.append(
+            tanda + '  ' + hasil['url'] + ' | ' + hasil['model']
+            + ' | ' + str(hasil['status_code'])
+            + ' | ' + format(hasil['durasi'], '.2f') + 's'
+        )
+        if hasil['ok']:
+            cuplikan = ' '.join(str(hasil.get('content', '')).split())
+            if len(cuplikan) > 120:
+                cuplikan = cuplikan[:120] + '...'
+            baris.append('        Jawaban: ' + cuplikan)
+        else:
+            pesan = ' '.join(str(hasil.get('error', '')).split())
+            if len(pesan) > 160:
+                pesan = pesan[:160] + '...'
+            baris.append('        Error  : ' + pesan)
+    hijau = sum(1 for h in hasil_semua if h['ok'])
+    baris.append('')
+    baris.append('Total: ' + str(hijau) + ' hijau / ' + str(len(hasil_semua)) + ' diuji')
+    return baris
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Uji model CutadAI.')
@@ -215,6 +298,10 @@ def main(argv=None):
     parser.add_argument('--max-tokens', type=int, default=MAX_TOKENS_DEFAULT)
     parser.add_argument('--timeout', type=float, default=60.0)
     parser.add_argument('--url', default=CHAT_ENDPOINT)
+    parser.add_argument('--via-9router', action='store_true',
+                        help='Uji lewat 9router lokal (model diberi prefix cd/).')
+    parser.add_argument('--banding', action='store_true',
+                        help='Bandingkan Cutad langsung vs lewat 9router.')
     parser.add_argument('--models', action='store_true',
                         help='Tampilkan daftar model yang tersedia.')
     parser.add_argument('--cek-semua', action='store_true',
@@ -230,6 +317,15 @@ def main(argv=None):
             for model_id in daftar_model():
                 print(model_id)
             return 0
+        if args.banding:
+            print('Membandingkan Cutad langsung vs 9router untuk '
+                  + args.model + '...')
+            hasil_semua = bandingkan(
+                model=args.model, pertanyaan=args.prompt,
+                timeout=args.timeout, max_tokens=args.max_tokens,
+            )
+            print('\n'.join(format_bandingan(hasil_semua)))
+            return 0 if all(h['ok'] for h in hasil_semua) else 1
         if args.cek_semua:
             kandidat = saring_model(daftar_model(), args.filter, args.limit)
             if not kandidat:
@@ -239,13 +335,20 @@ def main(argv=None):
             semua = cek_semua(
                 kandidat, pertanyaan=args.prompt, timeout=args.timeout,
                 jeda=args.jeda, url=args.url, max_tokens=args.max_tokens,
+                lewat_router=args.via_9router,
             )
             print('\n'.join(format_ringkasan(semua)))
             return 0
-        hasil = tes_model(
-            model=args.model, pertanyaan=args.prompt, timeout=args.timeout,
-            url=args.url, max_tokens=args.max_tokens,
-        )
+        if args.via_9router:
+            hasil = tes_model_9router(
+                model=args.model, pertanyaan=args.prompt,
+                timeout=args.timeout, max_tokens=args.max_tokens,
+            )
+        else:
+            hasil = tes_model(
+                model=args.model, pertanyaan=args.prompt, timeout=args.timeout,
+                url=args.url, max_tokens=args.max_tokens,
+            )
     except RuntimeError as exc:
         print('ERROR: ' + str(exc))
         return 2
@@ -426,6 +529,95 @@ class TestCekSemua(unittest.TestCase):
         self.assertEqual(kode, 0)
         self.assertEqual(t.call_count, 1)
 
+
+class TestBandingan9Router(unittest.TestCase):
+    def test_endpoint_9router_default(self):
+        self.assertEqual(ROUTER_BASE_URL, 'http://127.0.0.1:20128/v1')
+        self.assertEqual(
+            ROUTER_CHAT_ENDPOINT, 'http://127.0.0.1:20128/v1/chat/completions'
+        )
+
+    def test_model_diberi_prefix_cd_sekali(self):
+        self.assertEqual(
+            model_lewat_router('deepseek-v4-pro'), 'cd/deepseek-v4-pro'
+        )
+        self.assertEqual(
+            model_lewat_router('cd/deepseek-v4-pro'), 'cd/deepseek-v4-pro'
+        )
+
+    def test_header_router_tanpa_key_tidak_kirim_authorization(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            headers = buat_header_router()
+        self.assertNotIn('Authorization', headers)
+        self.assertEqual(headers['Content-Type'], 'application/json')
+
+    def test_header_router_pakai_key_dari_environment(self):
+        with mock.patch.dict(
+                os.environ, {'NINEROUTER_API_KEY': 'kunci-lokal'}, clear=True
+        ):
+            headers = buat_header_router()
+        self.assertEqual(headers['Authorization'], 'Bearer kunci-lokal')
+
+    def test_tes_model_9router_kirim_model_prefix_dan_endpoint(self):
+        body = {'choices': [{'message': {'content': 'pong'}}]}
+        respons = mock.Mock(status_code=200)
+        respons.text = json.dumps(body)
+        respons.json.return_value = body
+        with mock.patch.object(requests, 'post', return_value=respons) as post:
+            hasil = tes_model_9router(
+                'deepseek-v4-pro', 'ping', timeout=5, max_tokens=8
+            )
+        self.assertTrue(hasil['ok'])
+        self.assertEqual(post.call_args.args[0], ROUTER_CHAT_ENDPOINT)
+        payload = post.call_args.kwargs['json']
+        self.assertEqual(payload['model'], 'cd/deepseek-v4-pro')
+        self.assertNotIn('Authorization', post.call_args.kwargs['headers'])
+
+    def test_bandingkan_memanggil_dua_jalur(self):
+        hasil = {'ok': True, 'model': 'x', 'status_code': 200,
+                 'durasi': 0.0, 'content': 'ok'}
+        with mock.patch.object(
+                sys.modules[__name__], 'tes_model', return_value=hasil
+        ) as langsung, mock.patch.object(
+                sys.modules[__name__], 'tes_model_9router', return_value=hasil
+        ) as lewat:
+            keluaran = bandingkan('deepseek-v4-pro', 'ping')
+        self.assertEqual(langsung.call_count, 1)
+        self.assertEqual(lewat.call_count, 1)
+        self.assertEqual(len(keluaran), 2)
+
+    def test_format_bandingan_menampilkan_hijau_merah(self):
+        hasil_semua = [
+            {'ok': True, 'model': 'deepseek-v4-pro', 'url': CHAT_ENDPOINT,
+             'status_code': 200, 'durasi': 1.0, 'content': 'halo'},
+            {'ok': False, 'model': 'cd/deepseek-v4-pro',
+             'url': ROUTER_CHAT_ENDPOINT, 'status_code': 400,
+             'durasi': 0.5, 'error': 'invalid'},
+        ]
+        teks = '\n'.join(format_bandingan(hasil_semua))
+        self.assertIn('HIJAU', teks)
+        self.assertIn('MERAH', teks)
+        self.assertIn('1 hijau / 2', teks)
+
+    def test_main_banding_mengembalikan_nol_saat_kedua_jalur_hijau(self):
+        hijau = {'ok': True, 'model': 'x', 'status_code': 200,
+                 'content': 'ok', 'durasi': 0.1, 'url': CHAT_ENDPOINT}
+        with mock.patch.object(
+                sys.modules[__name__], 'bandingkan', return_value=[hijau, hijau]
+        ):
+            kode = main(['--banding', '--model', 'deepseek-v4-pro'])
+        self.assertEqual(kode, 0)
+
+    def test_main_via_9router_memakai_tes_model_9router(self):
+        hijau = {'ok': True, 'model': 'cd/deepseek-v4-pro',
+                 'status_code': 200, 'content': 'ok', 'durasi': 0.1,
+                 'url': ROUTER_CHAT_ENDPOINT}
+        with mock.patch.object(
+                sys.modules[__name__], 'tes_model_9router', return_value=hijau
+        ) as lewat:
+            kode = main(['--via-9router', '--model', 'deepseek-v4-pro'])
+        self.assertEqual(kode, 0)
+        self.assertEqual(lewat.call_count, 1)
 
 class TestMuatEnv(unittest.TestCase):
     def test_bom_dan_tidak_menimpa(self):
