@@ -50,16 +50,20 @@ class TestModulTerpasang(unittest.TestCase):
         self.assertEqual(pkg.get("name"), "uptime-kuma")
         self.assertIn("scripts", pkg)
 
-    def test_git_dir_clone_masih_ada(self) -> None:
-        # clone sungguhan dari github (bukan sekadar copy source)
-        self.assertTrue(os.path.isdir(os.path.join(_dir_clone(), ".git")))
+    def test_folder_ini_vendored_tanpa_metadata_git(self) -> None:
+        # Sejak 2026-12-08 folder ini berisi source vendored (932 file
+        # ter-track), bukan clone. Runtime yang dipakai server ada di
+        # D:\learns\uptime-kuma, jadi .git/node_modules tidak wajib di sini.
+        self.assertFalse(
+            os.path.isdir(os.path.join(_dir_clone(), ".git")),
+            "Folder vendored tidak boleh membawa metadata git clone",
+        )
 
-    def test_node_modules_sudah_terinstall(self) -> None:
-        # Kuma sekarang sudah di-install dan berjalan (per 2026-11-06);
-        # aturan lama "jangan install dulu" tidak berlaku lagi.
+    def test_runtime_server_di_luar_modul(self) -> None:
+        runtime = os.environ.get("KUMA_DATA_DIR", r"D:\learns\uptime-kuma")
         self.assertTrue(
-            os.path.exists(os.path.join(_dir_clone(), "node_modules")),
-            "node_modules harus ada (Kuma sudah ter-install & running)",
+            os.path.isdir(runtime),
+            f"Runtime Uptime Kuma tidak ditemukan: {runtime}",
         )
 
     def test_env_memiliki_cutad_api_key(self) -> None:
