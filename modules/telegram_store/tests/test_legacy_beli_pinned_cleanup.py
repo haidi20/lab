@@ -106,7 +106,7 @@ class LegacyBeliPinnedCleanupTests(unittest.TestCase):
         bot.handle_update({"message": {"chat": {"id": CHAT_ID}, "text": "/start"}})
 
         self.assertTrue(sent)
-        self.assertIn("Silakan pilih menu", sent[-1])
+        self.assertIn("Selamat datang", sent[-1])
 
     def test_delete_failure_still_unpins(self) -> None:
         api = FakeTelegramApi({"message_id": 42, "text": "Format: /beli TSEL10 08123"})

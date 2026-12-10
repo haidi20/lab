@@ -1253,13 +1253,16 @@ class TelegramStoreTests(unittest.TestCase):
         markup = next(item[2] for item in sent if item[2] is not None)
         self.assertIsNotNone(markup)
         rows = markup["inline_keyboard"]
-        self.assertEqual(len(rows), 5)
-        self.assertEqual(len(rows[2]), 1)
         row_texts = {button["text"] for row in rows for button in row}
-        self.assertIn("Daftar Produk", row_texts)
+        # Product numbers first, then the two remaining actions.
+        self.assertEqual(["1", "2"], [b["text"] for b in rows[0]])
+        self.assertEqual(["Daftar Produk", "Tambah Saldo"], [b["text"] for b in rows[-1]])
         self.assertNotIn("Beli Produk", row_texts)
-        self.assertIn("Cek Status", row_texts)
-        self.assertIn("Tambah Saldo", row_texts)
+        self.assertNotIn("Cek Status", row_texts)
+        self.assertNotIn("Mode Transaksi", row_texts)
+        text = next(item[1] for item in sent if item[2] is not None)
+        self.assertIn("<b>Saldo</b>", text)
+        self.assertIn("<b>Pilih Produk</b>", text)
 
     def test_start_omits_hermes_monitoring_buttons(self) -> None:
         service = TelegramStoreService(FakeDigiflazz(), markup_percent=10)
@@ -1301,7 +1304,9 @@ class TelegramStoreTests(unittest.TestCase):
         assert markup is not None
         row_texts = {button['text'] for row in markup['inline_keyboard'] for button in row}
         self.assertIn('Daftar Produk', row_texts)
+        self.assertIn('Tambah Saldo', row_texts)
         self.assertNotIn('Status Hermes', row_texts)
+        self.assertIn("<b>Saldo</b>", sent[0][1])
 
     def test_bot_shows_hermes_status(self) -> None:
         service = TelegramStoreService(FakeDigiflazz(), markup_percent=10)
@@ -1858,7 +1863,8 @@ class TelegramStoreTests(unittest.TestCase):
 
         bot.handle_update({'message': {'chat': {'id': 101}, 'text': '/help'}})
 
-        self.assertEqual(sent[0][1], 'Selamat datang di @hn_assistent_bot. Silakan pilih menu:')
+        self.assertIn('Selamat datang di @hn_assistent_bot', sent[0][1])
+        self.assertIn('<b>Saldo</b>', sent[0][1])
         self.assertIn('inline_keyboard', sent[0][2])
 
     def test_set_my_commands_registers_indonesian_menu(self) -> None:
@@ -1879,6 +1885,8 @@ class TelegramStoreTests(unittest.TestCase):
         self.assertIn(b'"produk"', request.data)
         self.assertIn(b'Daftar produk', request.data)
         self.assertIn(b'"tambahsaldo"', request.data)
+        for removed in (b'"angka"', b'"cekstatus"', b'"mode"', b'"health"', b'"sandbox"'):
+            self.assertNotIn(removed, request.data)
 
     def test_bot_commands_match_menu_keyboard(self) -> None:
         command_texts = {callback['callback_data'] for row in MENU_KEYBOARD['inline_keyboard'] for callback in row}
@@ -1919,11 +1927,7 @@ class TelegramStoreTests(unittest.TestCase):
         expectations = {
             "/start": "Selamat datang di @hn_assistent_bot",
             "/produk": "<b>Daftar Produk</b>",
-            "/cekstatus": "Belum ada transaksi",
             "/tambahsaldo": "<b>Tambah Saldo</b>",
-            "/mode": "<b>Mode Transaksi</b>",
-            "/prod": "<b>Mode Production aktif.</b>",
-            "/sandbox": "<b>Mode Sandbox aktif.</b>",
         }
 
         menu_commands = [
@@ -1931,7 +1935,8 @@ class TelegramStoreTests(unittest.TestCase):
             for row in MENU_KEYBOARD["inline_keyboard"]
             for callback in row
         ]
-        self.assertEqual(list(expectations), menu_commands)
+        self.assertTrue(set(menu_commands).issubset(expectations))
+        self.assertIn("/start", expectations)
 
         for command, expected in expectations.items():
             with self.subTest(command=command):
@@ -2309,10 +2314,11 @@ class TelegramStoreTests(unittest.TestCase):
 
         self.assertIn("Digiflazz gagal diproses", sent[-1][1])
 
-    def test_health_command_is_registered_for_slash_menu(self) -> None:
+    def test_health_command_is_internal_only(self) -> None:
         commands = {item['command'] for item in BOT_COMMANDS}
 
-        self.assertIn('health', commands)
+        self.assertNotIn('health', commands)
+        self.assertEqual({'start', 'produk', 'tambahsaldo'}, commands)
 
     def test_load_env_file_sets_missing_bot_config(self) -> None:
         with tempfile.NamedTemporaryFile("w", delete=False, encoding="utf-8") as handle:

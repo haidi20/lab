@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from modules.telegram_store.client import ApiError
 from modules.telegram_store.e2e.sandbox_flow import (
@@ -127,7 +129,16 @@ class SandboxFlowTests(unittest.TestCase):
         )
 
     def test_preflight_rejects_missing_sandbox_username(self) -> None:
-        config = SandboxConfig.from_env(self.write_env())
+        # Isolate from the developer's real .env so the assertion stays about
+        # a config that truly has no sandbox username and no override.
+        with patch.dict(
+            os.environ,
+            {
+                "DIGIFLAZZ_SANDBOX_USERNAME": "",
+                "DIGIFLAZZ_SANDBOX_ALLOW_PRODUCTION_USERNAME": "",
+            },
+        ):
+            config = SandboxConfig.from_env(self.write_env())
 
         result = preflight(config)
 

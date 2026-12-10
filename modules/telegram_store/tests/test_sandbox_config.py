@@ -16,6 +16,7 @@ ENV_KEYS = [
     "DIGIFLAZZ_SANDBOX_USERNAME",
     "DIGIFLAZZ_TESTING",
     "DIGIFLAZZ_SANDBOX_ALLOW_PRODUCTION_USERNAME",
+    "TELEGRAM_STORE_ALLOW_MODE_SWITCH",
 ]
 
 
@@ -64,6 +65,38 @@ class SandboxConfigurationTests(unittest.TestCase):
         self.assertEqual("production-user", bot.service.digiflazz.username)
         self.assertEqual("development-key", bot.service.digiflazz.api_key)
         self.assertNotEqual("production-key", bot.service.digiflazz.api_key)
+
+    def test_sandbox_mode_is_locked_by_default(self) -> None:
+        bot = self.build("DIGIFLAZZ_SANDBOX_USERNAME=sandbox-user\n")
+
+        self.assertTrue(bot.locked_mode)
+        self.assertEqual("sandbox", bot.mode)
+
+    def test_locked_sandbox_commands_hide_prod(self) -> None:
+        from modules.telegram_store.bot import bot_commands, menu_keyboard
+
+        bot = self.build("DIGIFLAZZ_SANDBOX_USERNAME=sandbox-user\n")
+        commands = [item["command"] for item in bot_commands(bot.locked_mode)]
+        callbacks = [
+            button["callback_data"]
+            for row in menu_keyboard(bot.locked_mode)["inline_keyboard"]
+            for button in row
+        ]
+
+        self.assertNotIn("prod", commands)
+        self.assertNotIn("sandbox", commands)
+        self.assertEqual(["start", "produk", "tambahsaldo"], commands)
+        self.assertNotIn("/prod", callbacks)
+        self.assertNotIn("/sandbox", callbacks)
+        self.assertEqual(["/produk", "/tambahsaldo"], callbacks)
+
+    def test_sandbox_lock_can_be_disabled_explicitly(self) -> None:
+        bot = self.build(
+            "DIGIFLAZZ_SANDBOX_USERNAME=sandbox-user\n"
+            "TELEGRAM_STORE_ALLOW_MODE_SWITCH=true\n"
+        )
+
+        self.assertFalse(bot.locked_mode)
 
 if __name__ == "__main__":
     unittest.main()

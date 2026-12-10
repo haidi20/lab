@@ -75,8 +75,9 @@ class ModeAndMenuFlowTddTests(unittest.TestCase):
         self.click("/start")
 
         self.assertIn("Selamat datang", self.last_text())
+        self.assertIn("<b>Saldo</b>", self.last_text())
         self.assertEqual("/tambahsaldo", self.buttons().get("Tambah Saldo"))
-        self.assertEqual("/cekstatus", self.buttons().get("Cek Status"))
+        self.assertEqual("/produk", self.buttons().get("Daftar Produk"))
 
     def test_menu_has_no_buy_button(self) -> None:
         self.click("/start")
@@ -93,7 +94,9 @@ class ModeAndMenuFlowTddTests(unittest.TestCase):
     def test_every_slash_command_is_registered_or_internal(self) -> None:
         commands = {item["command"] for item in BOT_COMMANDS}
 
-        self.assertTrue({"start", "perintah", "produk", "cekstatus", "tambahsaldo"} <= commands)
+        self.assertEqual({"start", "produk", "tambahsaldo"}, commands)
+        for removed in ("perintah", "angka", "cekstatus", "mode", "health", "prod", "sandbox"):
+            self.assertNotIn(removed, commands)
         self.assertNotIn("beli", commands)
         self.assertNotIn("saldo", commands)
 

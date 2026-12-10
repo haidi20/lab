@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import html
+import inspect
 import json
+import logging
 import os
 import re
 import sqlite3
@@ -17,39 +19,47 @@ from .client import ApiError
 from .service import TelegramStoreService
 from .hermes_status import HermesStatusProvider
 from .hermes_chat import HermesChatClient
-from .runtime import code_stale
+from .runtime import code_stale, reload_requested
 
+# Live reload: when the supervisor is running, the bot exits as soon as
+# the package fingerprint changes so the new code is loaded instead of
+# serving an outdated menu from memory.
+
+# The Telegram command list is intentionally minimal. Everything the user
+# needs starts from /start: saldo, product choices, and top-up.
 BOT_COMMANDS = [
     {"command": "start", "description": "Mulai bot"},
     {"command": "produk", "description": "Daftar produk"},
-    {"command": "angka", "description": "Tampilkan nomor produk"},
-    {"command": "cekstatus", "description": "Cek status transaksi"},
     {"command": "tambahsaldo", "description": "Tambah saldo"},
-    {"command": "mode", "description": "Lihat mode transaksi"},
-    {"command": "health", "description": "Status bot"},
-    {"command": "prod", "description": "Aktifkan mode produksi"},
-    {"command": "sandbox", "description": "Aktifkan mode sandbox"},
 ]
-BOT_COMMANDS.insert(1, {'command': 'perintah', 'description': 'Daftar perintah bot'})
 
 MENU_KEYBOARD = {
     "inline_keyboard": [
-        [{"text": "Mulai", "callback_data": "/start"}],
-        [
-            {"text": "Daftar Produk", "callback_data": "/produk"},
-        ],
-        [{"text": "Cek Status", "callback_data": "/cekstatus"}],
+        [{"text": "Daftar Produk", "callback_data": "/produk"}],
         [{"text": "Tambah Saldo", "callback_data": "/tambahsaldo"}],
-        [
-            {"text": "Mode Transaksi", "callback_data": "/mode"},
-            {"text": "Prod", "callback_data": "/prod"},
-            {"text": "Sandbox", "callback_data": "/sandbox"},
-        ],
     ],
 }
 
+def menu_keyboard(locked_mode: bool = False) -> dict[str, object]:
+    """Current inline menu.
 
-def load_env_file(path: str | Path = ".env") -> None:
+    Kept with the old signature so callers (and tests) do not need to know
+    that mode switching is no longer exposed as a menu entry.
+    """
+    return MENU_KEYBOARD
+
+def bot_commands(locked_mode: bool = False) -> list[dict[str, str]]:
+    """Slash commands registered with Telegram."""
+    return list(BOT_COMMANDS)
+
+
+def load_env_file(path: str | Path = ".env", override: bool = False) -> None:
+    """Load .env values.
+
+    ``override=True`` makes the file authoritative, which matters after an
+    operator switches mode: a stale ``DIGIFLAZZ_TESTING`` inherited from the
+    supervisor process must not silently win over the edited file.
+    """
     env_path = Path(path)
     if not env_path.exists():
         return
@@ -58,7 +68,10 @@ def load_env_file(path: str | Path = ".env") -> None:
         if not line or line.startswith("#") or "=" not in line:
             continue
         key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip())
+        if override:
+            os.environ[key.strip()] = value.strip()
+        else:
+            os.environ.setdefault(key.strip(), value.strip())
 
 def format_product_list(products: list[dict[str, object]]) -> str:
     lines = ["<b>Daftar Produk</b>", ""]
@@ -76,6 +89,60 @@ def format_product_list(products: list[dict[str, object]]) -> str:
         )
     lines.append("Pilih nomor pada keyboard di bawah.")
     return "\n".join(lines)
+def format_start_dashboard(
+    balance: int | None,
+    products: list[dict[str, object]],
+    bot_username: str = "",
+    error: str | None = None,
+) -> str:
+    """Render the /start dashboard: saldo first, then numbered products."""
+    lines = []
+    if bot_username:
+        lines.append(f"Selamat datang di {html.escape(bot_username)}.")
+    else:
+        lines.append("Selamat datang.")
+    lines.extend(["", "<b>Saldo</b>", format_balance(balance), "", "<b>Pilih Produk</b>"])
+    if products:
+        for index, item in enumerate(products, start=1):
+            brand = html.escape(
+                str(item.get("brand", "") or item.get("seller_name", ""))
+            )
+            category = html.escape(str(item.get("category", "")))
+            price = int(item.get("sale_price", item.get("price", 0)) or 0)
+            lines.extend(
+                [
+                    f"{index}. <b>{html.escape(str(item.get('product_name', '')))}</b>",
+                    f"   {brand} \u2022 {category}",
+                    f"   <code>{html.escape(str(item.get('buyer_sku_code', '')))}</code>"
+                    f" \u2022 {TelegramStoreService.format_rupiah(price)}",
+                ]
+            )
+        lines.extend(["", "Silakan pilih nomor produk pada tombol di bawah."])
+    elif error:
+        lines.extend(["", f"Daftar produk gagal dimuat: {html.escape(error)}"])
+    else:
+        lines.extend(["", "Belum ada produk yang bisa ditampilkan."])
+    return "\n".join(lines)
+
+def start_dashboard_keyboard(products: list[dict[str, object]]) -> dict[str, object]:
+    """Number buttons for each product plus a top-up shortcut."""
+    rows: list[list[dict[str, str]]] = []
+    row: list[dict[str, str]] = []
+    for index in range(1, len(products) + 1):
+        row.append({"text": str(index), "callback_data": str(index)})
+        if len(row) == 5:
+            rows.append(row)
+            row = []
+    if row:
+        rows.append(row)
+    rows.append(
+        [
+            {"text": "Daftar Produk", "callback_data": "/produk"},
+            {"text": "Tambah Saldo", "callback_data": "/tambahsaldo"},
+        ]
+    )
+    return {"inline_keyboard": rows}
+
 def product_priority(item: dict[str, object]) -> tuple[int, str]:
     parts: list[str] = []
     for key in ("product_name", "category", "brand", "buyer_sku_code"):
@@ -105,6 +172,20 @@ DEPOSIT_NOMINALS = (200_000, 500_000, 1_000_000, 2_000_000)
 PRODUCTION_BANKS = ("BCA", "MANDIRI", "BRI", "BNI", "Flip", "ShopeePay")
 SANDBOX_BANKS = ("Flip", "ShopeePay")
 TELEGRAM_MESSAGE_LIMIT = 4096
+
+SANDBOX_LABEL = "\U0001f9ea MODE SANDBOX"
+SANDBOX_SHORT_DESCRIPTION = (
+    "\U0001f9ea MODE SANDBOX - transaksi uji coba, tidak memakai dana nyata."
+)
+SANDBOX_DESCRIPTION = (
+    "\U0001f9ea MODE SANDBOX\n\n"
+    "Bot ini sedang berjalan di mode sandbox Digiflazz. "
+    "Semua transaksi ditandai testing dan tidak memakai dana production."
+)
+PRODUCTION_SHORT_DESCRIPTION = "Toko digital Digiflazz: produk, saldo, dan status transaksi."
+PRODUCTION_DESCRIPTION = (
+    "Bot toko digital Digiflazz untuk membeli produk dan menambah saldo.\n\nGunakan /start untuk membuka menu."
+)
 
 
 def split_message(text: str, limit: int = TELEGRAM_MESSAGE_LIMIT) -> list[str]:
@@ -210,6 +291,21 @@ def deposit_ticket_keyboard(ticket_no: str) -> dict[str, object]:
     }
 
 
+def _positional_arg_count(sender: Callable[..., object]) -> int:
+    """How many positional arguments the injected sender accepts."""
+    try:
+        parameters = inspect.signature(sender).parameters.values()
+    except (TypeError, ValueError):
+        return 3
+    if any(parameter.kind is inspect.Parameter.VAR_POSITIONAL for parameter in parameters):
+        return 3
+    return sum(
+        1
+        for parameter in parameters
+        if parameter.kind
+        in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+    )
+
 class TelegramStoreBot:
     STATE_TTL_SECONDS = 1800
     DEPOSIT_IDEMPOTENCY_SECONDS = 120.0
@@ -234,6 +330,36 @@ class TelegramStoreBot:
         except Exception as error:
             print(f"Telegram callback acknowledgement failed: {error}", flush=True)
 
+    def _send_message_with_mode(
+        self,
+        chat_id: int,
+        text: str,
+        reply_markup: dict[str, object] | None = None,
+    ) -> None:
+        """Prefix every outgoing message with the sandbox label when active."""
+        if getattr(self, "mode", "prod") == "sandbox":
+            text = f"{SANDBOX_LABEL}\n\n{text}"
+        if self._sender_positional_args >= 3:
+            return self._raw_send_message(chat_id, text, reply_markup)
+        return self._raw_send_message(chat_id, text)
+
+    def set_bot_profile(self) -> None:
+        """Expose the active mode in the Telegram bot profile."""
+        if getattr(self, "mode", "prod") == "sandbox":
+            short_description = SANDBOX_SHORT_DESCRIPTION
+            description = SANDBOX_DESCRIPTION
+        else:
+            short_description = PRODUCTION_SHORT_DESCRIPTION
+            description = PRODUCTION_DESCRIPTION
+        for method, field, value in (
+            ("setMyShortDescription", "short_description", short_description),
+            ("setMyDescription", "description", description),
+        ):
+            try:
+                self.api_call(method, {field: value})
+            except Exception as error:
+                print(f"Telegram {method} failed: {error}", flush=True)
+
     def __init__(
         self,
         token: str,
@@ -248,6 +374,7 @@ class TelegramStoreBot:
         live_max_updates: int | None = None,
         live_duration_seconds: float = 60.0,
         mode: str = "prod",
+        locked_mode: bool = False,
         deposit_owner_name: str = "",
         update_offset_store: Any | None = None,
         api_call: Callable[[str, dict[str, object]], dict[str, object]] | None = None,
@@ -257,7 +384,9 @@ class TelegramStoreBot:
         self.service = service
         self.bot_username = bot_username
         self.api_base_url = api_base_url.rstrip("/")
-        self.send_message = send_message or self._send_message
+        self._raw_send_message = send_message or self._send_message
+        self._sender_positional_args = _positional_arg_count(self._raw_send_message)
+        self.send_message = self._send_message_with_mode
         self.answer_callback_query = answer_callback_query or self._answer_callback_query
         self.api_call = api_call or self._api_call
         self.cleanup_legacy_pinned_enabled = cleanup_legacy_pinned
@@ -289,6 +418,7 @@ class TelegramStoreBot:
         self._chat_locks: dict[int, threading.RLock] = {}
         self._chat_locks_lock = threading.Lock()
         self.mode = mode
+        self.locked_mode = locked_mode
         self.service.testing = mode == "sandbox"
 
     def _send_message(
@@ -618,6 +748,33 @@ class TelegramStoreBot:
             return "", []
         return parts[0].split("@", 1)[0].lstrip("/").lower(), parts[1:]
 
+    def send_start_dashboard(self, chat_id: int, notice: str = "") -> None:
+        """One screen with saldo, product choices, and a top-up shortcut."""
+        balance: int | None
+        try:
+            balance = self.service.digiflazz.balance()
+        except Exception as error:
+            print(f"Cek saldo gagal: {error}", flush=True)
+            balance = None
+        products: list[dict[str, object]] = []
+        error_text: str | None = None
+        try:
+            products = sorted(self.service.list_products(), key=product_priority)
+        except Exception as error:
+            error_text = str(getattr(error, "reason", error))
+        if products:
+            self.clear_selected_product(chat_id)
+            self.set_catalog(chat_id, products)
+        text = format_start_dashboard(
+            balance,
+            products,
+            bot_username=self.bot_username,
+            error=error_text,
+        )
+        if notice:
+            text = f"{notice}\n\n{text}"
+        self.send_message(chat_id, text, start_dashboard_keyboard(products))
+
     def handle_update(self, update: dict[str, object]) -> None:
         raw_id = update.get("update_id")
         if raw_id is None:
@@ -672,18 +829,95 @@ class TelegramStoreBot:
 
         self._handle_text(int(chat.get("id", 0)), text)
 
+    STALE_MENU_CALLBACKS = (
+        "/beli",
+        "/perintah",
+        "/angka",
+        "/cekstatus",
+        "/mode",
+        "/health",
+        "/prod",
+        "/sandbox",
+    )
+
+    def _markup_is_stale(self, markup: object) -> bool:
+        """True when an inline menu still carries a button we removed."""
+        if not isinstance(markup, dict):
+            return False
+        rows = markup.get("inline_keyboard")
+        if not isinstance(rows, list):
+            return False
+        hidden = set(self.STALE_MENU_CALLBACKS)
+        if self.locked_mode:
+            # A menu rendered before the sandbox lock still offers Prod.
+            hidden.add("/prod")
+        for row in rows:
+            if not isinstance(row, list):
+                continue
+            for button in row:
+                if not isinstance(button, dict):
+                    continue
+                callback = str(button.get("callback_data", "")).split()
+                command = callback[0].split("@", 1)[0].lower() if callback else ""
+                if command in hidden:
+                    return True
+                label = str(button.get("text", "")).lower().split()
+                if "beli" in label:
+                    return True
+        return False
+
+    def _refresh_stale_menu(self, message: dict[str, object]) -> bool:
+        """Rewrite the markup of an old menu message in place."""
+        if not self._markup_is_stale(message.get("reply_markup")):
+            return False
+        chat = message.get("chat")
+        chat_id = int(chat.get("id", 0)) if isinstance(chat, dict) else 0
+        message_id = message.get("message_id")
+        if not chat_id or message_id is None:
+            return False
+        try:
+            self.api_call(
+                "editMessageReplyMarkup",
+                {
+                    "chat_id": chat_id,
+                    "message_id": message_id,
+                    "reply_markup": menu_keyboard(self.locked_mode),
+                },
+            )
+        except Exception as error:
+            # A stale menu that cannot be edited must never block the new one.
+            print(f"Stale menu refresh failed: {error}", flush=True)
+        return True
+
     def _handle_callback(self, callback: dict[str, object]) -> None:
         data = callback.get("data")
         message = callback.get("message")
         if isinstance(data, str) and isinstance(message, dict):
             chat = message.get("chat")
             if isinstance(chat, dict):
-                self._handle_text(int(chat.get("id", 0)), data)
+                chat_id = int(chat.get("id", 0))
+                # Buttons from an old bot version keep living inside the chat
+                # history. Replace their markup so the old menu cannot be
+                # tapped again.
+                refreshed = self._refresh_stale_menu(message)
+                if refreshed:
+                    self.send_start_dashboard(
+                        chat_id,
+                        notice=(
+                            "<b>Menu bot sudah diperbarui</b>\n\n"
+                            "Menu lama sudah dihapus. Silakan pilih produk "
+                            "atau tambah saldo dari menu terbaru."
+                        ),
+                    )
+                else:
+                    self._handle_text(chat_id, data, from_callback=True)
         query_id = callback.get("id")
         if isinstance(query_id, str):
             self.safe_answer_callback(query_id)
 
-    def _handle_text(self, chat_id: int, text: str) -> None:
+    def _handle_text(
+        self, chat_id: int, text: str, from_callback: bool = False
+    ) -> None:
         command, args = self._command(text)
         self.touch_state(chat_id)
         self.cleanup_legacy_beli_pin(chat_id)
@@ -692,15 +926,47 @@ class TelegramStoreBot:
         # while a slow provider call is still running.
         with lock:
             self._restore_state(chat_id)
-            self._handle_text_locked(chat_id, text, command, args)
+            self._handle_text_locked(
+                chat_id, text, command, args, from_callback=from_callback
+            )
 
-    def _handle_text_locked(self, chat_id: int, text: str, command: str, args: list[str]) -> None:
+    def _handle_text_locked(
+        self,
+        chat_id: int,
+        text: str,
+        command: str,
+        args: list[str],
+        from_callback: bool = False,
+    ) -> None:
         try:
             if command in {"sembunyikan", "hideangka"}:
                 self.hide_product_keypad(chat_id)
                 return
             if command in {"angka", "tampilkanangka"}:
                 self.show_product_keypad(chat_id)
+                return
+            if from_callback and command.isdigit():
+                # Dashboard number buttons stay tappable after a product was
+                # selected. They must switch the product, never be read as a
+                # customer number.
+                catalog = self._catalog_numbers.get(chat_id, [])
+                index = int(command) - 1
+                if 0 <= index < len(catalog):
+                    product = catalog[index]
+                    self.set_selected_product(chat_id, product)
+                    self.send_message(
+                        chat_id,
+                        f"Produk dipilih: <b>{product['product_name']}</b>\n"
+                        f"SKU: <code>{product['buyer_sku_code']}</code>\n"
+                        f"Harga: <code>{TelegramStoreService.format_rupiah(int(product.get('sale_price', product.get('price', 0))))}</code>\n\n"
+                        "Kirim nomor tujuan sekarang.",
+                        {"remove_keyboard": True},
+                    )
+                    return
+                self.send_message(
+                    chat_id,
+                    "Nomor produk tidak ada di daftar. Buka /start untuk memuat ulang.",
+                )
                 return
             if self.is_plain_text(text) and chat_id in self._selected_products:
                 product = self._selected_products[chat_id]
@@ -764,12 +1030,8 @@ class TelegramStoreBot:
                 if command.isdigit() and chat_id in self._catalog_numbers:
                     self.send_message(chat_id, "Nomor produk tidak ada di daftar. Ketik /produk untuk memuat ulang.")
                     return
-            if command == 'perintah':
-                self.send_message(
-                    chat_id,
-                    f'Selamat datang di {self.bot_username}. Silakan pilih menu:',
-                    reply_markup=MENU_KEYBOARD,
-                )
+            if command == "perintah":
+                self.send_start_dashboard(chat_id)
                 return
             if self.is_plain_text(text) and chat_id in self._hermes_chat_sessions:
                 self._contact_hermes(chat_id, text.strip())
@@ -832,11 +1094,7 @@ class TelegramStoreBot:
                     self.send_message(chat_id, "Nama pemilik rekening wajib diisi.")
                 return
             if command in {"start", "help", "bantuan"}:
-                self.send_message(
-                    chat_id,
-                    f"Selamat datang di {self.bot_username}. Silakan pilih menu:",
-                    reply_markup=MENU_KEYBOARD,
-                )
+                self.send_start_dashboard(chat_id)
             elif command in {"produk", "product"}:
                 self.safe_send_message(chat_id, "⏳ <b>Memuat produk…</b>")
                 try:
@@ -874,7 +1132,23 @@ class TelegramStoreBot:
                     {"remove_keyboard": True},
                 )
             elif command == "beli":
-                if len(args) < 2 or len(args) > 2:
+                if not args:
+                    self.send_message(
+                        chat_id,
+                        "<b>Menu Beli sudah dihapus</b>\n\n"
+                        "Buka <b>Daftar Produk</b>, pilih nomor produk, "
+                        "lalu kirim nomor tujuan.",
+                        {
+                            "inline_keyboard": [
+                                [
+                                    {"text": "Daftar Produk", "callback_data": "/produk"},
+                                    {"text": "Tambah Saldo", "callback_data": "/tambahsaldo"},
+                                ]
+                            ]
+                        },
+                    )
+                    return
+                if len(args) != 2:
                     self.send_message(chat_id, "Format: /beli <SKU> <nomor/id tujuan>")
                     return
                 self.safe_send_message(chat_id, "⏳ <b>Memproses pesanan…</b>")
@@ -1093,6 +1367,14 @@ class TelegramStoreBot:
                     f"{state_lines}",
                 )
             elif command == "prod":
+                if self.locked_mode:
+                    self.send_message(
+                        chat_id,
+                        "<b>Mode dikunci</b>\n\n"
+                        "Bot ini dipasang dalam mode sandbox. "
+                        "Perintah <code>/prod</code> tidak tersedia.",
+                    )
+                    return
                 self.mode = "prod"
                 self._selected_products.clear()
                 self._deposit_amounts.clear()
@@ -1422,18 +1704,64 @@ class TelegramStoreBot:
         self._throttle_sleep(retry_after)
         return retry_after
 
+    COMMAND_SCOPES = (
+        {"type": "default"},
+        {"type": "all_private_chats"},
+        {"type": "all_group_chats"},
+    )
+
     def set_my_commands(self) -> None:
-        payload = json.dumps({"commands": BOT_COMMANDS}).encode("utf-8")
-        request = urllib.request.Request(
-            f"{self.api_base_url}/bot{self.token}/setMyCommands",
-            data=payload,
-            headers={"Content-Type": "application/json"},
-            method="POST",
+        first_error: Exception | None = None
+        for scope in self.COMMAND_SCOPES:
+            payload = json.dumps(
+                {"commands": bot_commands(self.locked_mode), "scope": scope}
+            ).encode("utf-8")
+            request = urllib.request.Request(
+                f"{self.api_base_url}/bot{self.token}/setMyCommands",
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(request, timeout=30):
+                    pass
+            except Exception as error:
+                if first_error is None:
+                    first_error = error
+                print(
+                    f"Telegram setMyCommands scope={scope['type']} failed: {error}",
+                    flush=True,
+                )
+        if first_error is not None:
+            raise first_error
+
+    def _auto_reload_enabled(self) -> bool:
+        """Reload only when the supervisor is there to respawn us."""
+        if os.environ.get("TELEGRAM_STORE_SUPERVISED", "") != "1":
+            return False
+        return (
+            os.environ.get("TELEGRAM_STORE_AUTO_RELOAD", "true").lower() == "true"
         )
-        with urllib.request.urlopen(request, timeout=30):
-            pass
+
+    def _restart_if_code_changed(self) -> None:
+        if reload_requested():
+            # The mode switch CLI drops this marker after rewriting .env.
+            if self._auto_reload_enabled():
+                logging.warning("reload requested; exiting for supervisor restart")
+                raise SystemExit(75)
+            logging.warning("reload requested but supervisor is not running; ignored")
+            return
+        if not self._auto_reload_enabled() or not code_stale():
+            return
+        logging.warning("bot code changed on disk; exiting for supervisor restart")
+        raise SystemExit(75)
 
     def run(self) -> None:
+        logging.info("bot mode=%s", getattr(self, "mode", "prod"))
+        try:
+            self.set_bot_profile()
+        except Exception as error:
+            print(f"Telegram profile setup failed: {error}", flush=True)
         try:
             self.set_my_commands()
         except Exception as error:
@@ -1441,6 +1769,7 @@ class TelegramStoreBot:
         offset = int(self.update_offset_store.get_update_offset()) if self.update_offset_store else 0
         failures = 0
         while True:
+            self._restart_if_code_changed()
             try:
                 updates = self.get_updates(offset)
             except KeyboardInterrupt:
