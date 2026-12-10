@@ -27,16 +27,23 @@ from .runtime import code_stale, reload_requested
 
 # The Telegram command list is intentionally minimal. Everything the user
 # needs starts from /start: saldo, product choices, and top-up.
+# Satu sumber label untuk semua tombol tambah saldo. Spasi di antara
+# kata "Tambah" dan "Saldo" adalah bagian dari kontrak UI, jadi label
+# tidak boleh ditulis tanpa spasi. Callback tetap "/tambahsaldo".
+TOPUP_MENU_LABEL = "Tambah Saldo"
+TOPUP_AGAIN_LABEL = "Tambah Saldo Lagi"
+TOPUP_COMMAND_DESCRIPTION = "Tambah saldo"
+
 BOT_COMMANDS = [
     {"command": "start", "description": "Mulai bot"},
     {"command": "produk", "description": "Daftar produk"},
-    {"command": "tambahsaldo", "description": "Tambah saldo"},
+    {"command": "tambahsaldo", "description": TOPUP_COMMAND_DESCRIPTION},
 ]
 
 MENU_KEYBOARD = {
     "inline_keyboard": [
         [{"text": "Daftar Produk", "callback_data": "/produk"}],
-        [{"text": "Tambah Saldo", "callback_data": "/tambahsaldo"}],
+        [{"text": TOPUP_MENU_LABEL, "callback_data": "/tambahsaldo"}],
     ],
 }
 
@@ -138,7 +145,7 @@ def start_dashboard_keyboard(products: list[dict[str, object]]) -> dict[str, obj
     rows.append(
         [
             {"text": "Daftar Produk", "callback_data": "/produk"},
-            {"text": "Tambah Saldo", "callback_data": "/tambahsaldo"},
+            {"text": TOPUP_MENU_LABEL, "callback_data": "/tambahsaldo"},
         ]
     )
     return {"inline_keyboard": rows}
@@ -299,7 +306,7 @@ def deposit_success_keyboard() -> dict[str, object]:
         "inline_keyboard": [
             [
                 {"text": "Daftar Produk", "callback_data": "/produk"},
-                {"text": "Tambah Saldo Lagi", "callback_data": "/tambahsaldo"},
+                {"text": TOPUP_AGAIN_LABEL, "callback_data": "/tambahsaldo"},
             ],
             [{"text": "Menu Utama", "callback_data": "/start"}],
         ]
@@ -1157,7 +1164,7 @@ class TelegramStoreBot:
                             "inline_keyboard": [
                                 [
                                     {"text": "Daftar Produk", "callback_data": "/produk"},
-                                    {"text": "Tambah Saldo", "callback_data": "/tambahsaldo"},
+                                    {"text": TOPUP_MENU_LABEL, "callback_data": "/tambahsaldo"},
                                 ]
                             ]
                         },
