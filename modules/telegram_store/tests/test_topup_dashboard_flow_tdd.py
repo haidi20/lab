@@ -186,6 +186,22 @@ class TopUpDashboardFlowTddTests(unittest.TestCase):
 
         self.assertIn("Saldo saat ini: <code>Rp 1.200.000</code>", self.last_text())
 
+    def test_status_info_shows_credited_balance_after_topup(self) -> None:
+        """Info user lewat /status juga harus memuat saldo hasil top-up."""
+        self.send("/start")
+        self.press("Tambah Saldo")
+        self.press("Rp 200.000")
+        self.press("Flip")
+        self.send("Haidi")
+        ticket_no = self.ticket_no()
+        self.provider.balance_value += 200_000
+        self.click(f"/ceksaldo {ticket_no}")
+        self.assertIn("<b>Saldo Berhasil Ditambahkan</b>", self.last_text())
+
+        self.send("/status")
+
+        self.assertIn("Saldo: <code>Rp 1.200.000</code>", self.last_text())
+
     def test_purchase_after_topup_uses_the_credited_balance(self) -> None:
         self.send("/start")
         self.press("Tambah Saldo")
