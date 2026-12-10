@@ -284,9 +284,24 @@ def format_deposit_ticket(deposit: dict[str, object], amount: int) -> str:
 
 
 def deposit_ticket_keyboard(ticket_no: str) -> dict[str, object]:
+    """Retry the balance check, or leave the flow without losing the ticket."""
     return {
         "inline_keyboard": [
-            [{"text": "Cek Saldo Masuk", "callback_data": f"/ceksaldo {ticket_no}"}]
+            [{"text": "Cek Saldo Masuk", "callback_data": f"/ceksaldo {ticket_no}"}],
+            [{"text": "Menu Utama", "callback_data": "/start"}],
+        ]
+    }
+
+
+def deposit_success_keyboard() -> dict[str, object]:
+    """Next actions after a confirmed top-up, including a way back home."""
+    return {
+        "inline_keyboard": [
+            [
+                {"text": "Daftar Produk", "callback_data": "/produk"},
+                {"text": "Tambah Saldo Lagi", "callback_data": "/tambahsaldo"},
+            ],
+            [{"text": "Menu Utama", "callback_data": "/start"}],
         ]
     }
 
@@ -1305,6 +1320,7 @@ class TelegramStoreBot:
                         "<b>Saldo Berhasil Ditambahkan</b>\n\n"
                         f"Nominal: <code>{TelegramStoreService.format_rupiah(amount)}</code>\n"
                         f"Saldo sekarang: <code>{TelegramStoreService.format_rupiah(balance)}</code>",
+                        deposit_success_keyboard(),
                     )
                     return
                 self.send_message(
@@ -1314,6 +1330,7 @@ class TelegramStoreBot:
                     f"Saldo saat ini: <code>{TelegramStoreService.format_rupiah(balance)}</code>\n"
                     f"Saldo minimal yang diharapkan: <code>{TelegramStoreService.format_rupiah(expected)}</code>\n\n"
                     "Tunggu beberapa saat lalu tekan Cek Saldo Masuk lagi.",
+                    deposit_ticket_keyboard(ticket_no),
                 )
             elif command == "mode":
                 mode = getattr(self, "mode", "prod")
