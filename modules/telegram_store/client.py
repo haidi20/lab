@@ -218,6 +218,16 @@ class DigiflazzClient:
         # sandbox di sini selalu ditolak rc=41 "Signature Anda salah" (diverifikasi
         # live 2026-12-11). Katalog produk tetap diambil dengan akun production,
         # sementara cek saldo/deposit/transaksi tetap memakai kredensial sandbox.
+        # Validasi lebih awal supaya konfigurasi kosong tidak berubah menjadi
+        # pesan rc=41 yang menyesatkan.
+        if not self.production_username:
+            raise RuntimeError(
+                "Kredensial price-list Digiflazz belum diisi: set DIGIFLAZZ_USERNAME."
+            )
+        if not self.production_key:
+            raise RuntimeError(
+                "Kredensial price-list Digiflazz belum diisi: set DIGIFLAZZ_API_KEY."
+            )
         catalog_sign = hashlib.md5(
             f"{self.production_username}{self.production_key}pricelist".encode()
         ).hexdigest()

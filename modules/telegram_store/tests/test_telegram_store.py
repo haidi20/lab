@@ -482,6 +482,25 @@ class TelegramStoreTests(unittest.TestCase):
         self.assertEqual("45", result["rc"])
         self.assertIn("140.213.10.207", str(result.get("ip_whitelist_hint", "")))
 
+    def test_digiflazz_client_transaction_status_reports_unregistered_ip(self) -> None:
+        transport = FakeTransport(
+            {
+                ("POST", "https://api.digiflazz.com/v1/transaction"): {
+                    "data": {
+                        "rc": "45",
+                        "message": "IP Anda tidak kami kenali: 140.213.10.207",
+                    }
+                }
+            }
+        )
+        client = DigiflazzClient(username="store-user", api_key="api-key", transport=transport)
+
+        result = client.transaction_status("SKU1", "08123456789", "invoice-1")
+
+        self.assertEqual("45", result["rc"])
+        self.assertIn("140.213.10.207", str(result.get("ip_whitelist_hint", "")))
+        self.assertIn("whitelist", str(result.get("ip_whitelist_hint", "")).lower())
+
     def test_digiflazz_client_ignores_ip_hint_for_other_errors(self) -> None:
         transport = FakeTransport(
             {

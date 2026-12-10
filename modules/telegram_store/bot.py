@@ -655,11 +655,19 @@ class TelegramStoreBot:
         try:
             ticket = self._create_deposit_once(chat_id, amount, bank, owner_name)
         except Exception as error:
+            detail = str(getattr(error, "reason", error))
+            if "whitelist" in detail.lower() or "IP Anda tidak kami kenali" in detail:
+                # Blocker ini bukan gangguan sementara; jangan suruh retry.
+                footer = (
+                    "Perbaiki whitelist IP di dashboard Digiflazz atau isi "
+                    "DIGIFLAZZ_PROXY_URL, lalu buat tiket baru."
+                )
+            else:
+                footer = "Silakan ulangi menu Tambah Saldo beberapa saat lagi."
             self.send_message(
                 chat_id,
                 "<b>Deposit gagal dibuat</b>\n\n"
-                f"{getattr(error, 'reason', error)}\n\n"
-                "Silakan ulangi menu Tambah Saldo beberapa saat lagi.",
+                f"{detail}\n\n{footer}",
             )
             return False
         self.send_message(
@@ -1207,13 +1215,30 @@ class TelegramStoreBot:
                     return
                 self.safe_send_message(chat_id, "⏳ <b>Memeriksa status…</b>")
                 order = self.service.status(invoice)
+                provider_error = order.get("provider_error")
+                if provider_error:
+                    # Provider menolak cek status; order lokal tidak diubah.
+                    # Tampilkan alasan sebenarnya supaya user tahu ini bukan
+                    # status transaksi, melainkan blocker koneksi/whitelist.
+                    detail = (
+                        "<b>Status Transaksi</b>\n\n"
+                        f"Saldo: {format_balance(balance)}\n"
+                        f"Invoice: <code>{order['invoice']}</code>\n"
+                        f"Status: <b>{order['status']}</b> (data lokal)\n\n"
+                        "<b>Cek status ke provider gagal</b>\n"
+                        f"{html.escape(str(provider_error))}"
+                    )
+                else:
+                    detail = (
+                        "<b>Status Transaksi</b>\n\n"
+                        f"Saldo: {format_balance(balance)}\n"
+                        f"Invoice: <code>{order['invoice']}</code>\n"
+                        f"Status: <b>{order['status']}</b>\n"
+                        f"Pesan: {order['message']}"
+                    )
                 self.safe_send_message(
                     chat_id,
-                    "<b>Status Transaksi</b>\n\n"
-                    f"Saldo: {format_balance(balance)}\n"
-                    f"Invoice: <code>{order['invoice']}</code>\n"
-                    f"Status: <b>{order['status']}</b>\n"
-                    f"Pesan: {order['message']}",
+                    detail,
                     {
                         "inline_keyboard": [
                             [

@@ -6,6 +6,7 @@ import time
 import uuid
 from typing import Any
 
+from .client import ApiError
 from .store import SQLiteOrderStore
 from .catalog import SQLiteProductCatalog
 from .webhook import verify_digiflazz_signature
@@ -58,6 +59,9 @@ class TelegramStoreService:
     FINAL_STATUSES = {"Sukses", "Gagal"}
     # A failed order refunds the price back to Digiflazz balance.
     REFUNDED_STATUS = "Gagal"
+    # rc yang berarti request ditolak sebelum transaksi diproses provider.
+    # 41 = signature salah, 45 = IP belum di-whitelist.
+    REJECTED_RC = {"41", "45"}
     MOBILE_NUMBER = re.compile(r"^08\d{8,11}$")
     GAME_ID = re.compile(r"^\d{6,20}$")
     ACCOUNT_NUMBER = re.compile(r"^\d{1,32}$")
@@ -258,6 +262,23 @@ class TelegramStoreService:
             invoice,
             testing=self.testing,
         )
+        rc = str(response.get("rc", "00"))
+        if rc in self.REJECTED_RC:
+            # Provider menolak request sebelum transaksi dibuat (mis. rc=45
+            # IP belum di-whitelist). Jangan simpan order Pending: user akan
+            # mengira transaksi dibuat. rc lain tetap diproses karena
+            # provider bisa mengembalikan status Gagal untuk transaksi nyata.
+            message = str(
+                response.get("message") or f"Digiflazz menolak transaksi (rc {rc})."
+            )
+            hint = response.get("ip_whitelist_hint")
+            if hint:
+                message = f"{message}\n\n{hint}"
+            raise ApiError(
+                message,
+                error_code=int(rc) if rc.isdigit() else None,
+                payload=response,
+            )
         price = int(response.get("price", product.get("price", 0)))
         order = {
             "invoice": invoice,
@@ -435,6 +456,18 @@ class TelegramStoreService:
                 str(order["customer_no"]),
                 invoice,
             )
+            rc = str(response.get("rc", "00"))
+            if rc in self.REJECTED_RC:
+                # Cek status ditolak provider (mis. rc=45 IP belum di-whitelist).
+                # Respons ini bukan status transaksi, jadi jangan mengubah order
+                # lokal dan jangan membalik balance_effect.
+                message = str(
+                    response.get("message")
+                    or f"Digiflazz menolak cek status (rc {rc})."
+                )
+                hint = response.get("ip_whitelist_hint")
+                provider_error = f"{message}\n\n{hint}" if hint else message
+                return {**self.orders.find(invoice), "provider_error": provider_error}
             return self.apply_status(invoice, response)
         except Exception:
             pass
