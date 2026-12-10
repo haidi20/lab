@@ -37,7 +37,7 @@ def build_bot_from_env(
     send_message: Callable[[int, str], None] | None = None,
     api_base_url: str = "https://api.telegram.org",
 ) -> TelegramStoreBot:
-    load_env_file(env_path)
+    load_env_file(env_path, override=True)
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
     digiflazz_username = os.environ.get("DIGIFLAZZ_USERNAME", "")
     digiflazz_api_key = os.environ.get("DIGIFLAZZ_API_KEY", "")
@@ -125,6 +125,9 @@ def build_bot_from_env(
             digiflazz.set_mode("sandbox", allow_production_username=allow_production_username)
         else:
             digiflazz.set_mode("prod")
+    allow_mode_switch = (
+        os.environ.get("TELEGRAM_STORE_ALLOW_MODE_SWITCH", "false").lower() == "true"
+    )
     return TelegramStoreBot(
         token,
         service,
@@ -138,6 +141,9 @@ def build_bot_from_env(
         deposit_owner_name=os.environ.get("DIGIFLAZZ_OWNER_NAME", ""),
         update_offset_store=update_store,
         mode="sandbox" if service.testing else "prod",
+        # Sandbox is a safety boundary: keep it locked unless an operator
+        # explicitly opts in to live mode switching.
+        locked_mode=service.testing and not allow_mode_switch,
         cleanup_legacy_pinned=True,
     )
 

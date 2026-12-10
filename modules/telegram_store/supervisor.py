@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import subprocess
 import signal
 import sys
@@ -9,6 +10,8 @@ from collections.abc import Callable
 from .__main__ import configure_logging
 
 class Supervisor:
+    RELOAD_EXIT_CODE = 75
+
     def __init__(self, command: list[str], max_restarts: int = 5, max_restart_delay: float = 30.0) -> None:
         self.command = command
         self.max_restarts = max_restarts
@@ -58,6 +61,12 @@ class Supervisor:
                 return
             if returncode in (-15, 130):
                 return
+            if returncode == self.RELOAD_EXIT_CODE:
+                # The child asked for a reload because its code changed on
+                # disk. That is a planned restart, not a crash: respawn right
+                # away without spending the crash budget.
+                restarts = 0
+                continue
             if time.monotonic() - started_at >= self.healthy_seconds:
                 restarts = 0
             if restarts >= self.max_restarts:
@@ -69,7 +78,11 @@ class Supervisor:
         self.healthy_seconds = healthy_seconds
 
     def _spawn(self, command: list[str]) -> subprocess.Popen[bytes]:
-        return subprocess.Popen(command)
+        # The child may restart itself when its code changes on disk; the
+        # flag tells it a supervisor will respawn it.
+        env = dict(os.environ)
+        env["TELEGRAM_STORE_SUPERVISED"] = "1"
+        return subprocess.Popen(command, env=env)
 
 
 def main() -> None:
