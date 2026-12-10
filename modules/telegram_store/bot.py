@@ -83,14 +83,11 @@ def load_env_file(path: str | Path = ".env", override: bool = False) -> None:
 def format_product_list(products: list[dict[str, object]]) -> str:
     lines = ["<b>Daftar Produk</b>", ""]
     for index, item in enumerate(products, start=1):
-        brand = html.escape(str(item.get("brand", "") or item.get("seller_name", "")))
-        category = html.escape(str(item.get("category", "")))
+        price = int(item.get("sale_price", item.get("price", 0)) or 0)
         lines.extend(
             [
                 f"{index}. <b>{html.escape(str(item['product_name']))}</b>",
-                f"   {brand} • {category}",
-                f"   <code>{html.escape(str(item['buyer_sku_code']))}</code> • "
-                f"{TelegramStoreService.format_rupiah(int(item['sale_price']))}",
+                f"   {TelegramStoreService.format_rupiah(price)}",
                 "",
             ]
         )
@@ -111,17 +108,11 @@ def format_start_dashboard(
     lines.extend(["", "<b>Saldo</b>", format_balance(balance), "", "<b>Pilih Produk</b>"])
     if products:
         for index, item in enumerate(products, start=1):
-            brand = html.escape(
-                str(item.get("brand", "") or item.get("seller_name", ""))
-            )
-            category = html.escape(str(item.get("category", "")))
             price = int(item.get("sale_price", item.get("price", 0)) or 0)
             lines.extend(
                 [
                     f"{index}. <b>{html.escape(str(item.get('product_name', '')))}</b>",
-                    f"   {brand} \u2022 {category}",
-                    f"   <code>{html.escape(str(item.get('buyer_sku_code', '')))}</code>"
-                    f" \u2022 {TelegramStoreService.format_rupiah(price)}",
+                    f"   {TelegramStoreService.format_rupiah(price)}",
                 ]
             )
         lines.extend(["", "Silakan pilih nomor produk pada tombol di bawah."])
@@ -979,7 +970,6 @@ class TelegramStoreBot:
                     self.send_message(
                         chat_id,
                         f"Produk dipilih: <b>{product['product_name']}</b>\n"
-                        f"SKU: <code>{product['buyer_sku_code']}</code>\n"
                         f"Harga: <code>{TelegramStoreService.format_rupiah(int(product.get('sale_price', product.get('price', 0))))}</code>\n\n"
                         "Kirim nomor tujuan sekarang.",
                         {"remove_keyboard": True},
@@ -1030,7 +1020,6 @@ class TelegramStoreBot:
                     self.send_message(
                         chat_id,
                         f"Produk dipilih: <b>{product['product_name']}</b>\n"
-                        f"SKU: <code>{product['buyer_sku_code']}</code>\n"
                         f"Harga: <code>{TelegramStoreService.format_rupiah(int(product.get('sale_price', product.get('price', 0))))}</code>\n\n"
                         "Kirim nomor tujuan sekarang.",
                         {"remove_keyboard": True},
@@ -1148,7 +1137,6 @@ class TelegramStoreBot:
                 self.send_message(
                     chat_id,
                     f"Produk dipilih: <b>{product['product_name']}</b>\n"
-                    f"SKU: <code>{product['buyer_sku_code']}</code>\n"
                     f"Harga: <code>{TelegramStoreService.format_rupiah(harga)}</code>\n\n"
                     "Kirim nomor tujuan sekarang.",
                     {"remove_keyboard": True},

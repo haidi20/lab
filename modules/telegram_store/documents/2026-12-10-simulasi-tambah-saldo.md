@@ -27,7 +27,7 @@ Sumber kebenaran state:
 
 | View / state | User goal | Message / fields | Action + role | Authorized transition | Failure / recovery |
 | --- | --- | --- | --- | --- | --- |
-| `/start` dashboard | Lihat saldo dan mulai beli | `MODE SANDBOX`, `<b>Saldo</b>`, daftar produk bernomor | Tombol angka (pilih produk), `Daftar Produk`, `Tambah Saldo` | Angka -> pilih produk; `Tambah Saldo` -> menu nominal | Cek saldo gagal -> `<b>tidak tersedia</b>`; produk gagal -> pesan error, tombol tetap ada |
+| `/start` dashboard | Lihat saldo dan mulai beli | `MODE SANDBOX`, `<b>Saldo</b>`, daftar produk bernomor (nama + harga jual saja) | Tombol angka (pilih produk), `Daftar Produk`, `Tambah Saldo` | Angka -> pilih produk; `Tambah Saldo` -> menu nominal | Cek saldo gagal -> `<b>tidak tersedia</b>`; produk gagal -> pesan error, tombol tetap ada |
 | Tambah Saldo | Pilih nominal | `<b>Tambah Saldo</b>`, `Mode: Sandbox`, `Saldo saat ini`, 4 nominal + `Input Nominal` | Nominal (primary choice), `Input Nominal` | Nominal -> `<b>Pilih Bank</b>` | Nominal manual < Rp 200.000 ditolak, flow tetap aktif |
 | Pilih Bank | Pilih kanal transfer | `<b>Pilih Bank</b>`, nominal deposit | `Flip`, `ShopeePay` (sandbox) | Bank -> minta nama pemilik rekening | Tidak ada bank valid -> tidak ada tiket dibuat |
 | Nama pemilik | Konfirmasi identitas transfer | `<b>Deposit Rp 200.000</b>`, `Bank: Flip` | Kirim teks nama | Nama -> `<b>Tiket Deposit Dibuat</b>` | Nama kosong ditolak; provider error -> `Deposit gagal dibuat`, state dibersihkan |
@@ -70,8 +70,7 @@ Selamat datang di @hn_assistent_bot.
 
 <b>Pilih Produk</b>
 1. <b>Telkomsel 10.000</b>
-   TELKOMSEL • Pulsa
-   <code>tsel10</code> • Rp 10.545
+   Rp 10.545
 
 Silakan pilih nomor produk pada tombol di bawah.
 tombol: 1 | Daftar Produk | Tambah Saldo
@@ -154,8 +153,7 @@ Selamat datang di @hn_assistent_bot.
 
 <b>Pilih Produk</b>
 1. <b>Telkomsel 10.000</b>
-   TELKOMSEL • Pulsa
-   <code>tsel10</code> • Rp 10.545
+   Rp 10.545
 
 Silakan pilih nomor produk pada tombol di bawah.
 tombol: 1 | Daftar Produk | Tambah Saldo

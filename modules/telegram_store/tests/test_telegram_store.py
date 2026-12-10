@@ -573,9 +573,11 @@ class TelegramStoreTests(unittest.TestCase):
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "/produk"}})
         text = sent[-1][1]
         self.assertIn("1. <b>Token &lt;b&gt; 50</b>", text)
-        self.assertIn("A&lt;B", text)
-        self.assertIn("PLN &amp; Air", text)
         self.assertNotIn("Token <b> 50</b>", text)
+        # Brand/kategori tidak lagi dirender sehingga tidak ada markup mentah
+        # dari provider yang bisa lolos ke pesan.
+        self.assertNotIn("A<B", text)
+        self.assertNotIn("PLN & Air", text)
 
     def test_product_numbers_use_reply_keyboard_with_show_hide(self) -> None:
         service = TelegramStoreService(FakeDigiflazz(), markup_percent=10)
@@ -1049,14 +1051,15 @@ class TelegramStoreTests(unittest.TestCase):
         expected = (
             "<b>Daftar Produk</b>\n\n"
             "1. <b>Token PLN 100</b>\n"
-            "   PLN • PLN\n"
-            "   <code>PLN100</code> • Rp 14.041\n\n"
+            "   Rp 14.041\n\n"
             "2. <b>Brizzi 5</b>\n"
-            "   BRIZZI • E-Money\n"
-            "   <code>BRIZZI5</code> • Rp 7.570\n\n"
+            "   Rp 7.570\n\n"
             "Pilih nomor pada keyboard di bawah."
         )
         self.assertEqual(expected, sent[-1][1])
+        # Kode SKU dan baris brand/kategori tidak ditampilkan.
+        self.assertNotIn("PLN100", sent[-1][1])
+        self.assertNotIn("BRIZZI5", sent[-1][1])
 
     def test_bot_accepts_indonesian_command_aliases(self) -> None:
         service = TelegramStoreService(FakeDigiflazz(), markup_percent=10)
