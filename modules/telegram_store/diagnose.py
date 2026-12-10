@@ -88,7 +88,11 @@ def _actions_for(probes: list[dict[str, object]], egress_ip: str | None) -> list
         elif probe["name"] == "egress-ip":
             add(f"Tidak bisa membaca IP publik egress: {detail}")
         else:
-            add(f"{probe['name']} gagal: {detail}")
+            add(
+                f"{probe['name']} gagal: {detail}. Periksa koneksi internet "
+                "dan DIGIFLAZZ_PROXY_URL (proxy harus hidup dan meneruskan "
+                "HTTPS), lalu jalankan ulang diagnosa."
+            )
     return actions
 
 def diagnose(
