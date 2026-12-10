@@ -211,6 +211,7 @@ class SandboxDriver:
         if directory is None:
             self._temporary = tempfile.TemporaryDirectory()
             directory = Path(self._temporary.name)
+        self.provider = provider
         self.store = SQLiteOrderStore(directory / "store.sqlite3")
         self.service = TelegramStoreService(provider, orders=self.store)
         self.service.testing = mode == "sandbox"
@@ -354,6 +355,156 @@ def _scenario_deposit(driver: SandboxDriver) -> ScenarioResult:
     )
 
 
+def _scenario_topup(driver: SandboxDriver) -> ScenarioResult:
+    """Full journey: /start -> saldo -> produk -> tambah saldo -> saldo masuk."""
+    steps: list[str] = []
+    driver.click("/start")
+    dashboard = driver.capture.last_text()
+    steps.append(f"dashboard={dashboard}")
+    if "MODE SANDBOX" not in dashboard:
+        return ScenarioResult("topup", "failed", "Label MODE SANDBOX tidak tampil.", steps)
+    if "<b>Saldo</b>" not in dashboard:
+        return ScenarioResult("topup", "failed", "Info saldo tidak tampil di /start.", steps)
+    if "<b>Pilih Produk</b>" not in dashboard:
+        return ScenarioResult("topup", "failed", "Daftar produk tidak tampil di /start.", steps)
+    if "<b>Saldo</b>" in dashboard and "<b>Pilih Produk</b>" in dashboard:
+        if dashboard.index("<b>Saldo</b>") > dashboard.index("<b>Pilih Produk</b>"):
+            return ScenarioResult(
+                "topup", "failed", "Saldo harus tampil sebelum daftar produk.", steps
+            )
+    if any("beli" in label.lower() for label in driver.capture.labels()):
+        return ScenarioResult("topup", "failed", "Menu Beli masih tampil.", steps)
+
+    driver.click("/tambahsaldo")
+    menu = driver.capture.last_text()
+    steps.append(f"tambahsaldo={menu}")
+    if "<b>Tambah Saldo</b>" not in menu or "Saldo saat ini:" not in menu:
+        return ScenarioResult(
+            "topup", "failed", "Menu Tambah Saldo tidak menampilkan saldo awal.", steps
+        )
+    if "/isidaldo 200000" not in driver.capture.callback_data():
+        return ScenarioResult(
+            "topup", "failed", "Pilihan nominal deposit tidak tampil.", steps
+        )
+
+    driver.click("/isidaldo 200000")
+    steps.append(f"nominal={driver.capture.last_text()}")
+    if "<b>Pilih Bank</b>" not in driver.capture.last_text():
+        return ScenarioResult("topup", "failed", "Daftar bank tidak tampil.", steps)
+    if "/bank 200000 Flip" not in driver.capture.callback_data():
+        return ScenarioResult(
+            "topup", "failed", "Bank sandbox Flip tidak tampil.", steps
+        )
+
+    driver.click("/bank 200000 Flip")
+    steps.append(f"bank={driver.capture.last_text()}")
+    if "Kirim nama pemilik rekening." not in driver.capture.last_text():
+        return ScenarioResult(
+            "topup", "failed", "Bot tidak meminta nama pemilik rekening.", steps
+        )
+
+    driver.send("Haidi")
+    ticket_text = driver.capture.last_text()
+    steps.append(f"ticket={ticket_text}")
+    if "Tiket Deposit Dibuat" not in ticket_text:
+        if "Deposit gagal dibuat" in ticket_text:
+            return ScenarioResult(
+                "topup",
+                "blocked",
+                _provider_blocker(RuntimeError(ticket_text), "Deposit sandbox"),
+                steps,
+            )
+        return ScenarioResult("topup", "failed", "Tiket deposit tidak terbentuk.", steps)
+    match = re.search(r"Berita transfer: <code>(.*?)</code>", ticket_text)
+    if match is None:
+        return ScenarioResult(
+            "topup", "failed", "Nomor tiket deposit tidak ditemukan.", steps
+        )
+    ticket_no = match.group(1)
+    labels = driver.capture.labels()
+    if "Cek Saldo Masuk" not in labels:
+        return ScenarioResult(
+            "topup", "failed", "Tombol Cek Saldo Masuk tidak ada di tiket.", steps
+        )
+    if "Menu Utama" not in labels:
+        return ScenarioResult(
+            "topup", "failed", "Tiket tidak punya jalan keluar ke Menu Utama.", steps
+        )
+
+    driver.click(f"/ceksaldo {ticket_no}")
+    pending = driver.capture.last_text()
+    steps.append(f"check-before={pending}")
+    if "Saldo Belum Masuk" in pending:
+        if "Cek Saldo Masuk" not in driver.capture.labels():
+            return ScenarioResult(
+                "topup",
+                "failed",
+                "Layar Saldo Belum Masuk kehilangan tombol coba lagi.",
+                steps,
+            )
+        credit = getattr(driver.provider, "balance_value", None)
+        if credit is None:
+            return ScenarioResult(
+                "topup",
+                "blocked",
+                "Provider nyata tidak menyediakan simulasi saldo masuk; "
+                "konfirmasi sukses diuji dengan provider deterministik.",
+                steps,
+            )
+        driver.provider.balance_value = int(credit) + 200_000
+    elif "Saldo Berhasil Ditambahkan" not in pending:
+        if "Cek saldo gagal" in pending:
+            return ScenarioResult(
+                "topup",
+                "blocked",
+                _provider_blocker(RuntimeError(pending), "Konfirmasi saldo"),
+                steps,
+            )
+        return ScenarioResult(
+            "topup", "failed", "Konfirmasi saldo tidak dikenali.", steps
+        )
+
+    driver.click(f"/ceksaldo {ticket_no}")
+    success = driver.capture.last_text()
+    steps.append(f"check-after={success}")
+    if "Saldo Berhasil Ditambahkan" not in success:
+        return ScenarioResult(
+            "topup", "failed", "Saldo tidak terkonfirmasi setelah dana masuk.", steps
+        )
+    if "Rp 200.000" not in success:
+        return ScenarioResult(
+            "topup", "failed", "Nominal deposit tidak tampil di konfirmasi.", steps
+        )
+    success_labels = driver.capture.labels()
+    for expected in ("Daftar Produk", "Tambah Saldo Lagi", "Menu Utama"):
+        if expected not in success_labels:
+            return ScenarioResult(
+                "topup", "failed", f"Konfirmasi sukses tidak menampilkan {expected}.", steps
+            )
+
+    driver.click("/start")
+    final = driver.capture.last_text()
+    steps.append(f"dashboard-after={final}")
+    if "<b>Saldo</b>" not in final:
+        return ScenarioResult(
+            "topup", "failed", "Info saldo hilang setelah top-up.", steps
+        )
+    saldo_section = final.split("<b>Saldo</b>", 1)[1].split("<b>Pilih Produk</b>", 1)[0]
+    if "Rp 0" == saldo_section.strip().replace("<code>", "").replace("</code>", ""):
+        return ScenarioResult(
+            "topup", "failed", "Saldo di dashboard tidak bertambah.", steps
+        )
+    if "<b>Pilih Produk</b>" not in final:
+        return ScenarioResult(
+            "topup", "failed", "Daftar produk hilang setelah top-up.", steps
+        )
+    return ScenarioResult(
+        "topup",
+        "ok",
+        "Alur /start -> Tambah Saldo -> tiket -> saldo masuk -> info saldo berhasil.",
+        steps,
+    )
+
 def _scenario_purchase(
     driver: SandboxDriver,
     *,
@@ -479,6 +630,8 @@ def run_sandbox_flow(
                     results.append(_scenario_mode(driver))
                 elif name == "deposit":
                     results.append(_scenario_deposit(driver))
+                elif name == "topup":
+                    results.append(_scenario_topup(driver))
                 elif name == "purchase":
                     results.append(
                         _scenario_purchase(
@@ -509,7 +662,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--scenario",
         action="append",
-        choices=("menu", "mode", "deposit", "purchase"),
+        choices=("menu", "mode", "deposit", "topup", "purchase"),
         dest="scenarios",
     )
     parser.add_argument("--status-attempts", type=int, default=3)

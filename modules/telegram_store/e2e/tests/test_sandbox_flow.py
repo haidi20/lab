@@ -270,5 +270,41 @@ class SandboxFlowTests(unittest.TestCase):
         self.assertNotIn("development-secret", payload)
 
 
+
+    # --- top-up journey: /start -> saldo -> produk -> tambah saldo -> sukses ---
+    def test_topup_scenario_reaches_success_and_new_dashboard_balance(self) -> None:
+        provider = HarnessProvider()
+        provider.balance_value = 0
+
+        report = self.run_with(provider, "topup")
+
+        self.assertEqual("ok", report.results[0].status, report.results[0].detail)
+        steps = " ".join(report.results[0].steps)
+        self.assertIn("MODE SANDBOX", steps)
+        self.assertIn("<b>Saldo</b>", steps)
+        self.assertIn("<b>Pilih Produk</b>", steps)
+        self.assertIn("<b>Tiket Deposit Dibuat</b>", steps)
+        self.assertIn("<b>Saldo Belum Masuk</b>", steps)
+        self.assertIn("<b>Saldo Berhasil Ditambahkan</b>", steps)
+        self.assertIn("Rp 200.000", steps)
+        self.assertEqual([(200_000, "Flip", "Haidi")], provider.deposits)
+
+    def test_topup_scenario_reports_blocked_when_deposit_is_rejected(self) -> None:
+        provider = HarnessProvider()
+        provider.deposit_error = ApiError("IP Anda tidak kami kenali", error_code=45)
+
+        report = self.run_with(provider, "topup")
+
+        self.assertEqual("blocked", report.results[0].status)
+        self.assertIn("IP", report.results[0].detail)
+
+    def test_topup_scenario_never_offers_the_removed_beli_menu(self) -> None:
+        provider = HarnessProvider()
+
+        report = self.run_with(provider, "topup")
+
+        steps = " ".join(report.results[0].steps)
+        self.assertNotIn("Beli", steps)
+
 if __name__ == "__main__":
     unittest.main()
