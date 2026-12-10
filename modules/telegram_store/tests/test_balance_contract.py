@@ -84,6 +84,18 @@ class DigiflazzBalanceContractTests(unittest.TestCase):
 
         self.assertIn("Signature Anda salah", str(context.exception))
 
+    def test_balance_ip_rejection_includes_whitelist_hint(self) -> None:
+        client, _ = self.build(
+            {"data": {"rc": "45", "message": "IP Anda tidak kami kenali: 1.2.3.4"}}
+        )
+
+        with self.assertRaises(RuntimeError) as context:
+            client.balance()
+
+        message = str(context.exception)
+        self.assertIn("1.2.3.4", message)
+        self.assertIn("whitelist", message.lower())
+
     def test_balance_raises_when_deposit_missing(self) -> None:
         client, _ = self.build({"data": {"rc": "00"}})
 

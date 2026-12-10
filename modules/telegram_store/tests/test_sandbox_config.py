@@ -66,6 +66,14 @@ class SandboxConfigurationTests(unittest.TestCase):
         self.assertEqual("development-key", bot.service.digiflazz.api_key)
         self.assertNotEqual("production-key", bot.service.digiflazz.api_key)
 
+    def test_proxy_url_is_forwarded_to_client(self) -> None:
+        bot = self.build(
+            "DIGIFLAZZ_SANDBOX_USERNAME=sandbox-user\n"
+            "DIGIFLAZZ_PROXY_URL=http://10.1.2.3:8080\n"
+        )
+
+        self.assertEqual("http://10.1.2.3:8080", bot.service.digiflazz.proxy_url)
+
     def test_sandbox_mode_is_locked_by_default(self) -> None:
         bot = self.build("DIGIFLAZZ_SANDBOX_USERNAME=sandbox-user\n")
 

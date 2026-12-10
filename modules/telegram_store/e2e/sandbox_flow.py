@@ -32,6 +32,7 @@ class SandboxConfig:
     development_key: str = field(repr=False)
     sandbox_username: str = ""
     allow_production_username: bool = False
+    proxy_url: str = ""
 
     @classmethod
     def from_env(cls, path: str | Path = ".env") -> "SandboxConfig":
@@ -51,6 +52,7 @@ class SandboxConfig:
             "DIGIFLAZZ_DEVELOPMENT_KEY",
             "DIGIFLAZZ_SANDBOX_USERNAME",
             "DIGIFLAZZ_SANDBOX_ALLOW_PRODUCTION_USERNAME",
+            "DIGIFLAZZ_PROXY_URL",
         ):
             values.setdefault(key, os.environ.get(key, "").strip())
         return cls(
@@ -63,6 +65,7 @@ class SandboxConfig:
                 values.get("DIGIFLAZZ_SANDBOX_ALLOW_PRODUCTION_USERNAME", "").lower()
                 == "true"
             ),
+            proxy_url=values.get("DIGIFLAZZ_PROXY_URL", ""),
         )
 
     def secrets(self) -> tuple[str, ...]:
@@ -147,6 +150,18 @@ def _provider_blocker(error: Exception, prefix: str) -> str:
     message = str(getattr(error, "reason", error))
     for needle, label in KNOWN_BLOCKERS.values():
         if needle.lower() in message.lower():
+            if needle == "IP Anda tidak kami kenali":
+                if "whitelist" in message.lower():
+                    return f"{label}: {message}"
+                ip = ""
+                if "IP Anda tidak kami kenali:" in message:
+                    ip = message.split("IP Anda tidak kami kenali:", 1)[1].strip().split()[0]
+                action = (
+                    f" Tambahkan IP {ip or '(lihat pesan provider)'} ke whitelist "
+                    "IP akun Digiflazz (Buyer Area -> Pengaturan Koneksi API) atau "
+                    "set DIGIFLAZZ_PROXY_URL ke proxy yang IP-nya sudah terdaftar."
+                )
+                return f"{label}: {message}{action}"
             return f"{label}: {message}"
     if isinstance(error, (OSError, TimeoutError)):
         return f"{prefix} gagal: koneksi provider bermasalah ({message})"
@@ -614,6 +629,7 @@ def run_sandbox_flow(
             development_key=config.development_key,
             sandbox_username=config.sandbox_username or None,
             allow_production_username_for_sandbox=config.allow_production_username,
+            proxy_url=config.proxy_url or None,
         )
         provider.set_mode("sandbox")
     results: list[ScenarioResult] = []
@@ -681,6 +697,7 @@ def main(argv: list[str] | None = None) -> int:
         development_key=config.development_key,
         sandbox_username=config.sandbox_username,
         allow_production_username_for_sandbox=config.allow_production_username,
+        proxy_url=config.proxy_url or None,
     )
     provider.set_mode("sandbox")
     provider_blockers = check_provider(provider)

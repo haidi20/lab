@@ -53,6 +53,7 @@ def build_bot_from_env(
             digiflazz_api_key,
             development_key=digiflazz_development_key or None,
             sandbox_username=digiflazz_sandbox_username or None,
+            proxy_url=os.environ.get("DIGIFLAZZ_PROXY_URL", "").strip() or None,
         )
     else:
         digiflazz = UnconfiguredDigiflazzClient()

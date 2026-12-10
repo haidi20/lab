@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -422,11 +423,95 @@ class TelegramStoreTests(unittest.TestCase):
 
         result = client.transaction_status("SKU1", "08123456789", "invoice-1")
 
-        self.assertEqual(transport.calls[0][2]["cmd"], "status")
-        self.assertEqual(transport.calls[0][2]["buyer_sku_code"], "SKU1")
-        self.assertEqual(transport.calls[0][2]["customer_no"], "08123456789")
-        self.assertEqual(transport.calls[0][2]["ref_id"], "invoice-1")
+        payload = transport.calls[0][2]
+        # Cek status prepaid = kirim ulang transaksi yang sama; tidak ada cmd.
+        self.assertNotIn("cmd", payload)
+        self.assertEqual(payload["buyer_sku_code"], "SKU1")
+        self.assertEqual(payload["customer_no"], "08123456789")
+        self.assertEqual(payload["ref_id"], "invoice-1")
         self.assertEqual(result["status"], "Sukses")
+
+    def test_digiflazz_client_status_signature_uses_ref_id_salt(self) -> None:
+        transport = FakeTransport(
+            {("POST", "https://api.digiflazz.com/v1/transaction"): {"data": {"status": "Pending"}}}
+        )
+        client = DigiflazzClient(username="store-user", api_key="api-key", transport=transport)
+
+        client.transaction_status("SKU1", "08123456789", "invoice-1")
+
+        expected = hashlib.md5(b"store-userapi-keyinvoice-1").hexdigest()
+        self.assertEqual(expected, transport.calls[0][2]["sign"])
+
+    def test_digiflazz_client_reports_unregistered_ip_with_actionable_hint(self) -> None:
+        transport = FakeTransport(
+            {
+                ("POST", "https://api.digiflazz.com/v1/deposit"): {
+                    "data": {
+                        "rc": "45",
+                        "message": "IP Anda tidak kami kenali: 140.213.10.207",
+                    }
+                }
+            }
+        )
+        client = DigiflazzClient(username="store-user", api_key="api-key", transport=transport)
+
+        result = client.create_deposit(200_000, "Flip", "Haidi")
+
+        # Payload tetap dikembalikan apa adanya untuk kompatibilitas.
+        self.assertEqual("45", result["rc"])
+        # Tapi ada hint yang menyebut IP persis dan langkah perbaikannya.
+        self.assertIn("140.213.10.207", str(result.get("ip_whitelist_hint", "")))
+        self.assertIn("whitelist", str(result.get("ip_whitelist_hint", "")).lower())
+
+    def test_digiflazz_client_transaction_reports_unregistered_ip(self) -> None:
+        transport = FakeTransport(
+            {
+                ("POST", "https://api.digiflazz.com/v1/transaction"): {
+                    "data": {
+                        "rc": "45",
+                        "status": "Gagal",
+                        "message": "IP Anda tidak kami kenali: 140.213.10.207",
+                    }
+                }
+            }
+        )
+        client = DigiflazzClient(username="store-user", api_key="api-key", transport=transport)
+
+        result = client.create_transaction("SKU1", "08123456789", "invoice-1")
+
+        self.assertEqual("45", result["rc"])
+        self.assertIn("140.213.10.207", str(result.get("ip_whitelist_hint", "")))
+
+    def test_digiflazz_client_ignores_ip_hint_for_other_errors(self) -> None:
+        transport = FakeTransport(
+            {
+                ("POST", "https://api.digiflazz.com/v1/deposit"): {
+                    "data": {"rc": "41", "message": "Signature Anda salah"}
+                }
+            }
+        )
+        client = DigiflazzClient(username="store-user", api_key="api-key", transport=transport)
+
+        result = client.create_deposit(200_000, "Flip", "Haidi")
+
+        self.assertNotIn("ip_whitelist_hint", result)
+
+    def test_digiflazz_client_status_signature_follows_active_key(self) -> None:
+        transport = FakeTransport(
+            {("POST", "https://api.digiflazz.com/v1/transaction"): {"data": {"status": "Pending"}}}
+        )
+        client = DigiflazzClient(
+            username="store-user",
+            api_key="api-key",
+            transport=transport,
+            development_key="dev-key",
+        )
+        client.set_mode("sandbox", allow_production_username=True)
+
+        client.transaction_status("SKU1", "08123456789", "invoice-1")
+
+        expected = hashlib.md5(b"store-userdev-keyinvoice-1").hexdigest()
+        self.assertEqual(expected, transport.calls[0][2]["sign"])
 
     def test_cekstatus_refreshes_pending_order_from_digiflazz(self) -> None:
         digiflazz = FakeDigiflazz()

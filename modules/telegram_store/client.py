@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import urllib.error
 import urllib.request
 from typing import Callable
@@ -55,6 +56,8 @@ class DigiflazzClient:
         sandbox_username: str | None = None,
         timeout: float = 30,
         allow_production_username_for_sandbox: bool = False,
+        proxy_url: str | None = None,
+        environ: dict[str, str] | None = None,
     ) -> None:
         self.username = username
         self.production_username = username
@@ -71,8 +74,13 @@ class DigiflazzClient:
         self.api_key = api_key
         self.mode = "prod"
         self.base_url = base_url.rstrip("/")
-        self.transport = transport or self._http_transport
         self.timeout = timeout
+        # IP publik mesin dev sering berubah dan tidak ada di whitelist
+        # Digiflazz (rc=45). Set DIGIFLAZZ_PROXY_URL ke proxy yang IP-nya
+        # sudah terdaftar agar request keluar dari IP yang dikenali.
+        env = os.environ if environ is None else environ
+        self.proxy_url = (proxy_url or env.get("DIGIFLAZZ_PROXY_URL", "")).strip() or None
+        self.transport = transport or self._http_transport
 
     def set_mode(self, mode: str, *, allow_production_username: bool | None = None) -> None:
         if mode == "prod":
@@ -98,6 +106,15 @@ class DigiflazzClient:
         self.username = self.sandbox_username
         self.mode = "sandbox"
 
+    def build_opener(self) -> urllib.request.OpenerDirector:
+        """Opener HTTP, lewat proxy bila DIGIFLAZZ_PROXY_URL diisi."""
+        if self.proxy_url:
+            handler = urllib.request.ProxyHandler(
+                {"http": self.proxy_url, "https": self.proxy_url}
+            )
+            return urllib.request.build_opener(handler)
+        return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
     def _http_transport(self, method: str, url: str, payload: dict[str, object]) -> dict[str, object]:
         request = urllib.request.Request(
             url,
@@ -106,7 +123,7 @@ class DigiflazzClient:
             method=method,
         )
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            with self.build_opener().open(request, timeout=self.timeout) as response:
                 return json.loads(response.read().decode("utf-8"))
         except TimeoutError:
             raise RuntimeError("Digiflazz tidak merespons. Coba lagi beberapa saat.")
@@ -117,6 +134,31 @@ class DigiflazzClient:
 
     def _sign(self, action: str) -> str:
         return hashlib.md5(f"{self.username}{self.api_key}{action}".encode()).hexdigest()
+
+    @staticmethod
+    def annotate_ip_blocker(data: dict[str, object]) -> dict[str, object]:
+        """Add an actionable hint when Digiflazz rejects the caller's IP.
+
+        rc=45 means the request signature was accepted but the public IP is
+        not registered in the Digiflazz dashboard. The API only exposes that
+        IP inside the message, so surface it with the exact fix step instead
+        of making the operator guess.
+        """
+        message = str(data.get("message") or "")
+        if "IP Anda tidak kami kenali" not in message:
+            return data
+        ip = ""
+        marker = "IP Anda tidak kami kenali:"
+        if marker in message:
+            ip = message.split(marker, 1)[1].strip().split()[0] if message.split(marker, 1)[1].strip() else ""
+        hint = (
+            "Signature diterima, tetapi IP publik mesin ini belum terdaftar. "
+            f"Tambahkan IP {ip or '(lihat pesan provider)'} ke whitelist IP "
+            "akun Digiflazz (Buyer Area -> Pengaturan Koneksi API), lalu ulangi."
+        )
+        data = dict(data)
+        data["ip_whitelist_hint"] = hint
+        return data
 
     def _invoke(self, method: str, url: str, payload: dict[str, object]) -> dict[str, object]:
         try:
@@ -135,10 +177,17 @@ class DigiflazzClient:
             raise ApiError("Respons saldo Digiflazz tidak valid.", payload=response)
         rc = str(data.get("rc", "00"))
         if rc not in {"00", "0"}:
+            annotated = self.annotate_ip_blocker(data)
+            message = str(
+                annotated.get("message") or f"Digiflazz menolak cek saldo (rc {rc})."
+            )
+            hint = annotated.get("ip_whitelist_hint")
+            if hint:
+                message = f"{message}\n\n{hint}"
             raise ApiError(
-                str(data.get("message") or f"Digiflazz menolak cek saldo (rc {rc})."),
+                message,
                 error_code=int(rc) if rc.isdigit() else None,
-                payload=data,
+                payload=annotated,
             )
         if data.get("deposit") is None:
             raise ApiError("Saldo Digiflazz tidak ditemukan pada respons.", payload=data)
@@ -160,13 +209,22 @@ class DigiflazzClient:
             },
         )
         data = response.get("data", response)
-        return data if isinstance(data, dict) else dict(response)
+        if isinstance(data, dict):
+            return self.annotate_ip_blocker(data)
+        return dict(response)
 
     def price_list(self, code: str | None = None) -> list[dict[str, object]]:
+        # Endpoint price-list tidak menerima development key: memakai kredensial
+        # sandbox di sini selalu ditolak rc=41 "Signature Anda salah" (diverifikasi
+        # live 2026-12-11). Katalog produk tetap diambil dengan akun production,
+        # sementara cek saldo/deposit/transaksi tetap memakai kredensial sandbox.
+        catalog_sign = hashlib.md5(
+            f"{self.production_username}{self.production_key}pricelist".encode()
+        ).hexdigest()
         payload: dict[str, object] = {
             "cmd": "prepaid",
-            "username": self.username,
-            "sign": self._sign("pricelist"),
+            "username": self.production_username,
+            "sign": catalog_sign,
         }
         if code:
             payload["code"] = code
@@ -203,7 +261,9 @@ class DigiflazzClient:
             payload["testing"] = True
         response = self._invoke("POST", f"{self.base_url}/v1/transaction", payload)
         data = response.get("data", response)
-        return data if isinstance(data, dict) else dict(response)
+        if isinstance(data, dict):
+            return self.annotate_ip_blocker(data)
+        return dict(response)
 
     def transaction_status(
         self,
@@ -211,14 +271,19 @@ class DigiflazzClient:
         customer_no: str,
         ref_id: str,
     ) -> dict[str, object]:
+        # Cek status prepaid Digiflazz = kirim ulang transaksi yang sama
+        # (ref_id sama, tanpa "cmd") dan sign md5(username+key+ref_id).
+        # Salt "status" ditolak rc=41 "Signature Anda salah" (diverifikasi
+        # live 2026-12-11 terhadap api.digiflazz.com/v1/transaction).
         payload = {
-            "cmd": "status",
             "username": self.username,
             "buyer_sku_code": buyer_sku_code,
             "customer_no": customer_no,
             "ref_id": ref_id,
-            "sign": self._sign("status"),
+            "sign": self._sign(ref_id),
         }
         response = self._invoke("POST", f"{self.base_url}/v1/transaction", payload)
         data = response.get("data", response)
-        return data if isinstance(data, dict) else dict(response)
+        if isinstance(data, dict):
+            return self.annotate_ip_blocker(data)
+        return dict(response)

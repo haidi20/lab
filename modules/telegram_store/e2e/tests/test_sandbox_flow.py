@@ -147,6 +147,21 @@ class SandboxFlowTests(unittest.TestCase):
             any("DIGIFLAZZ_SANDBOX_USERNAME" in blocker for blocker in result.blockers)
         )
 
+    def test_config_reads_proxy_url_from_env_file(self) -> None:
+        config = SandboxConfig.from_env(
+            self.write_env(
+                "DIGIFLAZZ_SANDBOX_USERNAME=sandbox-user\n"
+                "DIGIFLAZZ_PROXY_URL=http://10.9.9.9:8080\n"
+            )
+        )
+
+        self.assertEqual("http://10.9.9.9:8080", config.proxy_url)
+
+    def test_config_proxy_defaults_to_empty(self) -> None:
+        config = SandboxConfig.from_env(self.write_env("DIGIFLAZZ_SANDBOX_USERNAME=sandbox-user\n"))
+
+        self.assertEqual("", config.proxy_url)
+
     def test_preflight_accepts_complete_config_and_hides_secrets(self) -> None:
         config = SandboxConfig.from_env(
             self.write_env("DIGIFLAZZ_SANDBOX_USERNAME=sandbox-user\n")
@@ -177,6 +192,18 @@ class SandboxFlowTests(unittest.TestCase):
         self.assertEqual("blocked", report.results[0].status)
         self.assertIn("IP", report.results[0].detail)
         self.assertNotIn("development-secret", str(report.to_dict()))
+
+    def test_ip_rejection_detail_includes_whitelist_action(self) -> None:
+        provider = HarnessProvider()
+        provider.deposit_error = ApiError(
+            "IP Anda tidak kami kenali: 140.213.10.207", error_code=45
+        )
+
+        report = self.run_with(provider, "deposit")
+
+        detail = report.results[0].detail
+        self.assertIn("140.213.10.207", detail)
+        self.assertIn("whitelist", detail.lower())
 
     def test_deposit_flow_reaches_ticket_and_pending_check(self) -> None:
         provider = HarnessProvider()

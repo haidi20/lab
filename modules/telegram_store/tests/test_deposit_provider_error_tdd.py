@@ -79,6 +79,22 @@ class DepositProviderErrorTests(unittest.TestCase):
         self.assertEqual(requests_after_failure, len(self.provider.deposit_requests))
         self.assertNotIn("Tiket Deposit Dibuat", self.sent[-1][1])
 
+    def test_ip_whitelist_hint_reaches_the_user(self) -> None:
+        self.provider.deposit_response = {
+            "rc": "45",
+            "message": "IP Anda tidak kami kenali: 140.213.10.207",
+            "ip_whitelist_hint": (
+                "Tambahkan IP 140.213.10.207 ke whitelist IP akun Digiflazz."
+            ),
+        }
+        self.start_deposit()
+
+        self.send("Pemilik Rekening")
+
+        text = self.sent[-1][1]
+        self.assertIn("140.213.10.207", text)
+        self.assertIn("whitelist", text.lower())
+
     def test_retry_after_failure_creates_a_new_ticket(self) -> None:
         self.provider.deposit_response = {"rc": "45", "message": "ditolak"}
         self.start_deposit()

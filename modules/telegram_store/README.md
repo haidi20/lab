@@ -14,6 +14,8 @@ DIGIFLAZZ_API_KEY=api-key-digiflazz
 DIGIFLAZZ_DEVELOPMENT_KEY=development-key-dari-dashboard-sandbox
 DIGIFLAZZ_SANDBOX_USERNAME=username-akun-sandbox
 DIGIFLAZZ_TESTING=false
+# Opsional: egress lewat proxy ber-IP terdaftar (mengatasi rc=45)
+DIGIFLAZZ_PROXY_URL=
 STORE_MARKUP_PERCENT=0
 TRELLO_API_KEY=trello-api-key
 TRELLO_TOKEN=trello-token
@@ -65,6 +67,18 @@ lama yang tersimpan di scope `all_private_chats`/`all_group_chats` akan terus
 tampil. Setiap kali daftar perintah berubah, ketiga scope harus ditimpa
 (lihat `TelegramStoreBot.COMMAND_SCOPES` dan
 `tests/test_command_scopes.py`).
+
+## Diagnosa koneksi Digiflazz
+
+```powershell
+python -m modules.telegram_store.diagnose            # read-only
+python -m modules.telegram_store.diagnose --deposit  # ikut buat tiket uji
+```
+
+Output memisahkan `egress-ip`, `cek-saldo`, `price-list`, dan `deposit`,
+lalu menuliskan langkah perbaikan. `rc=45` "IP Anda tidak kami kenali"
+berarti signature sudah benar tetapi IP publik belum di-whitelist; `rc=41`
+"Signature Anda salah" berarti kredensial/key salah untuk endpoint.
 
 ## Perintah bot
 

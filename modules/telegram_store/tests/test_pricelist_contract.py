@@ -85,13 +85,35 @@ class DigiflazzPriceListContractTests(unittest.TestCase):
             transport.calls[0][2]["sign"],
         )
 
-    def test_price_list_signature_uses_development_key_in_sandbox(self) -> None:
+    def test_price_list_in_sandbox_uses_production_credentials(self) -> None:
+        # price-list hanya menerima username + production key, walaupun bot
+        # sedang mode sandbox. Development key ditolak rc=41 (Signature salah).
         client, transport = self.build({"data": []})
         client.set_mode("sandbox", allow_production_username=True)
         client.price_list()
+        payload = transport.calls[0][2]
+        self.assertEqual("zowije", payload["username"])
         self.assertEqual(
-            sign_for("zowije", "development-key", "pricelist"),
-            transport.calls[0][2]["sign"],
+            sign_for("zowije", "production-key", "pricelist"),
+            payload["sign"],
+        )
+
+    def test_price_list_in_sandbox_ignores_explicit_sandbox_username(self) -> None:
+        transport = RecordingTransport({"data": []})
+        client = DigiflazzClient(
+            username="zowije",
+            api_key="production-key",
+            transport=transport,
+            development_key="development-key",
+            sandbox_username="sandbox-user",
+        )
+        client.set_mode("sandbox")
+        client.price_list()
+        payload = transport.calls[0][2]
+        self.assertEqual("zowije", payload["username"])
+        self.assertEqual(
+            sign_for("zowije", "production-key", "pricelist"),
+            payload["sign"],
         )
 
     def test_price_list_returns_to_production_key_after_mode_switch(self) -> None:

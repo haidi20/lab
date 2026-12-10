@@ -455,7 +455,11 @@ class TelegramStoreService:
                 balance_before = None
         deposit = dict(self.digiflazz.create_deposit(amount, bank, owner_name))
         if str(deposit.get("rc", "00")) != "00":
-            raise RuntimeError(str(deposit.get("message", "Digiflazz menolak permintaan deposit.")))
+            message = str(deposit.get("message", "Digiflazz menolak permintaan deposit."))
+            hint = deposit.get("ip_whitelist_hint")
+            if hint:
+                message = f"{message}\n\n{hint}"
+            raise RuntimeError(message)
         deposit.setdefault("status", "Pending")
         if not deposit.get("amount"):
             deposit["amount"] = int(amount)
