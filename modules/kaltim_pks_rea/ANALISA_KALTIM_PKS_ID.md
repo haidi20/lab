@@ -14,10 +14,10 @@ didapatkan** (dan memang tidak dikirim ke browser).
 
 | Lapisan | Bisa didapat? | Hasil |
 | --- | --- | --- |
-| HTML semua menu/submenu/konten (134 halaman) | **Ya, lengkap** | 137 halaman tersimpan |
-| Konten teks (posts + pages) | **Ya, lengkap** | 134 posts + 37 halaman via REST API |
-| JS sisi klien | **Ya** | 19 file JS unik tersimpan |
-| CSS sisi klien | **Ya** | 34 file CSS unik tersimpan |
+| HTML semua menu/submenu/konten (171 URL konten) | **Ya, lengkap** | 135/135 URL situs yang teramati REA tersimpan |
+| Konten teks (posts + pages) | **Ya, lengkap** | 134 posts (100 REST + 34 ekstraksi mirror) + 37 halaman |
+| JS sisi klien | **Ya, 100%** | 15/15 JS situs tersimpan (plus aset pihak ketiga) |
+| CSS sisi klien | **Ya, 100%** | 33/33 CSS situs tersimpan |
 | Gambar/foto | **Ya, sebagian besar** | 862 file gambar tersimpan (termasuk thumbnail, 100 file media asli, 577 gambar yang direferensikan konten) |
 | Kode PHP tema/plugin (sumber) | **Tidak** | Dibuat/diproses server, hanya output HTML yang dikirim |
 | wp-config.php / .env / database | **Tidak** | Diblokir 403 atau halaman tantangan |
@@ -35,6 +35,10 @@ Total tersimpan di `D:\projects\lab\modules\kaltim_pks_rea\mirror`: **1.061 file
 | JS | 19 | ~0,5 MB |
 | PDF | 2 | 1,4 MB |
 | MP3 | 2 | 1,6 MB |
+
+Catatan: sebagian JS/CSS tersimpan dengan suffix versi (contoh
+`jquery.min.js__ver-3.7.1`) karena query string `?ver=` ikut masuk nama file.
+Isinya utuh.
 
 ### Struktur menu utama
 
@@ -127,6 +131,56 @@ sudah cukup lengkap. Yang tidak akan pernah lengkap dari luar adalah
 kode PHP, data awal database (posts/pages asli sebagai objek), konfigurasi server,
 dan plugin beserta kodenya.
 
+## Pelengkapan Konten (134/134 artikel)
+
+34 artikel yang REST-nya sempat gagal diambil ternyata HTML-nya sudah ada di
+mirror. Isinya diekstrak ulang dengan `extract_posts_from_mirror.py`:
+
+- Sumber: `mirror/kaltim.pks.id/<slug>/index.html`.
+- Field yang diambil: ID WP (`postid-*`), tanggal `article:published_time`,
+  judul, teks `entry-content`, kategori, featured image, galeri, video embed.
+- Output: `posts_from_mirror.json` dan `all_posts_merged.json`
+  (134 artikel, 134 link unik, 134 ID unik, tanpa duplikat).
+- 34/34 berhasil; 126 dari 134 artikel punya gambar utama, 68 punya gambar
+  di isi konten, 1 artikel berupa embed YouTube.
+
+Keterbatasan yang tersisa:
+
+- 45 URL gambar dari 34 artikel lama belum ada di mirror
+  (daftar di `missing_from_mirror_urls.json`); 13 sudah ada.
+- Media library baru tercatat 100 dari 311.
+- File tersebut hanya bisa diambil saat situs bisa diakses lagi atau dari
+  uploads langsung.
+
+## Cakupan HTML, CSS, JS
+
+Dibandingkan dengan `asset_ledger.json` (aset yang benar-benar dimuat
+browser saat REA berjalan):
+
+| Jenis (domain kaltim.pks.id) | Teramati | Tersimpan |
+| --- | --- | --- |
+| HTML | 135 | 135 |
+| CSS | 33 | 33 |
+| JS | 15 | 15 |
+
+Aset pihak ketiga yang belum tersimpan lokal (player YouTube, AddToAny,
+DoubleClick, Google) dimuat dari domain lain dan tetap berfungsi saat
+online. Celah kecil yang mungkin ada: JS/CSS plugin yang hanya dimuat di
+halaman yang tidak pernah di-crawl. Karena WordPress, tema, dan plugin
+bersifat open source, bagian itu bisa diambil dari sumber resminya.
+
+## Cakupan Data Keseluruhan
+
+| Bagian | Status |
+| --- | --- |
+| Artikel | 134/134 |
+| Halaman | 37/37 |
+| HTML/CSS/JS situs | 100% dari yang teramati |
+| Foto artikel lama (34) | 13/58 URL |
+| Media library | 100/311 |
+
+Konten dan kode publik sudah di atas 85%. Sisa di bawahnya adalah file
+foto/media yang butuh akses situs lagi.
 ## Catatan penting (fakta vs dugaan)
 
 Fakta yang diamati:
@@ -165,3 +219,4 @@ File penting disimpan di modul ini, sisanya dihapus:
 - Script analisa dan crawl: `*.py`.
 
 Yang dihapus: halaman challenge yang tersimpan sebagai `probe_*.html`/`p_*.html`/`*.json`, file duplikat (`wpjson_posts.json`, `wpjson_pages.json`, `wpjson.json`, `scenario_schema.txt`), dan `rea_crawl_0..8.json` (hanya summary; data lengkapnya ada di `rea_crawl_bundle_0..8.json`).
+
