@@ -1,0 +1,232 @@
+{
+ "browser": {
+  "mode": "connect",
+  "cdp_endpoint": "http://127.0.0.1:9333",
+  "target_id": "5F1C3665CDE9924F7A6FDFEA2AA9705A"
+ },
+ "start_url": {
+  "url": "https://kaltim.pks.id/dewan-daerah/"
+ },
+ "environment": {
+  "locale": "id-ID",
+  "timezone": "Asia/Makassar"
+ },
+ "capture": {
+  "after_each_step": [],
+  "at_end": [
+   "url"
+  ],
+  "events": [
+   "console",
+   "page-errors",
+   "network",
+   "frames"
+  ],
+  "network": {
+   "request_body": false,
+   "response_body": false,
+   "header_values": false
+  },
+  "limits": {
+   "max_network_transactions": 1024,
+   "max_events": 10000
+  }
+ },
+ "actions": [
+  {
+   "step_id": "goto-000",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/dewan-daerah/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-000",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-001",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/berita-wilayah/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-001",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-002",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/kepala-wilayah/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-002",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-003",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/dewan-wilayah/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-003",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-004",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/info-wilayah-pkskaltim/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-004",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-005",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/info-daerah-pkskaltim/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-005",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-006",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/info-kepala-daerah-dan-dewan-pkskaltim/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-006",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-007",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/tarik-menarik-subsidi-listrik/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-007",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-008",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/sang-lokomotif-perjuangan/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-008",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-009",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/pks-tolak-ruu-p-ks-naik-ke-prolegnas/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-009",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-010",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/vaksinasi-covid-19-dalam-pro-dan-kontra/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-010",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-011",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/kkp-mpp-pr02-penyertaan-modal-negara-pmn-sebesar-rp-10635t-dari-utang/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-011",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-012",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/evaluasi-dua-tahun-pemerintahan-jokowi-maruf-masih-banyak-pr-sektor-kesehatan-dan-ketenagakerjaan/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-012",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-013",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/catatan-kritis-tehadap-pp-no-39-tahun-2021-tentang-penyelenggaraan-bidang-jaminan-produk-halal/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-013",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-014",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/doa-dan-munajat-keselamatan/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-014",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  }
+ ]
+}

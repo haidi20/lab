@@ -1,0 +1,20 @@
+{
+  "browser": {
+    "mode": "connect",
+    "cdp_endpoint": "http://127.0.0.1:9333",
+    "target_id": "5F1C3665CDE9924F7A6FDFEA2AA9705A"
+  },
+  "start_url": { "url": "https://kaltim.pks.id/" },
+  "environment": { "locale": "id-ID", "timezone": "Asia/Makassar" },
+  "capture": {
+    "after_each_step": [],
+    "at_end": ["dom", "url"],
+    "events": ["console", "page-errors", "network", "frames"],
+    "network": { "request_body": false, "response_body": false, "header_values": false },
+    "limits": { "max_network_transactions": 1024, "max_events": 10000 }
+  },
+  "actions": [
+    { "step_id": "reload-home", "action": "goto", "destination": { "url": "https://kaltim.pks.id/" }, "wait_until": "load" },
+    { "step_id": "settle", "action": "wait_for_timeout", "duration_ms": 5000 }
+  ]
+}

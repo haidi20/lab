@@ -1,0 +1,2540 @@
+{
+ "https://kaltim.pks.id/": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/themes/themify-ultra/themify/themify-builder/css/themify-builder-style.css?ver=8.6.4": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=6.1.7": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/plugins/revslider/public/assets/css/settings.css?ver=5.4.8.3": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/plugins/add-to-any/addtoany.min.css?ver=1.16": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-includes/js/jquery/jquery.min.js?ver=3.7.1": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://kaltim.pks.id/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.6.0": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://static.addtoany.com/menu/page.js": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://kaltim.pks.id/wp-content/plugins/add-to-any/addtoany.min.js?ver=1.1": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://kaltim.pks.id/wp-content/plugins/revslider/public/assets/js/jquery.themepunch.tools.min.js?ver=5.4.8.3": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://kaltim.pks.id/wp-content/plugins/revslider/public/assets/js/jquery.themepunch.revolution.min.js?ver=5.4.8.3": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://kaltim.pks.id/wp-content/themes/themify-ultra/js/themify-script.js?ver=8.3.6": {
+  "request": 286,
+  "response": 286,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://kaltim.pks.id/wp-content/themes/themify-ultra/themify/js/modules/themify-sidemenu.js?ver=8.6.4": {
+  "request": 284,
+  "response": 284,
+  "status": 200,
+  "resource_type": "other"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/logo-web-pks.png": {
+  "request": 300,
+  "response": 300,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/themes/themify-ultra/themify/css/modules/animate.min.css?ver=8.6.4": {
+  "request": 126,
+  "response": 126,
+  "status": 200,
+  "resource_type": "other"
+ },
+ "https://kaltim.pks.id/wp-content/themes/themify-ultra/themify/js/modules/animate.js?ver=8.6.4": {
+  "request": 126,
+  "response": 126,
+  "status": 200,
+  "resource_type": "other"
+ },
+ "https://kaltim.pks.id/wp-content/themes/themify-ultra/themify/themify-builder/js/themify-builder-script.js?ver=8.6.4": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-1298664681.css": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/10/template-web-pks-2025-jendela-1.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/themes/themify-ultra/themify/js/main.js?ver=8.6.4": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://kaltim.pks.id/wp-includes/js/dist/hooks.min.js?ver=f0f188028580e8dc1255": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://kaltim.pks.id/wp-includes/js/dist/i18n.min.js?ver=1dfe7db3940c23ea9216": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://kaltim.pks.id/wp-content/plugins/contact-form-7/includes/swv/js/index.js?ver=6.1.7": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://kaltim.pks.id/wp-content/plugins/contact-form-7/includes/js/index.js?ver=6.1.7": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://fonts.gstatic.com/s/muli/v34/7Aulp_0qiz-aVz7u3PJLcUMYOFnOkEk30eg.woff2": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "font"
+ },
+ "https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wlhyw.woff2": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "font"
+ },
+ "https://fonts.gstatic.com/s/montserrat/v31/JTUQjIg1_i6t8kCHKm459WxRyS7m.woff2": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "font"
+ },
+ "https://fonts.gstatic.com/s/opensans/v44/mem8YaGs126MiZpBA-UFVZ0b.woff2": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "font"
+ },
+ "https://fonts.gstatic.com/s/opensans/v44/mem6YaGs126MiZpBA-UFUK0Zdc0.woff2": {
+  "request": 120,
+  "response": 120,
+  "status": 200,
+  "resource_type": "font"
+ },
+ "https://fonts.gstatic.com/s/muli/v34/7Aujp_0qiz-afTfcIyoiGtm2P0wG05Fz4eqVww.woff2": {
+  "request": 40,
+  "response": 40,
+  "status": 200,
+  "resource_type": "font"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-pks-kaltim-1-80x76.png": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-pks-kaltim-3-80x76.png": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://static.addtoany.com/menu/sm.25.html": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://static.addtoany.com/menu/modules/core.iho16r34.js": {
+  "request": 144,
+  "response": 144,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://kaltim.pks.id/wp-content/plugins/revslider/public/assets/js/extensions/revolution.extension.slideanims.min.js?version=5.4.8": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "xhr"
+ },
+ "https://kaltim.pks.id/wp-content/plugins/revslider/public/assets/js/extensions/revolution.extension.navigation.min.js?version=5.4.8": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "xhr"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/10/template-web-pks-2025-jendela-2.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-pks-kaltim-2-80x76.png": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/plugins/revslider/public/assets/assets/loader.gif": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/plugins/revslider/public/assets/fonts/revicons/revicons.woff?5510888": {
+  "request": 16,
+  "response": 16,
+  "status": 200,
+  "resource_type": "font"
+ },
+ "https://kaltim.pks.id/wp-content/themes/themify-ultra/themify/js/modules/edge-menu.js?ver=8.6.4": {
+  "request": 140,
+  "response": 140,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://kaltim.pks.id/laporan-keuangan-pks-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-2033510086.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-14-at-11.45.25-50x50.jpeg": {
+  "request": 3,
+  "response": 3,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/dc-3.png": {
+  "request": 142,
+  "response": 142,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/12/hak-asasi-manusia-ai.jpg-1-1-845x1024-50x50.jpeg": {
+  "request": 3,
+  "response": 3,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/12/IMG_2301.JPG-683x1024-50x50.jpeg": {
+  "request": 3,
+  "response": 3,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-03-at-10.42.13-1024x685-50x50.jpeg": {
+  "request": 3,
+  "response": 3,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-02-at-08.19.46-819x1024-50x50.jpeg": {
+  "request": 3,
+  "response": 3,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-daftar-pks.png": {
+  "request": 108,
+  "response": 108,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-informasi-publik.png": {
+  "request": 93,
+  "response": 93,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-donasi-pks.png": {
+  "request": 65,
+  "response": 65,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-kreatif-pks.png": {
+  "request": 7,
+  "response": 7,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/website-resmi-pks-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-359960077.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-website-pks.png": {
+  "request": 4,
+  "response": 4,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-download-pks.png": {
+  "request": 4,
+  "response": 4,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/mars-hymne-pks-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-3312443211.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/ad-art-pks-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-280886826.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/file-ad-art-pks-kaltim.png": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/footer-logo.png": {
+  "request": 27,
+  "response": 27,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/f-40x39.png": {
+  "request": 24,
+  "response": 24,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/t-40x39.png": {
+  "request": 24,
+  "response": 24,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/i-40x39.png": {
+  "request": 23,
+  "response": 23,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/tw-40x39.png": {
+  "request": 21,
+  "response": 21,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/y-40x39.png": {
+  "request": 21,
+  "response": 21,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/themes/themify-ultra/themify/themify-builder/css/modules/colors.css?ver=8.6.4": {
+  "request": 4,
+  "response": 4,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/susunan-pengurus-pks-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-2682319275.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/form-pendaftaran-anggota-pks-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-3053296405.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-json/contact-form-7/v1/contact-forms/592/feedback/schema": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "fetch"
+ },
+ "https://kaltim.pks.id/kebijakan-bayanan-pks-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-1705434829.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/kebijakan-pks-kaltim-3.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/kebijakan-pks-kaltim-2.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/kebijakan-pks-kaltim-1.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-14-at-11.45.25-100x100.jpeg": {
+  "request": 111,
+  "response": 111,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/12/hak-asasi-manusia-ai.jpg-1-1-845x1024-100x100.jpeg": {
+  "request": 111,
+  "response": 111,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/12/IMG_2301.JPG-683x1024-100x100.jpeg": {
+  "request": 111,
+  "response": 111,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-03-at-10.42.13-1024x685-100x100.jpeg": {
+  "request": 111,
+  "response": 111,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-02-at-08.19.46-819x1024-100x100.jpeg": {
+  "request": 108,
+  "response": 108,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/bayanat-pks-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-481428824.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/bayanat-pks-kaltim-3.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/bayanat-pks-kaltim-4.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/bayanat-pks-kaltim-2.jpg": {
+  "request": 3,
+  "response": 3,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/bayanat-pks-kaltim-1.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/anti-hoaks-pks-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-4246015030.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/anti-hoax-pks-kaltim-1.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/opini-pks-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-3938497520.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/12/hak-asasi-manusia-ai.jpg-1-1-1689x2048.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-02-at-08.19.46-1638x2048.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-25-at-14.17.15-1638x2048.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-10-at-13.27.08.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/09/WhatsApp-Image-2026-09-04-at-08.07.33.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/07/WhatsApp-Image-2026-07-14-at-06.18.57-1638x2048.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/10/Gambar-WhatsApp-2025-10-30-pukul-09.29.44_d0405d4d.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/opini-pks-kaltim-ok-3.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/opini-pks-kaltim-ok-2.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/berita-pks-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-1399869771.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/12/IMG_2301.JPG-1365x2048.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/berita-pks-kaltim/page/2/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "other"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-03-at-10.42.13.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/11/IMG_2728-1536x1024.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-19-at-14.37.18-1536x1152.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-18-at-13.50.28-1536x1152.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-31-at-13.06.41.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-28-at-21.17.15-1.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-28-at-21.06.22.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-28-at-16.18.45-1.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/kutipan-media-pks-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-3006321431.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-4.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-3.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-2.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-1.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/kabar-dari-md-pks-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-444115918.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/kabar-dari-md-pks-kaltim-3.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/kabar-dari-md-pks-kaltim-2.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/kabar-dari-md-pks-kaltim-1.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/informasi-publik/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-1616648265.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/donasi-pks/": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-4085258463.css": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-json/contact-form-7/v1/contact-forms/787/feedback/schema": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "fetch"
+ },
+ "https://kaltim.pks.id/komunitas-pks/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-3741390646.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-json/contact-form-7/v1/contact-forms/782/feedback/schema": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "fetch"
+ },
+ "https://kaltim.pks.id/download/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-1886083869.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/pks-kaltim.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/pks-kaltim-2.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/mars-dan-hymne/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-1519901793.css": {
+  "request": 16,
+  "response": 16,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/pengurus-pks-samarinda/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/pengurus-pks-balikpapan/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/pengurus-pks-bontang/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/pengurus-pks-kutim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/pengurus-pks-kukar/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-2992893736.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2024/05/kukar.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/pengurus-pks-kubar/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/pengurus-pks-berau/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/pengurus-pks-paser/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/pengurus-pks-ppu/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/pengurus-pks-mahakam-ulu/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/kepala-daerah/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/dewan-daerah/": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/berita-wilayah/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/kepala-wilayah/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/dewan-wilayah/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/info-wilayah-pkskaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-3981346397.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/info-daerah-pkskaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-1273929531.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/info-kepala-daerah-dan-dewan-pkskaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-1690661453.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/tarik-menarik-subsidi-listrik/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-434273244.css": {
+  "request": 25,
+  "response": 25,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/opini-pks-kaltim-ok-4.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://static.addtoany.com/menu/svg/icons/facebook.js": {
+  "request": 104,
+  "response": 104,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://static.addtoany.com/menu/svg/icons/twitter.js": {
+  "request": 104,
+  "response": 104,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://static.addtoany.com/menu/svg/icons/whatsapp.js": {
+  "request": 104,
+  "response": 104,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://static.addtoany.com/menu/svg/icons/a2a.js": {
+  "request": 104,
+  "response": 104,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://kaltim.pks.id/wp-content/themes/themify-ultra/themify/js/modules/comments.js?ver=8.6.4": {
+  "request": 100,
+  "response": 100,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://kaltim.pks.id/sang-lokomotif-perjuangan/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/opini-pks-kaltim-ok-1.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/pks-tolak-ruu-p-ks-naik-ke-prolegnas/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/vaksinasi-covid-19-dalam-pro-dan-kontra/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/kkp-mpp-pr02-penyertaan-modal-negara-pmn-sebesar-rp-10635t-dari-utang/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/evaluasi-dua-tahun-pemerintahan-jokowi-maruf-masih-banyak-pr-sektor-kesehatan-dan-ketenagakerjaan/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/catatan-kritis-tehadap-pp-no-39-tahun-2021-tentang-penyelenggaraan-bidang-jaminan-produk-halal/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/doa-dan-munajat-keselamatan/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/bayan-dewan-syariah-pusat-pks-tentang-sholat-gerhana-bulan/": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/bayan-dewan-syariah-pusat-pks-tentang-fikih-ibadah-di-saat-darurat/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/bayan-dewan-syariat-pusat-pks-tentang-anjuran-melakukan-vaksinasi-covid-19/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/misinformasi-dimunculkannya-kembali-opini-tentang-pesantren-di-uu-cipta-kerja/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/benahi-moral-bukan-mural/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/kece-dan-ruu-perlindungan-tokoh-agama-dan-simbol-agama/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/pengantar-redaksi-wajah-rahmatan-lil-alamin/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/lewat-pks-prof-erry-ingin-bangun-pendidikan-indonesia-yang-bersifat-global/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/berita-pks-pks-kaltim-1.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/pks-kena-kenaikan-pajak-150-ratusan-kapal-tidak-melaut-dan-ribuan-abk-mengganggur/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/berita-pks-pks-kaltim-2.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/evalina-heryanti-perempuan-kristiani-pakar-olimpiade-gabung-dewan-pakar-pks/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/berita-pks-pks-kaltim-3.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/politisi-pks-kutuk-keras-tindakan-eksploitasi-manusia-dalam-dunia-ketenagakerjaan/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/berita-pks-pks-kaltim-4.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/legislator-ingatkan-potensi-besar-bencana-ekologis-di-ibu-kota-baru/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/banjir-kembali-di-calon-ibukota-negara-pks-bukti-lokasi-ini-bukan-pilihan-tepat/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/hidayat-nur-wahid-serukan-referendum-soal-ibu-kota-baru/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/kebut-rapat-ruu-ibu-kota-baru-dibahas-16-jam-hanya-ditolak-pks/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/foto-rapat-koordinasi-pks-papua-barat/": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-3601574492.css": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/themes/themify-ultra/themify/themify-builder/js/modules/gallery.js?ver=8.6.4": {
+  "request": 4,
+  "response": 4,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/galeri-1-pks-kaltim-2.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/galeri-1-pks-kaltim-3.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/galeri-1-pks-kaltim-4.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2022/01/galeri-1-pks-kaltim-1.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/konferensi-pers-dewan-pakar-dpp-pks/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://www.youtube.com/embed/aQoz923oQmI?feature=oembed": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://www.youtube.com/s/player/32ecd6ef/www-player.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://www.youtube.com/s/_/ytembeds/_/ss/k=ytembeds.base.pyrl1DH0cWI.L.W.O/am=AAAAAAABAMAB/d=1/br=1/rs=AGKMywHt12oi6B0nJhBtQqPTCoI3gygtZQ/m=root,base": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://fonts.gstatic.com/s/roboto/v48/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "font"
+ },
+ "https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.Utds8w-IF10.2021.O/am=AAAAAAABAMAB/d=1/excm=base,root/br=1/rs=AGKMywEhyPR5EBPeKNI2QzlOv_rrNcPD8g/m=root,base": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://www.youtube.com/s/player/32ecd6ef/player_embed_es6_tcl.vflset/en_US/base.js": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://googleads.g.doubleclick.net/pagead/id": {
+  "request": 1,
+  "response": 1,
+  "status": 302,
+  "resource_type": "xhr"
+ },
+ "https://static.doubleclick.net/instream/ad_status.js": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.Utds8w-IF10.2021.O/ck=ytembeds.base.pyrl1DH0cWI.L.W.O/am=AAAAAAABAMAB/d=1/exm=base,root/excm=base,root/ed=1/br=1/rs=AGKMywG_fk45Wcs-9qNRY0lHvAao-mTNog/m=r78Drb": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://www.google.com/js/th/kv5RSc10uL9AthgHmHysrecEYZ-3l0uTJypWFR33gL8.js": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "script"
+ },
+ "https://googleads.g.doubleclick.net/pagead/id?slf_rd=1": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "xhr"
+ },
+ "https://i.ytimg.com/vi_webp/aQoz923oQmI/maxresdefault.webp": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://yt3.ggpht.com/ip05HJMk-E4WYindKZOIB4lL1Hs61kHYwLZpnXDh2lGUm0cFKrCmzg2lXWg2se_9OU9nBleisw=s68-c-k-c0x00ffffff-no-rj": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://www.gstatic.com/youtube/img/icons/mweb/youtube_fill/logo/v2/67px.svg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "fetch"
+ },
+ "https://www.youtube.com/generate_204?l3QiDw": {
+  "request": 1,
+  "response": 1,
+  "status": 204,
+  "resource_type": "image"
+ },
+ "https://jnn-pa.googleapis.com/$rpc/google.internal.waa.v1.Waa/GenerateIT": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "xhr"
+ },
+ "https://www.youtube.com/youtubei/v1/log_event?alt=json": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "xhr"
+ },
+ "https://kaltim.pks.id/kick-off-tahapan-pemilihan-gubernur-dan-wakil-gubernur-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://www.youtube.com/embed/establish_zw": {
+  "request": 1,
+  "response": 1,
+  "status": 204,
+  "resource_type": "fetch"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-1746001443.css": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2024/05/kick-off-1536x1536.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/dpd-pks-kutai-kertanegara-siap-jaring-cabup-dan-cawabup/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-1708869401.css": {
+  "request": 4,
+  "response": 4,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2024/05/pendaftaran-bakal-cabup-cawabup-kukar.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/kandidat-pertama-yang-melamar-di-pks/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2024/05/mahyudin.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/kandidat-kedua-yang-melamar-di-pks/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2024/05/rudi-masud-1536x1021.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/pks-menjadi-rebutan-3-kandidat-terkuat-bakal-calon-gubernur-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2024/05/pks-menjadi-rebutan-3-kandidat-terkuat-bacakada-gubernur-kaltim-1536x1536.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/rudy-masud-dan-seno-aji-resmi-didukung-pks-untuk-calon-gubernur-dan-wakil-gubernur-kaltim-di-pilkada-2024/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-2186318862.css": {
+  "request": 72,
+  "response": 72,
+  "status": 200,
+  "resource_type": "stylesheet"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2024/08/rudi-masud-seno-aji-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/fitri-maisyaroh-soal-pp-no-28-tahun-2024-penyediaan-alat-kontrasepsi-bagi-remaja/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2024/08/bu-fitri-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/kick-off-dan-konsolidasi-pemenangan-pilkada-kalimantan-timur-2024/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2024/08/kick-off-773x1024-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/kick-off-konsolidasi-pemenangan-pilkada-2024/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2024/08/img-20240825-wa0030-1024x768-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/kick-off-konsolidasi-pemenangan-pilkada-2024-2/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2024/08/img-20240825-wa0149-1024x682-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/dpw-pks-kaltim-gelar-halalbihalal-dan-tasyakuran-milad-pks-kaltim-ke-23-tahun/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/05/photo_6102867877729256841_y-1-1024x683-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/pks-tetapkan-ketua-majelis-syura-dan-presiden-pks-periode-2025-2030/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/06/IMG-20250604-WA0011-1024x683-768x768.png": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/rayakan-milad-ke-23-dan-syiar-tahun-baru-islam-pks-kutai-kartanegara-gelar-bakti-sosial-dan-khitanan-massal/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/07/Gambar-WhatsApp-2025-06-23-pukul-05.50.16_c9fe9564-1-1024x573-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/muharram-dan-semangat-perubahan/": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/07/SANI-BIN-HUSAIN-768x768.jpeg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/07/WhatsApp-Image-2025-06-17-at-13.35.18-1.jpeg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/perkuat-pendidikan-al-quran-firnadi-ikhsan-adakan-pelatihan-gratis-bagi-guru/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/07/Gambar-WhatsApp-2025-07-12-pukul-13.08.13_ab4fc1e1-1024x768-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/pertemuan-forsil-kolega-di-maura-badak-bedapat-etam-rakat/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/07/Gambar-WhatsApp-2025-07-20-pukul-19.41.21_93bea8eb-1024x768-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/ardiansyah-sulaiman-ketua-dpw-pks-kalimantan-timur-periode-2025-2030/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/07/Gambar-WhatsApp-2025-07-24-pukul-19.43.24_11db953e-815x1024-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/jurnalis-samarinda-raih-hadiah-umrah-dari-pks-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/08/Gambar-WhatsApp-2025-08-09-pukul-08.32.18_95069894-768x1024-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/08/Gambar-WhatsApp-2025-08-09-pukul-08.32.18_c269460a-1536x1152.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/1046-2/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/09/eokee-1024x725-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/09/Gambar-WhatsApp-2025-09-19-pukul-11.19.07_ab1bcbe5.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/gerakan-kolektif-ketahanan-pangan-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/10/webbbbbb-1024x682-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/agusriansyah-ridwan-ranperda-pendidikan-harus-adaptif-berkeadilan-dan-berbasis-kearifan-lokal/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/10/Gambar-WhatsApp-2025-10-18-pukul-12.12.52_046c520d-1024x768-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/fraksi-pks-kaltim-buka-dialog-publik-lewat-hari-aspirasi/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/10/Gambar-WhatsApp-2025-10-22-pukul-06.53.51_fd8e1e2a-1024x768-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/10/Gambar-WhatsApp-2025-10-22-pukul-06.53.50_5e77e63c.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/pks-terdepan-dalam-kebaikan/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/10/Gambar-WhatsApp-2025-10-24-pukul-20.33.09_fa9a392f-461x1024-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/10/Gambar-WhatsApp-2025-10-24-pukul-20.33.08_6216e2dd-1536x692.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/10/Gambar-WhatsApp-2025-10-24-pukul-20.33.09_085988c5.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/pkss-sunset-move-solusi-sehat-meningkatkan-kualitas-hidup/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/10/BONTANG-1024x768-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/10/BONTANG1-1536x1152.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/mencari-pemuda-negarawan-seperti-natsir/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/10/Gambar-WhatsApp-2025-10-30-pukul-09.29.44_d0405d4d-1024x924-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/pks-kaltim-gelar-sarasehan-petani-peternak-dan-nelayan-bersama-membangun-kemandirian-pangan-dan-ekonomi-umat/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/IMG_9227-min-1024x683-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/IMG_9233-min-1536x1024.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/ardiansyah-sulaiman-resmikan-tpu-sangatta-indah-berdaya-tampung-8-250-makam-di-kutim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/6kx9pCbRLggaxjDkU9DjXgi7Nf06vx-metaSU1HLTIwMjUxMTA3LVdBMDAwOS5qcGc--1024x576-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/ketua-fraksi-pks-firnadi-ikhsan-s-pi-ajak-warga-tenggarong-perkuat-ketahanan-keluarga-melalui-perda-no-2-2022/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/Gambar-WhatsApp-2025-11-20-pukul-07.33.03_65ce20b4-1024x977-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/Gambar-WhatsApp-2025-11-20-pukul-07.22.50_d43bf75b-1536x656.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/la-ode-nasir-s-e-aleg-fraksi-pks-kaltim-sosialisasikan-perda-ketahanan-keluarga/": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/La-Ode-1024x461-768x768.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/pks-kaltim-gelar-webinar-hari-ayah-nasional-angkat-isu-krusial-fatherless/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/webinar-ayah-1024x1024-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/Gambar-WhatsApp-2025-11-22-pukul-16.06.17_14bc46b7.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/webinar.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/kokoh-bersama-majukan-indonesia-h-la-ode-nasir-salurkan-wakaf-sejuta-al-quran-hingga-flores/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/LA-ODE-WAKAF-682x1024-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/WAKAF.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/Gambar-WhatsApp-2025-11-24-pukul-16.11.53_25c08aa5.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/pks-kutai-timur-gelar-pendidikan-politik-siapkan-kader-gen-z-dan-alpha-untuk-dakwah-masa-depan/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/kutim-bontang-1024x768-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/ust-cah.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/perkuat-komitmen-perangi-narkoba-anggota-dprd-kaltim-gelar-sosialisasi-perda/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/Gambar-WhatsApp-2025-11-24-pukul-19.45.22_375f2885-1024x768-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/komdigi-dpw-pks-kaltim-bersilaturahmi-ke-fraksi-dprd-perkuat-sinergi-publikasi-kerja-kerakyatan/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/KOMDIGII-1024x768-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/KOMDIGI.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/rakerwil-dpw-pks-kalimantan-timur-resmi-dibuka-fokus-perencanaan-kerja-2026/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/IMG_5340-1024x683-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/ketua-dpw-1536x1024.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/pks-kaltim-gencarkan-gaya-hidup-sehat-melalui-komunitas-lari-pks-runner/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/1764460398796-1-1024x768-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/11/Gambar-WhatsApp-2025-11-30-pukul-08.22.52_ea742091-1536x1152.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/berhasil-tingkatkan-mutu-pendidikan-di-berau-sri-juniarsih-mas-terima-penghargaan-dwija-praja-nugraha/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/Gambar-WhatsApp-2025-12-02-pukul-17.43.26_79b63c6b-682x1024-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/Gambar-WhatsApp-2025-12-02-pukul-17.43.26_b2bd7954-1536x1023.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/dpw-pks-kalimantan-timur-laksanakan-instruksi-dpp-galang-dana-internal-kader-dan-pemotongan-gaji-aleg-dan-pejabat-publik-pks/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/pak-ardi-1024x682-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/agusriansyah-ridwan-gelar-penguatan-demokrasi-daerah-ke-11-fokus-pada-hak-dan-kewajiban-masyarakat-sipil/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/pak-agus-1024x768-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/pak-aguss-1536x1152.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/mewujudkan-pemerintahan-transparan-firnadi-ikhsan-bahas-hak-warga-atas-informasi-publik/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/pak-fir-2-1024x768-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/pak-firr.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/pak-fir-1.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/pks-balikpapan-kunjungi-pertuni-wujud-kepedulian-di-hari-penyandang-disabilitas-sedunia/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/Gambar-WhatsApp-2025-12-06-pukul-13.03.55_d2a17e94-472x1024-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/pks-bpp-1536x708.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/momentum-peringatan-hari-disabilitas-fraksi-pks-terima-aspirasi-pengurus-yayasan-pslb/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/fraksi-1024x768-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/Gambar-WhatsApp-2025-12-08-pukul-14.22.24_9aa9efb9-1536x1152.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/pendidikan-politik-anggota-pelopor-bersama-pembicara-sekjen-partai-keadilan-sejahtera-h-muhammad-kholid-se-m-si/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/sekjenn-1024x768-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/SEKJEN-1536x1151.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/dpw-pks-kaltim-serahkan-donasi-untuk-korban-bencana-banjir-dan-tanah-longsor-di-sumatera/": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/DONASI-1024x562-768x768.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/SEKJEN1-1536x1152.jpg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/komunitas-talenta-muda-kaltim-kunjungi-dprd-kaltim-fraksi-pks-di-hari-aspirasi/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/Gambar-WhatsApp-2025-12-15-pukul-16.06.29_9e2f782a-1024x768-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/Gambar-WhatsApp-2025-12-15-pukul-16.05.48_897002a9.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/fraksi-pks-dprd-kaltim-tegaskan-komitmen-penguatan-integritas-dan-kepercayaan-publik-melalui-dialog-akademik-dengan-mahasiswa/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/WhatsApp-Image-2025-12-20-at-22.49.09-1024x768-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/WhatsApp-Image-2025-12-20-at-22.49.06-1536x1152.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/tim-rumah-aspirasi-firnadi-ikhsan-serahkan-bantuan-kepada-kelompok-nelayan-di-kota-bangun/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/tim-rumah-aspirasi-1024x768-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/WhatsApp-Image-2025-12-20-at-18.58.48.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wujud-aspirasi-rakyat-dr-agusriansyah-ridwan-serahkan-bantuan-pokir-kepada-kelompok-nelayan-di-bontang/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/WhatsApp-Image-2025-12-24-at-09.35.11-1024x768-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2025/12/WhatsApp-Image-2025-12-24-at-09.36.59-1536x1152.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/kuatkan-arah-dan-koordinasi-politik-fraksi-pks-kunjungi-ketua-dpw-ke-kutim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/01/WhatsApp-Image-2026-01-10-at-09.34.21-1024x768-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/01/WhatsApp-Image-2026-01-10-at-09.33.53.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/jaulah-ketua-majelis-syuro-pks-perkuat-soliditas-dakwah-di-kalimantan-timur/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/01/foto-1024x682-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/01/IMG_2071-1-1536x1024.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/firnadi-ikhsan-dukung-generasi-muda-kukar-berprestasi-melalui-aerosport/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/02/web1-1024x576-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/02/web.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/dpc-pks-sambutan-launching-majelis-talim-bersama-komunitas-senam-mahkota-2/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-04-at-07.38.01-768x1024-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-04-at-07.38.011-1536x1152.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/la-ode-nasir-center-dorong-penguatan-solidaritas-sosial-melalui-program-halte-sedekah/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/02/2-1024x768-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-03-at-08.46.35.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/bipeka-pks-bontang-bergerak-sambut-ramadhan-hadirkan-bazar-murah-dan-aksi-peduli-palestina/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/02/Untitled-design-29-1024x682-768x768.png": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/02/BAJU-1536x864.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/dari-petani-untuk-negeri-pks-bontang-resmikan-pasar-tani-di-momen-tarhib-ramadhan/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/02/tani-1024x576-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-14-at-22.46.10.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/dpw-pks-kaltim-resmi-meluncurkan-pasar-pks-tani-di-bontang-dan-samarinda/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-17-at-20.06.59-1024x682-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-17-at-20.06.57-1536x1023.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/02/taniii.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/sosialisasi-perda-kepemudaan-di-kutai-timur-dr-agusriansyah-ridwan-tekankan-peran-strategis-pemuda-dalam-pembangunan/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/02/WEB-PAK-AGUS-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/02/PAK-AGUS-1536x1024.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/halal-bihalal-dan-konsolidasi-dpw-pks-kaltim-kokohkan-barisan-dengan-saling-memaafkan/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/04/WhatsApp-Image-2026-04-05-at-22.38.04-1024x576-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/bupati-berau-sri-juniarsih-antar-cacao-berau-tembus-pasar-dunia/": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/04/Berita-BERAU-1024x684-768x768.jpeg": {
+  "request": 2,
+  "response": 2,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/milad-ke-24-pks-dpw-pks-kaltim-gelar-tasyakuran-bersama-ratusan-kader-di-samarinda/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/04/WhatsApp-Image-2026-04-27-at-10.24.15-1024x683-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/dpw-pks-kaltim-dan-fraksi-pks-dprd-kaltim-serahkan-bantuan-pertanian-untuk-petani-bukit-raya/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-11-at-17.16.53-1024x682-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/tebar-kebahagiaan-idul-adha-pks-kaltim-salurkan-daging-qurban-untuk-anggota-dan-masyarakat/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-28-at-21.08.40-1024x683-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-28-at-21.08.42-1536x1024.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-28-at-21.08.42-1-1-1536x1024.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/firnadi-iksan-serap-aspirasi-pemuda-sambil-gelar-makan-siang-di-tepi-sawah/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-08-at-13.09.51-1024x768-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-08-at-13.21.24-1536x864.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/subandi-jemput-aspirasi-warga-perumahan-paris-ambulans-dan-masa-depan-generasi-muda-jadi-sorotan/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/pak-bandi-1024x576-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/berita-pak-bandi-1536x1152.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/fraksi-pks-kaltim-ikuti-bimtek-dprd-se-kalimantan-perkuat-sinergi-dan-kapasitas-pelayanan-publik/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-12-at-17.33.26-1-1024x768-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-12-at-17.33.31.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/dorong-umkm-tembus-ritel-modern-dr-sani-siap-usulkan-perda-khusus/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-11-at-15.34.48-980x1024-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/berau-raih-penghargaan-nasional-komitmen-pariwisata-berbasis-konservasi-diakui/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-15-at-15.48.25-1024x875-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/DSCF1146-1-1536x1024.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/pks-tenggarong-ajak-warga-nobar-piala-dunia-2026-ajang-silaturahmi-warga-dan-pererat-kebersamaan/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-17-at-08.35.38-1-653x1024-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-17-at-08.36.02-1536x864.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/pks-kukar-ajak-warga-maknai-tahun-baru-islam-1448-h-dengan-hijrah-dan-aksi-nyata-melayani-sesama/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-15-at-15.42.29-1024x768-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-15-at-15.42.30.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/mobil-layanan-pks-kukar-antar-warga-lintas-agama-ke-muara-leka-wujud-nyata-kepedulian-tanpa-sekat/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-19-at-10.16.40-1024x768-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/latansa-2026-ratusan-kader-perempuan-pks-kaltim-asah-kesiapsiagaan-dan-kepemimpinan-di-bukit-bangkirai/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/DJI_0930-1-1024x576-768x768.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/DSC00018-1-1536x1025.jpg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/gema-keadilan-rescue-tangani-korban-kecelakaan-lalu-lintas-di-jalan-pm-noor/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-23-at-18.57.50-768x1024-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-23-at-18.57.50-1.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ },
+ "https://kaltim.pks.id/firnadi-ikhsan-dorong-geopark-sangkulirang-mangkalihat-jadi-simbol-transisi-ekonomi-hijau-kaltim/": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "document"
+ },
+ "https://kaltim.pks.id/wp-content/uploads/2026/06/PAK-FIR-768x768.jpeg": {
+  "request": 1,
+  "response": 1,
+  "status": 200,
+  "resource_type": "image"
+ }
+}

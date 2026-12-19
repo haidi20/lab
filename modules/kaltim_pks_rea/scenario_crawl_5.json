@@ -1,0 +1,232 @@
+{
+ "browser": {
+  "mode": "connect",
+  "cdp_endpoint": "http://127.0.0.1:9333",
+  "target_id": "5F1C3665CDE9924F7A6FDFEA2AA9705A"
+ },
+ "start_url": {
+  "url": "https://kaltim.pks.id/muharram-dan-semangat-perubahan/"
+ },
+ "environment": {
+  "locale": "id-ID",
+  "timezone": "Asia/Makassar"
+ },
+ "capture": {
+  "after_each_step": [],
+  "at_end": [
+   "url"
+  ],
+  "events": [
+   "console",
+   "page-errors",
+   "network",
+   "frames"
+  ],
+  "network": {
+   "request_body": false,
+   "response_body": false,
+   "header_values": false
+  },
+  "limits": {
+   "max_network_transactions": 1024,
+   "max_events": 10000
+  }
+ },
+ "actions": [
+  {
+   "step_id": "goto-000",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/muharram-dan-semangat-perubahan/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-000",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-001",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/perkuat-pendidikan-al-quran-firnadi-ikhsan-adakan-pelatihan-gratis-bagi-guru/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-001",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-002",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/pertemuan-forsil-kolega-di-maura-badak-bedapat-etam-rakat/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-002",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-003",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/ardiansyah-sulaiman-ketua-dpw-pks-kalimantan-timur-periode-2025-2030/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-003",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-004",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/jurnalis-samarinda-raih-hadiah-umrah-dari-pks-kaltim/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-004",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-005",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/1046-2/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-005",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-006",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/gerakan-kolektif-ketahanan-pangan-kaltim/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-006",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-007",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/agusriansyah-ridwan-ranperda-pendidikan-harus-adaptif-berkeadilan-dan-berbasis-kearifan-lokal/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-007",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-008",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/fraksi-pks-kaltim-buka-dialog-publik-lewat-hari-aspirasi/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-008",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-009",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/pks-terdepan-dalam-kebaikan/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-009",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-010",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/pkss-sunset-move-solusi-sehat-meningkatkan-kualitas-hidup/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-010",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-011",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/mencari-pemuda-negarawan-seperti-natsir/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-011",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-012",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/pks-kaltim-gelar-sarasehan-petani-peternak-dan-nelayan-bersama-membangun-kemandirian-pangan-dan-ekonomi-umat/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-012",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-013",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/ardiansyah-sulaiman-resmikan-tpu-sangatta-indah-berdaya-tampung-8-250-makam-di-kutim/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-013",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-014",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/ketua-fraksi-pks-firnadi-ikhsan-s-pi-ajak-warga-tenggarong-perkuat-ketahanan-keluarga-melalui-perda-no-2-2022/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-014",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  }
+ ]
+}

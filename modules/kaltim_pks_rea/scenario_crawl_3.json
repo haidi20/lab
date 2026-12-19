@@ -1,0 +1,232 @@
+{
+ "browser": {
+  "mode": "connect",
+  "cdp_endpoint": "http://127.0.0.1:9333",
+  "target_id": "5F1C3665CDE9924F7A6FDFEA2AA9705A"
+ },
+ "start_url": {
+  "url": "https://kaltim.pks.id/bayan-dewan-syariah-pusat-pks-tentang-sholat-gerhana-bulan/"
+ },
+ "environment": {
+  "locale": "id-ID",
+  "timezone": "Asia/Makassar"
+ },
+ "capture": {
+  "after_each_step": [],
+  "at_end": [
+   "url"
+  ],
+  "events": [
+   "console",
+   "page-errors",
+   "network",
+   "frames"
+  ],
+  "network": {
+   "request_body": false,
+   "response_body": false,
+   "header_values": false
+  },
+  "limits": {
+   "max_network_transactions": 1024,
+   "max_events": 10000
+  }
+ },
+ "actions": [
+  {
+   "step_id": "goto-000",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/bayan-dewan-syariah-pusat-pks-tentang-sholat-gerhana-bulan/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-000",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-001",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/bayan-dewan-syariah-pusat-pks-tentang-fikih-ibadah-di-saat-darurat/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-001",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-002",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/bayan-dewan-syariat-pusat-pks-tentang-anjuran-melakukan-vaksinasi-covid-19/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-002",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-003",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/misinformasi-dimunculkannya-kembali-opini-tentang-pesantren-di-uu-cipta-kerja/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-003",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-004",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/benahi-moral-bukan-mural/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-004",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-005",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/kece-dan-ruu-perlindungan-tokoh-agama-dan-simbol-agama/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-005",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-006",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/pengantar-redaksi-wajah-rahmatan-lil-alamin/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-006",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-007",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/lewat-pks-prof-erry-ingin-bangun-pendidikan-indonesia-yang-bersifat-global/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-007",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-008",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/pks-kena-kenaikan-pajak-150-ratusan-kapal-tidak-melaut-dan-ribuan-abk-mengganggur/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-008",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-009",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/evalina-heryanti-perempuan-kristiani-pakar-olimpiade-gabung-dewan-pakar-pks/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-009",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-010",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/politisi-pks-kutuk-keras-tindakan-eksploitasi-manusia-dalam-dunia-ketenagakerjaan/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-010",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-011",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/legislator-ingatkan-potensi-besar-bencana-ekologis-di-ibu-kota-baru/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-011",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-012",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/banjir-kembali-di-calon-ibukota-negara-pks-bukti-lokasi-ini-bukan-pilihan-tepat/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-012",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-013",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/hidayat-nur-wahid-serukan-referendum-soal-ibu-kota-baru/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-013",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-014",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/kebut-rapat-ruu-ibu-kota-baru-dibahas-16-jam-hanya-ditolak-pks/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-014",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  }
+ ]
+}

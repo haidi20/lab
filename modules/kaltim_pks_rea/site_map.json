@@ -1,0 +1,343 @@
+{
+ "pages": {
+  "https://kaltim.pks.id": {
+   "status": 200,
+   "bytes": 12237
+  },
+  "https://kaltim.pks.id/ad-art-pks-kaltim/": {
+   "status": 200,
+   "bytes": 12210
+  },
+  "https://kaltim.pks.id/agusriansyah-minta-penetapan-umk-kutim-utamakan-kebutuhan-hidup-layak-pekerja/": {
+   "status": 200,
+   "bytes": 12274
+  },
+  "https://kaltim.pks.id/ardiansyah-sulaiman-ketua-dpw-pks-kalimantan-timur-periode-2025-2030/": {
+   "status": 200,
+   "bytes": 12280
+  },
+  "https://kaltim.pks.id/banjir-kembali-di-calon-ibukota-negara-pks-bukti-lokasi-ini-bukan-pilihan-tepat/": {
+   "status": 200,
+   "bytes": 12256
+  },
+  "https://kaltim.pks.id/berita-pks-kaltim/": {
+   "status": 200,
+   "bytes": 12214
+  },
+  "https://kaltim.pks.id/category/berita/": {
+   "status": 200,
+   "bytes": 12244
+  },
+  "https://kaltim.pks.id/category/dewan-daerah/": {
+   "status": 200,
+   "bytes": 12179
+  },
+  "https://kaltim.pks.id/category/foto/": {
+   "status": 200,
+   "bytes": 12172
+  },
+  "https://kaltim.pks.id/category/kepala-daerah/": {
+   "status": 200,
+   "bytes": 12261
+  },
+  "https://kaltim.pks.id/category/video/": {
+   "status": 200,
+   "bytes": 12204
+  },
+  "https://kaltim.pks.id/donasi-pks/": {
+   "status": 200,
+   "bytes": 12228
+  },
+  "https://kaltim.pks.id/download/": {
+   "status": 200,
+   "bytes": 12169
+  },
+  "https://kaltim.pks.id/form-pendaftaran-anggota-pks-kaltim/": {
+   "status": 200,
+   "bytes": 12286
+  },
+  "https://kaltim.pks.id/hidayat-nur-wahid-serukan-referendum-soal-ibu-kota-baru/": {
+   "status": 200,
+   "bytes": 12181
+  },
+  "https://kaltim.pks.id/info-daerah-pkskaltim/": {
+   "status": 200,
+   "bytes": 12206
+  },
+  "https://kaltim.pks.id/info-kepala-daerah-dan-dewan-pkskaltim/": {
+   "status": 200,
+   "bytes": 12306
+  },
+  "https://kaltim.pks.id/info-wilayah-pkskaltim/": {
+   "status": 200,
+   "bytes": 12300
+  },
+  "https://kaltim.pks.id/informasi-publik/": {
+   "status": 200,
+   "bytes": 12162
+  },
+  "https://kaltim.pks.id/kebijakan-bayanan-pks-kaltim/": {
+   "status": 200,
+   "bytes": 12240
+  },
+  "https://kaltim.pks.id/komunitas-pks/": {
+   "status": 200,
+   "bytes": 12250
+  },
+  "https://kaltim.pks.id/konferensi-pers-dewan-pakar-dpp-pks/": {
+   "status": 200,
+   "bytes": 12347
+  },
+  "https://kaltim.pks.id/kutipan-media-pks-kaltim/": {
+   "status": 200,
+   "bytes": 12271
+  },
+  "https://kaltim.pks.id/legislator-ingatkan-potensi-besar-bencana-ekologis-di-ibu-kota-baru/": {
+   "status": 200,
+   "bytes": 12260
+  },
+  "https://kaltim.pks.id/mars-hymne-pks-kaltim/": {
+   "status": 200,
+   "bytes": 12269
+  },
+  "https://kaltim.pks.id/muharram-dan-semangat-perubahan/": {
+   "status": 200,
+   "bytes": 12166
+  },
+  "https://kaltim.pks.id/opini-pks-kaltim/": {
+   "status": 200,
+   "bytes": 12268
+  },
+  "https://kaltim.pks.id/perkuat-soliditas-pengurus-dpw-pks-kaltim-gelar-upgrading-dan-team-building-di-rumah-ulin-arya-samarinda/": {
+   "status": 200,
+   "bytes": 12345
+  },
+  "https://kaltim.pks.id/pks-menjadi-rebutan-3-kandidat-terkuat-bakal-calon-gubernur-kaltim/": {
+   "status": 200,
+   "bytes": 12258
+  },
+  "https://kaltim.pks.id/pks-raih-iipp-dua-tahun-berturut-turut-motivasi-tingkatkan-kepercayaan-masyarakat/": {
+   "status": 200,
+   "bytes": 12298
+  },
+  "https://kaltim.pks.id/susunan-pengurus-pks-kaltim/": {
+   "status": 200,
+   "bytes": 12243
+  },
+  "https://kaltim.pks.id/tingkatkan-profesionalitas-fraksi-pks-kaltim-dorong-penguatan-tata-kelola-keuangan-organisasi/": {
+   "status": 200,
+   "bytes": 12381
+  },
+  "https://kaltim.pks.id/website-resmi-pks-kaltim/": {
+   "status": 200,
+   "bytes": 12165
+  }
+ },
+ "assets": [
+  "https://kaltim.pks.id/",
+  "https://kaltim.pks.id/comments/feed/",
+  "https://kaltim.pks.id/feed/",
+  "https://kaltim.pks.id/wp-content/plugins/add-to-any/addtoany.min.css?ver=1.16",
+  "https://kaltim.pks.id/wp-content/plugins/add-to-any/addtoany.min.js?ver=1.1",
+  "https://kaltim.pks.id/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=6.1.7",
+  "https://kaltim.pks.id/wp-content/plugins/contact-form-7/includes/js/index.js?ver=6.1.7",
+  "https://kaltim.pks.id/wp-content/plugins/contact-form-7/includes/swv/js/index.js?ver=6.1.7",
+  "https://kaltim.pks.id/wp-content/plugins/revslider/public/assets/css/settings.css?ver=5.4.8.3",
+  "https://kaltim.pks.id/wp-content/plugins/revslider/public/assets/js/jquery.themepunch.revolution.min.js?ver=5.4.8.3",
+  "https://kaltim.pks.id/wp-content/plugins/revslider/public/assets/js/jquery.themepunch.tools.min.js?ver=5.4.8.3",
+  "https://kaltim.pks.id/wp-content/themes/themify-ultra/js/themify-script.js?ver=8.3.6",
+  "https://kaltim.pks.id/wp-content/themes/themify-ultra/themify/css/modules/animate.min.css?ver=8.6.4",
+  "https://kaltim.pks.id/wp-content/themes/themify-ultra/themify/js/main.js?ver=8.6.4",
+  "https://kaltim.pks.id/wp-content/themes/themify-ultra/themify/js/modules/animate.js?ver=8.6.4",
+  "https://kaltim.pks.id/wp-content/themes/themify-ultra/themify/js/modules/themify-sidemenu.js?ver=8.6.4",
+  "https://kaltim.pks.id/wp-content/themes/themify-ultra/themify/themify-builder/css/themify-builder-style.css?ver=8.6.4",
+  "https://kaltim.pks.id/wp-content/themes/themify-ultra/themify/themify-builder/js/themify-builder-script.js?ver=8.6.4",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-daftar-pks-300x84.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-daftar-pks-768x216.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-daftar-pks.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-donasi-pks-300x84.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-donasi-pks-768x216.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-donasi-pks.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-download-pks-300x84.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-download-pks-768x216.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-download-pks.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-informasi-publik-300x84.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-informasi-publik-768x216.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-informasi-publik.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-kreatif-pks-300x84.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-kreatif-pks-768x216.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-kreatif-pks.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-website-pks-300x84.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-website-pks-768x216.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/banner-website-pks.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/f-100x99.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/f-150x150.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/f-40x39.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/f.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/fav-icon-pks.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/footer-logo-300x87.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/footer-logo-768x224.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/footer-logo.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/i-100x99.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/i-150x150.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/i-40x39.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/i.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-fas-pks-kaltim-1-300x151.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-fas-pks-kaltim-1.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-fas-pks-kaltim-2-300x151.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-fas-pks-kaltim-2.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-fas-pks-kaltim-4-300x151.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-fas-pks-kaltim-4.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-fas-pks-kaltim-5-300x151.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-fas-pks-kaltim-5.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-pks-kaltim-1-80x76.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-pks-kaltim-1.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-pks-kaltim-2-80x76.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-pks-kaltim-2.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-pks-kaltim-3-80x76.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/icon-pks-kaltim-3.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-2-100x100.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-2-150x150.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-2-300x300.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-2-50x50.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-2-80x80.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-2.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-3-100x100.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-3-150x150.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-3-300x300.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-3-50x50.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-3-80x80.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-3.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-4-100x100.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-4-150x150.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-4-300x300.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-4-50x50.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-4-80x80.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/kutip-media-pks-kaltim-4.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/logo-web-pks.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/sosmed-pks-kaltim-1-160x44.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/sosmed-pks-kaltim-1-300x83.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/sosmed-pks-kaltim-1.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/sosmed-pks-kaltim-2-160x44.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/sosmed-pks-kaltim-2-300x83.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/sosmed-pks-kaltim-2.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/sosmed-pks-kaltim-3-160x44.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/sosmed-pks-kaltim-3-300x83.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/sosmed-pks-kaltim-3.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/sosmed-pks-kaltim-4-160x44.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/sosmed-pks-kaltim-4-300x83.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/sosmed-pks-kaltim-4.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/sosmed-pks-kaltim-5-160x44.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/sosmed-pks-kaltim-5-300x83.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/sosmed-pks-kaltim-5.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/t-100x99.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/t-150x150.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/t-40x39.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/t.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/tw-100x99.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/tw-150x150.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/tw-40x39.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/tw.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/video-pks-kaltim-1-100x100.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/video-pks-kaltim-1-150x150.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/video-pks-kaltim-1-300x300.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/video-pks-kaltim-1-50x50.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/video-pks-kaltim-1.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/y-100x99.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/y-150x150.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/y-40x39.png",
+  "https://kaltim.pks.id/wp-content/uploads/2022/01/y.png",
+  "https://kaltim.pks.id/wp-content/uploads/2025/07/Gambar-WhatsApp-2025-07-24-pukul-19.43.24_11db953e-1223x1536.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2025/07/Gambar-WhatsApp-2025-07-24-pukul-19.43.24_11db953e-1630x2048.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2025/07/Gambar-WhatsApp-2025-07-24-pukul-19.43.24_11db953e-239x300.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2025/07/Gambar-WhatsApp-2025-07-24-pukul-19.43.24_11db953e-768x965.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2025/07/Gambar-WhatsApp-2025-07-24-pukul-19.43.24_11db953e-815x1024.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2025/07/Gambar-WhatsApp-2025-07-24-pukul-19.43.24_11db953e.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2025/07/SANI-BIN-HUSAIN-300x214.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2025/07/SANI-BIN-HUSAIN.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2025/10/template-web-pks-2025-jendela-1.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2025/10/template-web-pks-2025-jendela-2.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/11/IMG_2728-1024x683-100x100.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/11/IMG_2728-1024x683-50x50.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/11/IMG_2728-1024x683-768x768.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/11/IMG_2728-1024x683-80x80.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/11/IMG_2728-150x150.jpg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-19-at-14.37.18-1024x768-100x100.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-19-at-14.37.18-1024x768-50x50.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-19-at-14.37.18-1024x768-768x768.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-19-at-14.37.18-1024x768-80x80.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-19-at-14.37.18-150x150.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/12/IMG_2301.JPG-150x150.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/12/IMG_2301.JPG-683x1024-100x100.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/12/IMG_2301.JPG-683x1024-50x50.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/12/IMG_2301.JPG-683x1024-768x768.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/12/IMG_2301.JPG-683x1024-80x80.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/12/IMG_2301.JPG-683x1024-900x750.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-03-at-10.42.13-1024x685-100x100.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-03-at-10.42.13-1024x685-50x50.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-03-at-10.42.13-1024x685-768x768.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-03-at-10.42.13-1024x685-80x80.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-03-at-10.42.13-150x150.jpeg",
+  "https://kaltim.pks.id/wp-content/uploads/themify-concate/2120489441/themify-1298664681.css",
+  "https://kaltim.pks.id/wp-includes/js/dist/hooks.min.js?ver=f0f188028580e8dc1255",
+  "https://kaltim.pks.id/wp-includes/js/dist/i18n.min.js?ver=1dfe7db3940c23ea9216",
+  "https://kaltim.pks.id/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.6.0",
+  "https://kaltim.pks.id/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+  "https://kaltim.pks.id/wp-json/",
+  "https://kaltim.pks.id/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fkaltim.pks.id%2F",
+  "https://kaltim.pks.id/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fkaltim.pks.id%2F&format=xml",
+  "https://kaltim.pks.id/wp-json/wp/v2/pages/38",
+  "https://kaltim.pks.id/xmlrpc.php?rsd",
+  "https://static.addtoany.com/menu/page.js"
+ ],
+ "nav": [
+  [
+   "#",
+   1
+  ],
+  [
+   "https://kaltim.pks.id/ad-art-pks-kaltim/",
+   1
+  ],
+  [
+   "https://kaltim.pks.id/susunan-pengurus-pks-kaltim/",
+   1
+  ],
+  [
+   "https://kaltim.pks.id/mars-hymne-pks-kaltim/",
+   1
+  ],
+  [
+   "#",
+   1
+  ],
+  [
+   "https://kaltim.pks.id/kebijakan-bayanan-pks-kaltim/",
+   1
+  ],
+  [
+   "https://kaltim.pks.id/category/berita/",
+   1
+  ],
+  [
+   "https://kaltim.pks.id/berita-pks-kaltim/",
+   1
+  ],
+  [
+   "https://kaltim.pks.id/kutipan-media-pks-kaltim/",
+   1
+  ],
+  [
+   "https://kaltim.pks.id/opini-pks-kaltim/",
+   1
+  ],
+  [
+   "https://kaltim.pks.id/category/dewan-daerah/",
+   1
+  ],
+  [
+   "https://kaltim.pks.id/category/kepala-daerah/",
+   1
+  ]
+ ]
+}

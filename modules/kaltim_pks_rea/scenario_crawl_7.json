@@ -1,0 +1,232 @@
+{
+ "browser": {
+  "mode": "connect",
+  "cdp_endpoint": "http://127.0.0.1:9333",
+  "target_id": "5F1C3665CDE9924F7A6FDFEA2AA9705A"
+ },
+ "start_url": {
+  "url": "https://kaltim.pks.id/dpw-pks-kaltim-serahkan-donasi-untuk-korban-bencana-banjir-dan-tanah-longsor-di-sumatera/"
+ },
+ "environment": {
+  "locale": "id-ID",
+  "timezone": "Asia/Makassar"
+ },
+ "capture": {
+  "after_each_step": [],
+  "at_end": [
+   "url"
+  ],
+  "events": [
+   "console",
+   "page-errors",
+   "network",
+   "frames"
+  ],
+  "network": {
+   "request_body": false,
+   "response_body": false,
+   "header_values": false
+  },
+  "limits": {
+   "max_network_transactions": 1024,
+   "max_events": 10000
+  }
+ },
+ "actions": [
+  {
+   "step_id": "goto-000",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/dpw-pks-kaltim-serahkan-donasi-untuk-korban-bencana-banjir-dan-tanah-longsor-di-sumatera/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-000",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-001",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/komunitas-talenta-muda-kaltim-kunjungi-dprd-kaltim-fraksi-pks-di-hari-aspirasi/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-001",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-002",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/fraksi-pks-dprd-kaltim-tegaskan-komitmen-penguatan-integritas-dan-kepercayaan-publik-melalui-dialog-akademik-dengan-mahasiswa/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-002",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-003",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/tim-rumah-aspirasi-firnadi-ikhsan-serahkan-bantuan-kepada-kelompok-nelayan-di-kota-bangun/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-003",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-004",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/wujud-aspirasi-rakyat-dr-agusriansyah-ridwan-serahkan-bantuan-pokir-kepada-kelompok-nelayan-di-bontang/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-004",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-005",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/kuatkan-arah-dan-koordinasi-politik-fraksi-pks-kunjungi-ketua-dpw-ke-kutim/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-005",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-006",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/jaulah-ketua-majelis-syuro-pks-perkuat-soliditas-dakwah-di-kalimantan-timur/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-006",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-007",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/firnadi-ikhsan-dukung-generasi-muda-kukar-berprestasi-melalui-aerosport/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-007",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-008",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/dpc-pks-sambutan-launching-majelis-talim-bersama-komunitas-senam-mahkota-2/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-008",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-009",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/la-ode-nasir-center-dorong-penguatan-solidaritas-sosial-melalui-program-halte-sedekah/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-009",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-010",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/bipeka-pks-bontang-bergerak-sambut-ramadhan-hadirkan-bazar-murah-dan-aksi-peduli-palestina/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-010",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-011",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/dari-petani-untuk-negeri-pks-bontang-resmikan-pasar-tani-di-momen-tarhib-ramadhan/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-011",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-012",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/dpw-pks-kaltim-resmi-meluncurkan-pasar-pks-tani-di-bontang-dan-samarinda/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-012",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-013",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/sosialisasi-perda-kepemudaan-di-kutai-timur-dr-agusriansyah-ridwan-tekankan-peran-strategis-pemuda-dalam-pembangunan/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-013",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-014",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/halal-bihalal-dan-konsolidasi-dpw-pks-kaltim-kokohkan-barisan-dengan-saling-memaafkan/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-014",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  }
+ ]
+}

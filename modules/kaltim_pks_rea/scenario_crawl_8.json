@@ -1,0 +1,232 @@
+{
+ "browser": {
+  "mode": "connect",
+  "cdp_endpoint": "http://127.0.0.1:9333",
+  "target_id": "5F1C3665CDE9924F7A6FDFEA2AA9705A"
+ },
+ "start_url": {
+  "url": "https://kaltim.pks.id/bupati-berau-sri-juniarsih-antar-cacao-berau-tembus-pasar-dunia/"
+ },
+ "environment": {
+  "locale": "id-ID",
+  "timezone": "Asia/Makassar"
+ },
+ "capture": {
+  "after_each_step": [],
+  "at_end": [
+   "url"
+  ],
+  "events": [
+   "console",
+   "page-errors",
+   "network",
+   "frames"
+  ],
+  "network": {
+   "request_body": false,
+   "response_body": false,
+   "header_values": false
+  },
+  "limits": {
+   "max_network_transactions": 1024,
+   "max_events": 10000
+  }
+ },
+ "actions": [
+  {
+   "step_id": "goto-000",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/bupati-berau-sri-juniarsih-antar-cacao-berau-tembus-pasar-dunia/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-000",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-001",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/milad-ke-24-pks-dpw-pks-kaltim-gelar-tasyakuran-bersama-ratusan-kader-di-samarinda/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-001",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-002",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/dpw-pks-kaltim-dan-fraksi-pks-dprd-kaltim-serahkan-bantuan-pertanian-untuk-petani-bukit-raya/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-002",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-003",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/tebar-kebahagiaan-idul-adha-pks-kaltim-salurkan-daging-qurban-untuk-anggota-dan-masyarakat/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-003",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-004",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/firnadi-iksan-serap-aspirasi-pemuda-sambil-gelar-makan-siang-di-tepi-sawah/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-004",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-005",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/subandi-jemput-aspirasi-warga-perumahan-paris-ambulans-dan-masa-depan-generasi-muda-jadi-sorotan/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-005",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-006",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/fraksi-pks-kaltim-ikuti-bimtek-dprd-se-kalimantan-perkuat-sinergi-dan-kapasitas-pelayanan-publik/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-006",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-007",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/dorong-umkm-tembus-ritel-modern-dr-sani-siap-usulkan-perda-khusus/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-007",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-008",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/berau-raih-penghargaan-nasional-komitmen-pariwisata-berbasis-konservasi-diakui/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-008",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-009",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/pks-tenggarong-ajak-warga-nobar-piala-dunia-2026-ajang-silaturahmi-warga-dan-pererat-kebersamaan/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-009",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-010",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/pks-kukar-ajak-warga-maknai-tahun-baru-islam-1448-h-dengan-hijrah-dan-aksi-nyata-melayani-sesama/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-010",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-011",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/mobil-layanan-pks-kukar-antar-warga-lintas-agama-ke-muara-leka-wujud-nyata-kepedulian-tanpa-sekat/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-011",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-012",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/latansa-2026-ratusan-kader-perempuan-pks-kaltim-asah-kesiapsiagaan-dan-kepemimpinan-di-bukit-bangkirai/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-012",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-013",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/gema-keadilan-rescue-tangani-korban-kecelakaan-lalu-lintas-di-jalan-pm-noor/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-013",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  },
+  {
+   "step_id": "goto-014",
+   "action": "goto",
+   "destination": {
+    "url": "https://kaltim.pks.id/firnadi-ikhsan-dorong-geopark-sangkulirang-mangkalihat-jadi-simbol-transisi-ekonomi-hijau-kaltim/"
+   },
+   "wait_until": "load"
+  },
+  {
+   "step_id": "settle-014",
+   "action": "wait_for_timeout",
+   "duration_ms": 2500
+  }
+ ]
+}

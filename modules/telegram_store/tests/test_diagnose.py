@@ -102,5 +102,20 @@ class DiagnoseTests(unittest.TestCase):
         self.assertEqual("failed", probe["status"])
         self.assertIn("offline", probe["detail"])
 
+    def test_price_list_rate_limit_is_blocked_and_asks_to_wait(self) -> None:
+        provider = FakeProvider()
+        provider.price_error = ApiError(
+            "Anda telah mencapai limitasi pengecekan pricelist, "
+            "silahkan coba beberapa saat lagi"
+        )
+
+        report = diagnose(provider, egress_ip=lambda: "1.2.3.4")
+
+        probe = next(item for item in report["probes"] if item["name"] == "price-list")
+        self.assertEqual("blocked", probe["status"])
+        actions = " ".join(report["next_actions"]).lower()
+        self.assertIn("tunggu", actions)
+        self.assertNotIn("proxy", actions)
+
 if __name__ == "__main__":
     unittest.main()

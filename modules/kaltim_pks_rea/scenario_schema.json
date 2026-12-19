@@ -1,0 +1,1157 @@
+﻿args:
+  type: object
+  properties:
+    inputJson:
+      type: string
+      description: "Inline browser scenario JSON, JSON file path, or '-' for stdin"
+      contentMediaType: application/json
+      contentSchema:
+        type: object
+        properties:
+          browser:
+            oneOf[2]:
+              - type: object
+                properties:
+                  mode:
+                    type: string
+                    const: launch
+                  executable_path:
+                    type: string
+                    minLength: 1
+                    allOf[3]{pattern}:
+                      "^[^\\x00]*$"
+                      "\\S"
+                      "^(?!(?:[Ff][Ii][Ll][Ee]:|[A-Za-z][A-Za-z0-9+.-]+:\\/\\/))"
+                    description: Absolute local filesystem path for the browser executable; relative paths are rejected.
+                  headless:
+                    default: true
+                    description: Run without a visible browser window; defaults to true and can be disabled when the host supports a display.
+                    type: boolean
+                required[2]: mode,executable_path
+                additionalProperties: false
+              - type: object
+                properties:
+                  mode:
+                    type: string
+                    const: connect
+                  cdp_endpoint:
+                    type: string
+                    minLength: 1
+                    pattern: "^[A-Za-z][A-Za-z0-9+.\\x2d]*:\\x2f\\x2f[^\\x2f?#\\x5c]*:([0-9]+)(?:[\\x2f?#\\x5c]|$)"
+                  target_id:
+                    type: string
+                    minLength: 1
+                required[3]: mode,cdp_endpoint,target_id
+                additionalProperties: false
+            description: Required launch/connect selection. Launch uses the selected executable and an owned temporary profile; connect uses one loopback CDP endpoint and target.
+          start_url:
+            type: object
+            properties:
+              url:
+                type: string
+                minLength: 1
+              query:
+                default: []
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      minLength: 1
+                    value:
+                      oneOf[2]:
+                        - type: object
+                          properties:
+                            source:
+                              type: string
+                              const: literal
+                            value:
+                              type: string
+                          required[2]: source,value
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            source:
+                              type: string
+                              const: secret
+                            secret_id:
+                              type: string
+                              pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                          required[2]: source,secret_id
+                          additionalProperties: false
+                  required[2]: name,value
+                  additionalProperties: false
+            required[1]: url
+            additionalProperties: false
+            description: Required initial HTTP(S) URL. Ordinary query values and fragments may be inline. Use structured query entries to supply declared secrets.
+          environment:
+            default:
+              viewport:
+                width: 1280
+                height: 720
+                device_scale_factor: 1
+              locale: en-US
+              timezone: UTC
+              color_scheme: light
+              reduced_motion: reduce
+              service_workers: block
+            description: "Optional deterministic browser settings. Defaults to 1280x720, en-US, UTC, light mode, reduced motion, and blocked service workers."
+            type: object
+            properties:
+              viewport:
+                default:
+                  width: 1280
+                  height: 720
+                  device_scale_factor: 1
+                type: object
+                properties:
+                  width:
+                    default: 1280
+                    type: integer
+                    exclusiveMinimum: 0
+                    maximum: 9007199254740991
+                  height:
+                    default: 720
+                    type: integer
+                    exclusiveMinimum: 0
+                    maximum: 9007199254740991
+                  device_scale_factor:
+                    default: 1
+                    type: number
+                    exclusiveMinimum: 0
+                additionalProperties: false
+              locale:
+                default: en-US
+                description: Formatting locale. Launch also sets navigator.language(s) and Accept-Language; connect retains the caller's page and request languages and reports this limitation.
+                type: string
+                minLength: 2
+                pattern: "^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$"
+              timezone:
+                default: UTC
+                type: string
+                minLength: 1
+                pattern: "^[A-Za-z0-9_+\\x2d]+(?:\\x2f[A-Za-z0-9_+\\x2d]+)*$"
+              color_scheme:
+                default: light
+                type: string
+                enum[3]: light,dark,no-preference
+              reduced_motion:
+                default: reduce
+                type: string
+                enum[2]: reduce,no-preference
+              service_workers:
+                default: block
+                type: string
+                enum[2]: allow,block
+            additionalProperties: false
+          actions:
+            minItems: 1
+            type: array
+            items:
+              oneOf[9]:
+                - type: object
+                  properties:
+                    step_id:
+                      type: string
+                      pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                    timeout_ms:
+                      description: Optional action deadline in milliseconds; omitted means wait until completion or request cancellation.
+                      type: integer
+                      minimum: 1
+                      maximum: 2147483647
+                    action:
+                      type: string
+                      const: goto
+                    destination:
+                      type: object
+                      properties:
+                        url:
+                          type: string
+                          minLength: 1
+                        query:
+                          default: []
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              name:
+                                type: string
+                                minLength: 1
+                              value:
+                                oneOf[2]:
+                                  - type: object
+                                    properties:
+                                      source:
+                                        type: string
+                                        const: literal
+                                      value:
+                                        type: string
+                                    required[2]: source,value
+                                    additionalProperties: false
+                                  - type: object
+                                    properties:
+                                      source:
+                                        type: string
+                                        const: secret
+                                      secret_id:
+                                        type: string
+                                        pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                                    required[2]: source,secret_id
+                                    additionalProperties: false
+                            required[2]: name,value
+                            additionalProperties: false
+                      required[1]: url
+                      additionalProperties: false
+                    wait_until:
+                      type: string
+                      enum[3]: commit,domcontentloaded,load
+                  required[4]: step_id,action,destination,wait_until
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    step_id:
+                      type: string
+                      pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                    timeout_ms:
+                      description: Optional action deadline in milliseconds; omitted means wait until completion or request cancellation.
+                      type: integer
+                      minimum: 1
+                      maximum: 2147483647
+                    action:
+                      type: string
+                      const: click
+                    locator:
+                      oneOf[3]:
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: test_id
+                            value:
+                              type: string
+                              minLength: 1
+                          required[2]: kind,value
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: role
+                            role:
+                              type: string
+                              enum[14]: button,checkbox,combobox,dialog,link,listbox,menuitem,option,radio,slider,spinbutton,switch,tab,textbox
+                            name:
+                              type: string
+                              minLength: 1
+                              description: The exact full accessible name of the element with this role.
+                          required[3]: kind,role,name
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: css
+                            selector:
+                              type: string
+                              minLength: 1
+                          required[2]: kind,selector
+                          additionalProperties: false
+                    button:
+                      default: left
+                      type: string
+                      enum[3]: left,middle,right
+                    click_count:
+                      default: 1
+                      type: integer
+                      exclusiveMinimum: 0
+                      maximum: 9007199254740991
+                    save_response:
+                      type: object
+                      properties:
+                        method:
+                          type: string
+                          enum[6]: GET,HEAD,POST,PUT,PATCH,DELETE
+                        path:
+                          type: string
+                          pattern: "^\\x2F(?:[^\\x2F\\x5C]|$)"
+                          description: "`{*}` matches one segment; the query is ignored."
+                        save:
+                          minItems: 1
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              name:
+                                type: string
+                                pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                              json_pointer:
+                                type: string
+                                pattern: "^(?:\\/.*)?$"
+                              secret:
+                                default: false
+                                type: boolean
+                            required[2]: name,json_pointer
+                            additionalProperties: false
+                      required[3]: method,path,save
+                      additionalProperties: false
+                      description: Save values from a newly observed matching 2xx JSON response; matching does not prove the UI caused it. Multiple observed matches fail.
+                  required[3]: step_id,action,locator
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    step_id:
+                      type: string
+                      pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                    timeout_ms:
+                      description: Optional action deadline in milliseconds; omitted means wait until completion or request cancellation.
+                      type: integer
+                      minimum: 1
+                      maximum: 2147483647
+                    action:
+                      type: string
+                      const: fill
+                    locator:
+                      oneOf[3]:
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: test_id
+                            value:
+                              type: string
+                              minLength: 1
+                          required[2]: kind,value
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: role
+                            role:
+                              type: string
+                              enum[14]: button,checkbox,combobox,dialog,link,listbox,menuitem,option,radio,slider,spinbutton,switch,tab,textbox
+                            name:
+                              type: string
+                              minLength: 1
+                              description: The exact full accessible name of the element with this role.
+                          required[3]: kind,role,name
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: css
+                            selector:
+                              type: string
+                              minLength: 1
+                          required[2]: kind,selector
+                          additionalProperties: false
+                    value:
+                      oneOf[2]:
+                        - type: object
+                          properties:
+                            source:
+                              type: string
+                              const: literal
+                            value:
+                              type: string
+                          required[2]: source,value
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            source:
+                              type: string
+                              const: secret
+                            secret_id:
+                              type: string
+                              pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                          required[2]: source,secret_id
+                          additionalProperties: false
+                  required[4]: step_id,action,locator,value
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    step_id:
+                      type: string
+                      pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                    timeout_ms:
+                      description: Optional action deadline in milliseconds; omitted means wait until completion or request cancellation.
+                      type: integer
+                      minimum: 1
+                      maximum: 2147483647
+                    action:
+                      type: string
+                      const: press
+                    locator:
+                      oneOf[3]:
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: test_id
+                            value:
+                              type: string
+                              minLength: 1
+                          required[2]: kind,value
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: role
+                            role:
+                              type: string
+                              enum[14]: button,checkbox,combobox,dialog,link,listbox,menuitem,option,radio,slider,spinbutton,switch,tab,textbox
+                            name:
+                              type: string
+                              minLength: 1
+                              description: The exact full accessible name of the element with this role.
+                          required[3]: kind,role,name
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: css
+                            selector:
+                              type: string
+                              minLength: 1
+                          required[2]: kind,selector
+                          additionalProperties: false
+                    key:
+                      type: string
+                      minLength: 1
+                    save_response:
+                      type: object
+                      properties:
+                        method:
+                          type: string
+                          enum[6]: GET,HEAD,POST,PUT,PATCH,DELETE
+                        path:
+                          type: string
+                          pattern: "^\\x2F(?:[^\\x2F\\x5C]|$)"
+                          description: "`{*}` matches one segment; the query is ignored."
+                        save:
+                          minItems: 1
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              name:
+                                type: string
+                                pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                              json_pointer:
+                                type: string
+                                pattern: "^(?:\\/.*)?$"
+                              secret:
+                                default: false
+                                type: boolean
+                            required[2]: name,json_pointer
+                            additionalProperties: false
+                      required[3]: method,path,save
+                      additionalProperties: false
+                      description: Save values from a newly observed matching 2xx JSON response; matching does not prove the UI caused it. Multiple observed matches fail.
+                  required[4]: step_id,action,locator,key
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    step_id:
+                      type: string
+                      pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                    timeout_ms:
+                      description: Optional action deadline in milliseconds; omitted means wait until completion or request cancellation.
+                      type: integer
+                      minimum: 1
+                      maximum: 2147483647
+                    action:
+                      type: string
+                      const: select_option
+                    locator:
+                      oneOf[3]:
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: test_id
+                            value:
+                              type: string
+                              minLength: 1
+                          required[2]: kind,value
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: role
+                            role:
+                              type: string
+                              enum[14]: button,checkbox,combobox,dialog,link,listbox,menuitem,option,radio,slider,spinbutton,switch,tab,textbox
+                            name:
+                              type: string
+                              minLength: 1
+                              description: The exact full accessible name of the element with this role.
+                          required[3]: kind,role,name
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: css
+                            selector:
+                              type: string
+                              minLength: 1
+                          required[2]: kind,selector
+                          additionalProperties: false
+                    value:
+                      oneOf[2]:
+                        - type: object
+                          properties:
+                            source:
+                              type: string
+                              const: literal
+                            value:
+                              type: string
+                          required[2]: source,value
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            source:
+                              type: string
+                              const: secret
+                            secret_id:
+                              type: string
+                              pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                          required[2]: source,secret_id
+                          additionalProperties: false
+                  required[4]: step_id,action,locator,value
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    step_id:
+                      type: string
+                      pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                    timeout_ms:
+                      description: Optional action deadline in milliseconds; omitted means wait until completion or request cancellation.
+                      type: integer
+                      minimum: 1
+                      maximum: 2147483647
+                    action:
+                      type: string
+                      enum[2]: check,uncheck
+                    locator:
+                      oneOf[3]:
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: test_id
+                            value:
+                              type: string
+                              minLength: 1
+                          required[2]: kind,value
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: role
+                            role:
+                              type: string
+                              enum[14]: button,checkbox,combobox,dialog,link,listbox,menuitem,option,radio,slider,spinbutton,switch,tab,textbox
+                            name:
+                              type: string
+                              minLength: 1
+                              description: The exact full accessible name of the element with this role.
+                          required[3]: kind,role,name
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: css
+                            selector:
+                              type: string
+                              minLength: 1
+                          required[2]: kind,selector
+                          additionalProperties: false
+                  required[3]: step_id,action,locator
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    step_id:
+                      type: string
+                      pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                    timeout_ms:
+                      description: Optional action deadline in milliseconds; omitted means wait until completion or request cancellation.
+                      type: integer
+                      minimum: 1
+                      maximum: 2147483647
+                    action:
+                      type: string
+                      const: wait_for
+                    locator:
+                      oneOf[3]:
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: test_id
+                            value:
+                              type: string
+                              minLength: 1
+                          required[2]: kind,value
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: role
+                            role:
+                              type: string
+                              enum[14]: button,checkbox,combobox,dialog,link,listbox,menuitem,option,radio,slider,spinbutton,switch,tab,textbox
+                            name:
+                              type: string
+                              minLength: 1
+                              description: The exact full accessible name of the element with this role.
+                          required[3]: kind,role,name
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            kind:
+                              type: string
+                              const: css
+                            selector:
+                              type: string
+                              minLength: 1
+                          required[2]: kind,selector
+                          additionalProperties: false
+                    state:
+                      type: string
+                      enum[4]: attached,detached,visible,hidden
+                  required[4]: step_id,action,locator,state
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    step_id:
+                      type: string
+                      pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                    timeout_ms:
+                      description: Optional action deadline in milliseconds; omitted means wait until completion or request cancellation.
+                      type: integer
+                      minimum: 1
+                      maximum: 2147483647
+                    action:
+                      type: string
+                      const: request
+                    method:
+                      type: string
+                      enum[6]: GET,HEAD,POST,PUT,PATCH,DELETE
+                    path:
+                      type: string
+                      pattern: "^\\x2F(?:[^\\x2F\\x5C]|$)"
+                      description: "Path, and optional literal query, on the start URL's origin, such as /api/folders; it must resolve to that origin."
+                    query:
+                      default: []
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                            minLength: 1
+                          value:
+                            oneOf[2]:
+                              - type: object
+                                properties:
+                                  source:
+                                    type: string
+                                    const: literal
+                                  value:
+                                    type: string
+                                required[2]: source,value
+                                additionalProperties: false
+                              - type: object
+                                properties:
+                                  source:
+                                    type: string
+                                    const: secret
+                                  secret_id:
+                                    type: string
+                                    pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                                required[2]: source,secret_id
+                                additionalProperties: false
+                        required[2]: name,value
+                        additionalProperties: false
+                    headers:
+                      default: []
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                            pattern: "^[!#$%&'*+.^_`\\x7C~0-9A-Za-z\\x2D]+$"
+                          value:
+                            oneOf[6]:
+                              - type: object
+                                properties:
+                                  source:
+                                    type: string
+                                    const: literal
+                                  value:
+                                    type: string
+                                required[2]: source,value
+                                additionalProperties: false
+                              - type: object
+                                properties:
+                                  source:
+                                    type: string
+                                    const: secret
+                                  secret_id:
+                                    type: string
+                                    pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                                required[2]: source,secret_id
+                                additionalProperties: false
+                              - type: object
+                                properties:
+                                  source:
+                                    type: string
+                                    const: cookie
+                                  name:
+                                    type: string
+                                    minLength: 1
+                                    description: Cookie the browser holds for the request URL.
+                                required[2]: source,name
+                                additionalProperties: false
+                              - type: object
+                                properties:
+                                  source:
+                                    type: string
+                                    const: local_storage
+                                  key:
+                                    type: string
+                                    minLength: 1
+                                    description: Local storage key on the start origin.
+                                  json_pointer:
+                                    description: Parse the stored value as JSON and use the string or number at this pointer; empty selects the whole value.
+                                    type: string
+                                    pattern: "^(?:\\/.*)?$"
+                                required[2]: source,key
+                                additionalProperties: false
+                              - type: object
+                                properties:
+                                  source:
+                                    type: string
+                                    const: saved
+                                  name:
+                                    type: string
+                                    pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                                required[2]: source,name
+                                additionalProperties: false
+                              - type: object
+                                properties:
+                                  source:
+                                    type: string
+                                    const: basic_credentials
+                                  parts:
+                                    minItems: 2
+                                    maxItems: 2
+                                    type: array
+                                    items:
+                                      oneOf[5]:
+                                        - type: object
+                                          properties:
+                                            source:
+                                              type: string
+                                              const: literal
+                                            value:
+                                              type: string
+                                          required[2]: source,value
+                                          additionalProperties: false
+                                        - type: object
+                                          properties:
+                                            source:
+                                              type: string
+                                              const: secret
+                                            secret_id:
+                                              type: string
+                                              pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                                          required[2]: source,secret_id
+                                          additionalProperties: false
+                                        - type: object
+                                          properties:
+                                            source:
+                                              type: string
+                                              const: saved
+                                            name:
+                                              type: string
+                                              pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                                          required[2]: source,name
+                                          additionalProperties: false
+                                        - type: object
+                                          properties:
+                                            source:
+                                              type: string
+                                              const: cookie
+                                            name:
+                                              type: string
+                                              minLength: 1
+                                          required[2]: source,name
+                                          additionalProperties: false
+                                        - type: object
+                                          properties:
+                                            source:
+                                              type: string
+                                              const: local_storage
+                                            key:
+                                              type: string
+                                              minLength: 1
+                                            json_pointer:
+                                              type: string
+                                              pattern: "^(?:\\/.*)?$"
+                                          required[2]: source,key
+                                          additionalProperties: false
+                                    description: "Username, then password."
+                                required[2]: source,parts
+                                additionalProperties: false
+                          prefix:
+                            description: "Text sent before the value, such as `Bearer `."
+                            type: string
+                            pattern: "^[\\t\\x20-\\x7e\\x80-\\xff]*$"
+                        required[2]: name,value
+                        additionalProperties: false
+                    json:
+                      description: "JSON request body, sent with Content-Type application/json unless a header sets one; not allowed for GET or HEAD."
+                    save:
+                      default: []
+                      description: "Values to save from the JSON response. Later steps send one as `{saved:name}` in a request path, goto URL or JSON string, or as a header value."
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                            pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                          json_pointer:
+                            type: string
+                            pattern: "^(?:\\/.*)?$"
+                          secret:
+                            default: false
+                            type: boolean
+                        required[2]: name,json_pointer
+                        additionalProperties: false
+                    expected_status:
+                      description: "Statuses that complete the step. When omitted, any non-redirect response can complete the step."
+                      minItems: 1
+                      type: array
+                      items:
+                        type: integer
+                        minimum: 100
+                        maximum: 999
+                  required[4]: step_id,action,method,path
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    step_id:
+                      type: string
+                      pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                    action:
+                      type: string
+                      const: wait_for_timeout
+                    duration_ms:
+                      type: integer
+                      minimum: 1
+                      maximum: 2147483647
+                      description: Wait this many milliseconds; the wait ends early on cancellation.
+                  required[3]: step_id,action,duration_ms
+                  additionalProperties: false
+            description: Required sequence of explicit browser actions.
+          storage:
+            description: "Optional initial cookies, local storage, or session storage. Select each cookie destination and each storage origin directly. Defaults to empty."
+            type: object
+            properties:
+              cookies:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      minLength: 1
+                    value:
+                      oneOf[2]:
+                        - type: object
+                          properties:
+                            source:
+                              type: string
+                              const: literal
+                            value:
+                              type: string
+                          required[2]: source,value
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            source:
+                              type: string
+                              const: secret
+                            secret_id:
+                              type: string
+                              pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                          required[2]: source,secret_id
+                          additionalProperties: false
+                    destination:
+                      type: object
+                      properties:
+                        url:
+                          type: string
+                          minLength: 1
+                        query:
+                          default: []
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              name:
+                                type: string
+                                minLength: 1
+                              value:
+                                oneOf[2]:
+                                  - type: object
+                                    properties:
+                                      source:
+                                        type: string
+                                        const: literal
+                                      value:
+                                        type: string
+                                    required[2]: source,value
+                                    additionalProperties: false
+                                  - type: object
+                                    properties:
+                                      source:
+                                        type: string
+                                        const: secret
+                                      secret_id:
+                                        type: string
+                                        pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                                    required[2]: source,secret_id
+                                    additionalProperties: false
+                            required[2]: name,value
+                            additionalProperties: false
+                      required[1]: url
+                      additionalProperties: false
+                    http_only:
+                      type: boolean
+                    secure:
+                      type: boolean
+                    same_site:
+                      type: string
+                      enum[3]: Strict,Lax,None
+                  required[6]: name,value,destination,http_only,secure,same_site
+                  additionalProperties: false
+              local_storage:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    origin:
+                      type: string
+                      minLength: 1
+                    entries:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                            minLength: 1
+                          value:
+                            oneOf[2]:
+                              - type: object
+                                properties:
+                                  source:
+                                    type: string
+                                    const: literal
+                                  value:
+                                    type: string
+                                required[2]: source,value
+                                additionalProperties: false
+                              - type: object
+                                properties:
+                                  source:
+                                    type: string
+                                    const: secret
+                                  secret_id:
+                                    type: string
+                                    pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                                required[2]: source,secret_id
+                                additionalProperties: false
+                        required[2]: name,value
+                        additionalProperties: false
+                  required[2]: origin,entries
+                  additionalProperties: false
+              session_storage:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    origin:
+                      type: string
+                      minLength: 1
+                    entries:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                            minLength: 1
+                          value:
+                            oneOf[2]:
+                              - type: object
+                                properties:
+                                  source:
+                                    type: string
+                                    const: literal
+                                  value:
+                                    type: string
+                                required[2]: source,value
+                                additionalProperties: false
+                              - type: object
+                                properties:
+                                  source:
+                                    type: string
+                                    const: secret
+                                  secret_id:
+                                    type: string
+                                    pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                                required[2]: source,secret_id
+                                additionalProperties: false
+                        required[2]: name,value
+                        additionalProperties: false
+                  required[2]: origin,entries
+                  additionalProperties: false
+            additionalProperties: false
+          secrets:
+            default: []
+            description: "Optional environment-variable references for values used in actions, URLs, storage, or replay, and for redacting matching observed text. Secret values are never supplied inline."
+            type: array
+            items:
+              type: object
+              properties:
+                secret_id:
+                  type: string
+                  pattern: "^[A-Za-z][A-Za-z0-9._\\x2d]*$"
+                environment_variable:
+                  type: string
+                  minLength: 1
+                  pattern: "^[^=\\x00]+$"
+              required[2]: secret_id,environment_variable
+              additionalProperties: false
+          retain_literal_credentials:
+            default: false
+            description: Keep literal Authorization header values and cookie seeds in Evidence. By default they are redacted like declared secrets; set true only when the recorded value is meant to be kept.
+            type: boolean
+          capture:
+            default:
+              after_each_step: []
+              at_end[1]: url
+              events: []
+              network:
+                request_body: false
+                response_body: false
+                header_values: false
+              limits:
+                max_events: 10000
+                max_event_allocation_bytes: 4194304
+                max_total_event_allocation_bytes: 16777216
+                max_network_transactions: 1024
+                max_network_body_bytes: 65536
+                max_network_body_allocation_bytes: 1048576
+                max_network_header_allocation_bytes: 1048576
+                max_network_metadata_allocation_bytes: 1048576
+            description: "Optional retained artifacts and event families. Defaults to only a final sanitized URL; request screenshots, DOM, accessibility, history, storage, and event capture explicitly."
+            type: object
+            properties:
+              after_each_step:
+                default: []
+                type: array
+                items:
+                  type: string
+                  enum[6]: screenshot,dom,accessibility,url,history,storage
+              at_end:
+                default[1]: url
+                type: array
+                items:
+                  type: string
+                  enum[6]: screenshot,dom,accessibility,url,history,storage
+              events:
+                default: []
+                type: array
+                items:
+                  type: string
+                  enum[8]: console,page-errors,network,websockets,frames,workers,popups,downloads
+              network:
+                default:
+                  request_body: false
+                  response_body: false
+                  header_values: false
+                type: object
+                properties[3:]{default,type}:
+                  request_body: false,boolean
+                  response_body: false,boolean
+                  header_values: false,boolean
+                additionalProperties: false
+              limits:
+                default:
+                  max_events: 10000
+                  max_event_allocation_bytes: 4194304
+                  max_total_event_allocation_bytes: 16777216
+                  max_network_transactions: 1024
+                  max_network_body_bytes: 65536
+                  max_network_body_allocation_bytes: 1048576
+                  max_network_header_allocation_bytes: 1048576
+                  max_network_metadata_allocation_bytes: 1048576
+                type: object
+                properties[8:]{default,type,exclusiveMinimum,maximum}:
+                  max_events: 10000,integer,0,9007199254740991
+                  max_event_allocation_bytes: 4194304,integer,0,9007199254740991
+                  max_total_event_allocation_bytes: 16777216,integer,0,9007199254740991
+                  max_network_transactions: 1024,integer,0,9007199254740991
+                  max_network_body_bytes: 65536,integer,0,9007199254740991
+                  max_network_body_allocation_bytes: 1048576,integer,0,9007199254740991
+                  max_network_header_allocation_bytes: 1048576,integer,0,9007199254740991
+                  max_network_metadata_allocation_bytes: 1048576,integer,0,9007199254740991
+                additionalProperties: false
+            additionalProperties: false
+          command_timeout_ms:
+            description: "CDP WebSocket handshake and per-command response deadline in milliseconds (default 20000). Omitted means 20000 and applies on the next call. deadlineExpired for a handshake or command is not the caller observation window, not the CDP discovery deadline (default 10000 ms, or discovery_timeout_ms where supported), and not the 5000 ms cleanup grace. It also bounds passive script-source collection and the inspection/source-join phase that share this deadline. Does not raise the fixed protocol, retained-event, or source byte budgets, or the cleanup grace, which have no runtime override."
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+        required[3]: browser,start_url,actions
+        additionalProperties: false
+  required[1]: inputJson
+  additionalProperties: false
+options:
+  type: object
+  properties:
+    detail:
+      description: "Omit for complete Evidence when it fits the agent result budget (32768 compact JSON bytes by default, about 11k tokens) and its summary otherwise; complete always delivers everything; summary needs --evidence_output"
+      type: string
+      enum[2]: complete,summary
+    evidence_output:
+      description: Save complete Evidence as a bundle; required for summary delivery. Never overwrites.
+      type: string
+      minLength: 1
+      pattern: "^[^\\x00]*$"
+  additionalProperties: false
+globals:
+  type: object
+  properties:
+    timings:
+      default: false
+      description: Write measured command timing to stderr.
+      type: boolean
+  required[1]: timings
+  additionalProperties: false

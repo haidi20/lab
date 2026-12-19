@@ -26,6 +26,7 @@ from .client import ApiError, DigiflazzClient
 
 IP_MARKER = "IP Anda tidak kami kenali"
 SIGNATURE_MARKER = "Signature Anda salah"
+RATE_LIMIT_MARKER = "limitasi pengecekan pricelist"
 DEPOSIT_PROBE_AMOUNT = 200_000
 DEPOSIT_PROBE_BANK = "Flip"
 
@@ -40,6 +41,8 @@ def _classify(message: str) -> str:
     if IP_MARKER in message:
         return "blocked"
     if SIGNATURE_MARKER in message:
+        return "blocked"
+    if RATE_LIMIT_MARKER in message.lower():
         return "blocked"
     return "failed"
 
@@ -84,6 +87,12 @@ def _actions_for(probes: list[dict[str, object]], egress_ip: str | None) -> list
                 "DIGIFLAZZ_API_KEY, dan DIGIFLAZZ_DEVELOPMENT_KEY. Endpoint "
                 "price-list memakai production key, sedangkan cek-saldo/deposit/"
                 "transaksi sandbox memakai development key."
+            )
+        elif RATE_LIMIT_MARKER in detail.lower():
+            add(
+                f"{probe['name']} dibatasi provider: {detail}. Tunggu beberapa "
+                "saat (biasanya 1-5 menit), lalu jalankan ulang diagnosa. Tidak "
+                "perlu mengubah konfigurasi koneksi atau kredensial."
             )
         elif probe["name"] == "egress-ip":
             add(f"Tidak bisa membaca IP publik egress: {detail}")

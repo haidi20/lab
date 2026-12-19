@@ -1,0 +1,19 @@
+{
+  "browser": {
+    "mode": "launch",
+    "executable_path": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "headless": true
+  },
+  "start_url": { "url": "https://kaltim.pks.id/" },
+  "environment": { "locale": "id-ID", "timezone": "Asia/Makassar" },
+  "capture": {
+    "after_each_step": [],
+    "at_end": ["dom", "url"],
+    "events": ["console", "page-errors", "network", "frames", "workers"],
+    "network": { "request_body": false, "response_body": false, "header_values": false },
+    "limits": { "max_network_transactions": 1024, "max_events": 10000 }
+  },
+  "actions": [
+    { "step_id": "settle", "action": "wait_for_timeout", "duration_ms": 4000 }
+  ]
+}

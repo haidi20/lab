@@ -129,3 +129,11 @@ Catatan: `rc=41` (signature) dan `rc=45` (IP) dianggap penolakan request,
 bukan status transaksi. Status `Gagal` dari provider tetap berlaku.
 
 Gate akhir: `python -m unittest` → 1341 test, OK, 14 skipped.
+
+## Temuan Tambahan (setelah gate)
+- `diagnose` mengklasifikasikan rate-limit price list sebagai `failed` dan
+  menyarankan cek koneksi/`DIGIFLAZZ_PROXY_URL`. Ini menyesatkan karena
+  provider hanya membatasi frekuensi. Sekarang `blocked` dengan aksi
+  "tunggu 1-5 menit" tanpa mengubah proxy/kredensial.
+- Test pengunci: `tests/test_diagnose.py::test_price_list_rate_limit_is_blocked_and_asks_to_wait`.
+- Gate ulang: `python -m unittest` → 1342 test, OK, 14 skipped.

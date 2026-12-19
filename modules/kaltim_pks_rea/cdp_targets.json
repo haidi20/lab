@@ -1,0 +1,65 @@
+﻿[ {
+   "description": "",
+   "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@5489ff22a36d1507e3be4b5d116492232ad19010/inspector.html?ws=127.0.0.1:9333/devtools/page/C366B1E8DD766720C7F59F39A5DC4B42",
+   "id": "C366B1E8DD766720C7F59F39A5DC4B42",
+   "title": "about:blank",
+   "type": "other",
+   "url": "about:blank",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/C366B1E8DD766720C7F59F39A5DC4B42"
+}, {
+   "description": "",
+   "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@5489ff22a36d1507e3be4b5d116492232ad19010/inspector.html?ws=127.0.0.1:9333/devtools/page/C49A13C091306C2DBEFEFF69B3042BB2",
+   "id": "C49A13C091306C2DBEFEFF69B3042BB2",
+   "title": "",
+   "type": "other",
+   "url": "",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/C49A13C091306C2DBEFEFF69B3042BB2"
+}, {
+   "description": "",
+   "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@5489ff22a36d1507e3be4b5d116492232ad19010/inspector.html?ws=127.0.0.1:9333/devtools/page/9636ED49AEB9CC688D1BB5648F243E84",
+   "id": "9636ED49AEB9CC688D1BB5648F243E84",
+   "title": "Omnibox Popup",
+   "type": "browser_ui",
+   "url": "chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/9636ED49AEB9CC688D1BB5648F243E84"
+}, {
+   "description": "",
+   "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@5489ff22a36d1507e3be4b5d116492232ad19010/inspector.html?ws=127.0.0.1:9333/devtools/page/5F1C3665CDE9924F7A6FDFEA2AA9705A",
+   "id": "5F1C3665CDE9924F7A6FDFEA2AA9705A",
+   "title": "PKS KALTIM – Pengurus Wilayah Partai Keadilan Sejahtera Kalimantan Timur",
+   "type": "page",
+   "url": "https://kaltim.pks.id/",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/5F1C3665CDE9924F7A6FDFEA2AA9705A"
+}, {
+   "description": "",
+   "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@5489ff22a36d1507e3be4b5d116492232ad19010/inspector.html?ws=127.0.0.1:9333/devtools/page/FB5F71A718F50FBBFDAABDA12DBE6D21",
+   "id": "FB5F71A718F50FBBFDAABDA12DBE6D21",
+   "title": "Omnibox Popup",
+   "type": "browser_ui",
+   "url": "chrome://omnibox-popup.top-chrome/",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/FB5F71A718F50FBBFDAABDA12DBE6D21"
+}, {
+   "description": "",
+   "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@5489ff22a36d1507e3be4b5d116492232ad19010/worker_app.html?ws=127.0.0.1:9333/devtools/page/F3CC96A2D4E425BCAA575BA47B608658",
+   "id": "F3CC96A2D4E425BCAA575BA47B608658",
+   "title": "Service Worker chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
+   "type": "service_worker",
+   "url": "chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/F3CC96A2D4E425BCAA575BA47B608658"
+}, {
+   "description": "",
+   "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@5489ff22a36d1507e3be4b5d116492232ad19010/worker_app.html?ws=127.0.0.1:9333/devtools/page/7E74CCA1A4AAC43A777CF752AADEDBDE",
+   "id": "7E74CCA1A4AAC43A777CF752AADEDBDE",
+   "title": "Service Worker chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
+   "type": "service_worker",
+   "url": "chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/7E74CCA1A4AAC43A777CF752AADEDBDE"
+}, {
+   "description": "",
+   "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@5489ff22a36d1507e3be4b5d116492232ad19010/worker_app.html?ws=127.0.0.1:9333/devtools/page/1DED4467255531F581817AB957215ED0",
+   "id": "1DED4467255531F581817AB957215ED0",
+   "title": "Service Worker chrome-extension://fignfifoniblkonapihmkfakmlgkbkcf/service_worker.js",
+   "type": "service_worker",
+   "url": "chrome-extension://fignfifoniblkonapihmkfakmlgkbkcf/service_worker.js",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/1DED4467255531F581817AB957215ED0"
+} ]
