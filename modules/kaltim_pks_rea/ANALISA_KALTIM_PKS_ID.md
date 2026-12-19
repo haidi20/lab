@@ -150,3 +150,18 @@ ke-2..4 via REST) tidak bisa diulang. Jumlah totalnya tetap diketahui dari heade
 `X-WP-Total` (134 posts, 311 media).
 - Detail teknis lengkap tersimpan di `D:\projects\lab\modules\kaltim_pks_rea\`
 (site_map.json, asset_ledger.json, media_known.json, rea_crawl_bundle_*.json, mirror/).
+## Struktur Modul (setelah pembersihan)
+
+File penting disimpan di modul ini, sisanya dihapus:
+
+- `ANALISA_KALTIM_PKS_ID.md` - laporan ini.
+- `mirror/` - mirror situs (HTML, CSS, JS, foto, PDF, MP3, font).
+- Data REST final: `all_posts.json`, `all_pages.json`, `all_media.json`, `all_categories.json`, `all_tags.json`, `all_users.json`, `all_search.json`, `media_known.json`, `media_known_urls.txt`.
+- Ledger dan peta: `asset_ledger.json`, `site_map.json`.
+- Laporan unduhan: `download_report_content_refs.json`, `download_report_media.json`, `download_report_*.json`.
+- Sitemap asli: `sitemap*.xml`.
+- Evidence REA: `rea_connect_*.json`, `rea_browser_*.json`, `rea_crawl_bundle_*.json`.
+- Scenario REA: `scenario_*.json` dan `scenario_schema.json`.
+- Script analisa dan crawl: `*.py`.
+
+Yang dihapus: halaman challenge yang tersimpan sebagai `probe_*.html`/`p_*.html`/`*.json`, file duplikat (`wpjson_posts.json`, `wpjson_pages.json`, `wpjson.json`, `scenario_schema.txt`), dan `rea_crawl_0..8.json` (hanya summary; data lengkapnya ada di `rea_crawl_bundle_0..8.json`).
