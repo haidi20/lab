@@ -43,6 +43,17 @@ class TelegramLimitsAndGroupTddTests(unittest.TestCase):
             update_offset_store=self.store,
         )
 
+    def pay(self, chat_id: int) -> None:
+        self.bot.handle_update(
+            {
+                "callback_query": {
+                    "id": f"cb-pay-{chat_id}",
+                    "data": "v1:pay",
+                    "message": {"chat": {"id": chat_id}},
+                }
+            }
+        )
+
     def test_long_message_is_split_below_telegram_limit(self) -> None:
         text = "\n".join(f"baris {index} " + "x" * 120 for index in range(200))
 
@@ -68,6 +79,7 @@ class TelegramLimitsAndGroupTddTests(unittest.TestCase):
         self.bot.handle_update(
             {"message": {"chat": {"id": GROUP_ID}, "text": "081234567890"}}
         )
+        self.pay(GROUP_ID)
         first = self.sent[-1].split("Invoice: <code>", 1)[1].split("</code>", 1)[0]
         self.bot.handle_update(
             {"message": {"chat": {"id": OTHER_GROUP_ID}, "text": "/pilih tsel10"}}
@@ -75,6 +87,7 @@ class TelegramLimitsAndGroupTddTests(unittest.TestCase):
         self.bot.handle_update(
             {"message": {"chat": {"id": OTHER_GROUP_ID}, "text": "081234567890"}}
         )
+        self.pay(OTHER_GROUP_ID)
         second = self.sent[-1].split("Invoice: <code>", 1)[1].split("</code>", 1)[0]
 
         self.assertNotEqual(first, second)

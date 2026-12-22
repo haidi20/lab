@@ -47,7 +47,7 @@ class PickFlowTests(unittest.TestCase):
         provider = ScriptedProvider([RuntimeError("limitasi pengecekan pricelist")])
         bot, sent, _ = self.build(provider, catalog=catalog, markup=10)
         bot.handle_update({"message": {"chat": {"id": 701}, "text": "/pilih tsel10"}})
-        self.assertIn("Produk dipilih: <b>Telkomsel 10.000</b>", sent[-1])
+        self.assertIn("Produk dipilih: <b>Telkomsel 10K</b>", sent[-1])
         self.assertIn("Rp 12.210", sent[-1])
 
     def test_pick_without_argument_is_rejected_gracefully(self) -> None:
@@ -75,6 +75,15 @@ class PickFlowTests(unittest.TestCase):
         bot, sent, _ = self.build(provider, catalog=catalog)
         bot.handle_update({"message": {"chat": {"id": 705}, "text": "/pilih tsel10"}})
         bot.handle_update({"message": {"chat": {"id": 705}, "text": "081234567890"}})
+        bot.handle_update(
+            {
+                "callback_query": {
+                    "id": "cb-pay",
+                    "data": "v1:pay",
+                    "message": {"chat": {"id": 705}},
+                }
+            }
+        )
         self.assertIn("Pesanan Dibuat", sent[-1])
         self.assertEqual("tsel10", provider.created[0]["sku"])
         self.assertEqual("081234567890", provider.created[0]["customer_no"])

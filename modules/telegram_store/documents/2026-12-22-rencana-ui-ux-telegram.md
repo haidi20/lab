@@ -749,3 +749,57 @@ Fase A bisa dikirim sendiri tanpa menunggu keputusan apa pun.
    untuk `icon_custom_emoji_id`?
 3. **Hosting:** apakah ada domain HTTPS yang bisa dipakai untuk Mini App?
 4. **Cakupan rilis:** Fase A saja lebih dulu, atau langsung menyiapkan C?
+
+---
+
+## 15. Status implementasi (22 Des 2026)
+
+Bagian ini mencatat apa yang sudah masuk ke `modules/telegram_store/bot.py`
+beserta tes yang menguncinya. Rencana di atas tetap menjadi acuan; bila ada
+perbedaan kecil antara sketsa dan kode, kode di bagian ini yang berlaku.
+
+### 15.1 Yang sudah jalan
+
+| Fase | Perilaku | Tes |
+| --- | --- | --- |
+| A1 | Semua callback dijawab lebih dulu; layar galat punya `Coba Lagi` dan `Menu Utama`; alasan provider di-escape | `test_ui_fase_a1_tdd.py` |
+| A2 | Nama produk diringkas (`20.000` → `20K`, `1.000.000` → `1JT`), label maksimal 24 karakter dan unik di satu layar; hanya satu harga jual per produk | `test_satu_harga_tdd.py` |
+| A2b | Katalog 71 produk dibagi 8 per halaman, nomor urut global, tombol `‹ Sebelumnya` / `› Berikutnya`, dashboard hanya 3 produk | `test_product_pagination_tdd.py`, `test_ui_dashboard_nav_tdd.py` |
+| A3 | Kirim nomor tujuan membuka **review** (`Konfirmasi pesanan`); saldo baru terpotong setelah `✅ Bayar sekarang`. Tombol `✏️ Ubah nomor` mengembalikan produk pada halaman katalog asalnya, `❌ Batalkan` kembali ke dashboard | `test_fase_a3_review_tdd.py` |
+| A3 | Layar status memakai tahap `⏳ Pesanan diterima`, `⏳ Sedang diproses`, `✅ Berhasil`, `❌ Gagal: alasan`; tombol menyesuaikan tahap (`Segarkan status`, `Beli lagi`, `Coba lagi`, `Hubungi admin`, `Menu Utama`) | `test_fase_a3_status_screen_tdd.py` |
+| A4 | Tambah Saldo bernomor: `Tambah Saldo (2/4)` → `Pilih Bank` `Langkah 3 dari 4` → nama pemilik `Langkah 4 dari 4` → tiket `Langkah 4 dari 4` | `test_fase_a4_deposit_steps_tdd.py` |
+
+Suite modul Telegram Store: **632 tes, semua lulus** (5 skip). Perintah:
+
+```
+python -m unittest discover -s modules/telegram_store/tests -t .
+```
+
+### 15.2 Keputusan teknis yang diambil
+
+1. **State review disimpan per chat** di `_pending_orders` dan ikut
+   dipersistensi ke `bot_states` dengan kunci `pending:<chat_id>`, jadi review
+   tetap bisa dibayar setelah bot restart (TTL state tetap berlaku).
+2. **Anti tap ganda** memakai dua lapis: entri `_pending_orders` dihapus
+   sebelum provider dipanggil, lalu dedupe order 5 menit di
+   `TelegramStoreService._recent_duplicate`. Tap kedua menampilkan pesan
+   "tidak ada pesanan menunggu konfirmasi" tanpa transaksi baru.
+3. **Validasi nomor tetap di layar review**: nomor yang tidak lolos
+   `validate_customer_no` berhenti sebelum review, produk tetap terpilih, dan
+   layar galat menyediakan tombol pulih.
+4. **`/beli SKU nomor` tetap satu langkah** untuk kompatibilitas skrip admin
+   dan tes lama. Jalur ini bukan jalur pelanggan; tombol pelanggan selalu
+   lewat review. Bila nanti ingin `/beli` juga wajib konfirmasi, cukup arahkan
+   perintah itu ke `_open_order_review()`.
+5. **Hasil pesanan** memakai keyboard `Segarkan status`, `Beli lagi`, dan
+   `Menu Utama`. Bila pesan hasil gagal terkirim, produk dikembalikan ke state
+   supaya pengguna bisa memesan ulang; dedupe mencegah tagihan ganda.
+
+### 15.3 Yang belum dikerjakan
+
+| Item | Alasan |
+| --- | --- |
+| Batas 30 detik untuk tombol `Batalkan` di tahap Diterima | Provider belum menyediakan pembatalan; tombol akan menyesatkan |
+| `icon_custom_emoji_id` bergerak | Butuh username Fragment/Premium dari pemilik bot |
+| Widget inline dan Mini App Vue 3 | Menunggu keputusan domain HTTPS dan cakupan rilis (Fase B/C) |
+| Nomor tiket `Salin nomor tiket` | Perlu tombol `copy_text`, hanya tersedia di Bot API terbaru |

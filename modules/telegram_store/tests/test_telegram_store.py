@@ -565,9 +565,18 @@ class TelegramStoreTests(unittest.TestCase):
         self.assertIn("Kirim nomor tujuan sekarang.", sent[-1][1])
 
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "081234554320"}})
+        bot.handle_update(
+            {
+                "callback_query": {
+                    "id": "cb-pay",
+                    "data": "v1:pay",
+                    "message": {"chat": {"id": 101}},
+                }
+            }
+        )
         self.assertIn("Pesanan Dibuat", sent[-1][1])
 
-    def test_product_list_shows_sorted_number_buttons(self) -> None:
+    def test_product_list_shows_sorted_product_buttons(self) -> None:
         class CatalogDigiflazz:
             def price_list(self, code: str | None = None) -> list[dict[str, object]]:
                 products = [
@@ -624,10 +633,30 @@ class TelegramStoreTests(unittest.TestCase):
 
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "/produk"}})
         markup = sent[-1][2] or {}
-        labels = [str(button["text"]) for row in markup["keyboard"] for button in row]
-        self.assertEqual(["1", "2", "3", "4", "Sembunyikan"], labels)
-        bot.handle_update({"message": {"chat": {"id": 101}, "text": "1"}})
-        self.assertIn("Produk dipilih: <b>PLN 20.000</b>", sent[-1][1])
+        labels = [
+            str(button["text"])
+            for row in markup["inline_keyboard"]
+            for button in row
+        ]
+        self.assertEqual("PLN 20K", labels[0])
+        self.assertIn("Telkomsel 10K", labels)
+        self.assertNotIn("Sembunyikan", labels)
+        callbacks = [
+            str(button["callback_data"])
+            for row in markup["inline_keyboard"]
+            for button in row
+        ]
+        self.assertEqual("v1:item:1", callbacks[0])
+        bot.handle_update(
+            {
+                "callback_query": {
+                    "id": "cb-pln",
+                    "data": "v1:item:1",
+                    "message": {"chat": {"id": 101}},
+                }
+            }
+        )
+        self.assertIn("Produk dipilih: <b>PLN 20K</b>", sent[-1][1])
 
     def test_product_choices_are_numbers_aligned_with_sorted_list(self) -> None:
         service = TelegramStoreService(FakeDigiflazz(), markup_percent=10)
@@ -641,9 +670,13 @@ class TelegramStoreTests(unittest.TestCase):
         )
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "/produk"}})
         text, markup = sent[-1][1], sent[-1][2] or {}
-        self.assertIn("keyboard", markup)
-        labels = [str(button["text"]) for row in markup["keyboard"] for button in row]
-        self.assertEqual(["1", "2", "Sembunyikan"], labels)
+        self.assertIn("inline_keyboard", markup)
+        labels = [
+            str(button["text"])
+            for row in markup["inline_keyboard"]
+            for button in row
+        ]
+        self.assertNotIn("Sembunyikan", labels)
         self.assertLess(text.index("Token PLN 100"), text.index("Brizzi 5"))
         self.assertIn("1. <b>Token PLN 100</b>", text)
         self.assertIn("2. <b>Brizzi 5</b>", text)
@@ -683,7 +716,7 @@ class TelegramStoreTests(unittest.TestCase):
         self.assertNotIn("A<B", text)
         self.assertNotIn("PLN & Air", text)
 
-    def test_product_numbers_use_reply_keyboard_with_show_hide(self) -> None:
+    def test_produk_memakai_satu_gaya_navigasi_inline(self) -> None:
         service = TelegramStoreService(FakeDigiflazz(), markup_percent=10)
         sent: list[tuple[int, str, dict[str, object] | None]] = []
         bot = TelegramStoreBot(
@@ -695,24 +728,36 @@ class TelegramStoreTests(unittest.TestCase):
         )
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "/produk"}})
         markup = sent[-1][2] or {}
-        self.assertIn("keyboard", markup)
-        self.assertNotIn("inline_keyboard", markup)
-        labels = [str(button["text"]) for row in markup["keyboard"] for button in row]
+        self.assertIn("inline_keyboard", markup)
+        self.assertNotIn("keyboard", markup)
+        labels = [
+            str(button["text"])
+            for row in markup["inline_keyboard"]
+            for button in row
+        ]
+        self.assertEqual("Token PLN 100", labels[0])
+        self.assertIn("Brizzi 5", labels)
+        self.assertNotIn("Sembunyikan", labels)
+
+    def test_keypad_angka_tetap_bisa_dipanggil_manual(self) -> None:
+        service = TelegramStoreService(FakeDigiflazz(), markup_percent=10)
+        sent: list[tuple[int, str, dict[str, object] | None]] = []
+        bot = TelegramStoreBot(
+            token="token",
+            service=service,
+            bot_username="@hn_assistent_bot",
+            send_message=lambda chat_id, text, reply_markup=None: sent.append((chat_id, text, reply_markup)),
+            answer_callback_query=lambda callback_query_id: None,
+        )
+        bot.handle_update({"message": {"chat": {"id": 101}, "text": "/produk"}})
+        bot.handle_update({"message": {"chat": {"id": 101}, "text": "/angka"}})
+        markup = sent[-1][2] or {}
+        labels = [
+            str(button["text"]) for row in markup["keyboard"] for button in row
+        ]
         self.assertEqual(["1", "2", "Sembunyikan"], labels)
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "Sembunyikan"}})
         self.assertTrue(any(item[2] == {"remove_keyboard": True} for item in sent))
-        show_markup = sent[-1][2] or {}
-        self.assertEqual(
-            "/angka",
-            show_markup["inline_keyboard"][0][0]["callback_data"],
-        )
-        bot.handle_update(
-            {"callback_query": {"id": "cb-show", "data": "/angka", "message": {"chat": {"id": 101}}}}
-        )
-        restored = sent[-1][2] or {}
-        self.assertIn("keyboard", restored)
-        restored_labels = [str(button["text"]) for row in restored["keyboard"] for button in row]
-        self.assertEqual(["1", "2", "Sembunyikan"], restored_labels)
     def test_showing_number_keypad_clears_stale_selection(self) -> None:
         service = TelegramStoreService(FakeDigiflazz(), markup_percent=10)
         sent: list[tuple[int, str, dict[str, object] | None]] = []
@@ -768,6 +813,15 @@ class TelegramStoreTests(unittest.TestCase):
 
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "/pilih BRIZZI5"}})
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "08123456789"}})
+        bot.handle_update(
+            {
+                "callback_query": {
+                    "id": "cb-pay-brizzi",
+                    "data": "v1:pay",
+                    "message": {"chat": {"id": 101}},
+                }
+            }
+        )
 
         self.assertIn("Produk dipilih: <b>Brizzi 5</b>", sent[0][1])
         self.assertIn("Kirim nomor tujuan", sent[0][1])
@@ -791,6 +845,15 @@ class TelegramStoreTests(unittest.TestCase):
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "/produk"}})
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "2"}})
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "081234554320"}})
+        bot.handle_update(
+            {
+                "callback_query": {
+                    "id": "cb-pay-success",
+                    "data": "v1:pay",
+                    "message": {"chat": {"id": 101}},
+                }
+            }
+        )
 
         self.assertIn("Pesanan Dibuat", sent[-1][1])
         order_message = sent[-1][1]
@@ -831,6 +894,15 @@ class TelegramStoreTests(unittest.TestCase):
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "/produk"}})
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "2"}})
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "081234554320"}})
+        bot.handle_update(
+            {
+                "callback_query": {
+                    "id": "cb-pay-failed",
+                    "data": "v1:pay",
+                    "message": {"chat": {"id": 101}},
+                }
+            }
+        )
         order_message = sent[-1][1]
         invoice = order_message.split("Invoice: <code>")[-1].split("</code>")[0] if "Invoice: <code>" in order_message else order_message.split("Invoice: ")[-1].splitlines()[0]
 
@@ -882,7 +954,7 @@ class TelegramStoreTests(unittest.TestCase):
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "/produk"}})
 
         self.assertNotIn("Free Fire 50 Diamond", sent[-1][1])
-        self.assertIn("Telkomsel 10.000", sent[-1][1])
+        self.assertIn("Telkomsel 10K", sent[-1][1])
         markup = next(item[2] for item in sent if item[2] is not None) or {}
         callbacks = " ".join(
             str(button["callback_data"])
@@ -988,10 +1060,10 @@ class TelegramStoreTests(unittest.TestCase):
 
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "/produk"}})
 
-        self.assertNotIn("Axis 10.000", sent[0][1])
+        self.assertNotIn("Axis 10K", sent[0][1])
         markup = next(item[2] for item in sent if item[2] is not None) or {}
         texts = [button["text"] for rows in markup.get("inline_keyboard", []) for button in rows]
-        self.assertNotIn("Axis 10.000", texts)
+        self.assertNotIn("Axis 10K", texts)
 
     def test_product_list_blocks_mobile_providers_even_with_unknown_category(self) -> None:
         class CatalogDigiflazz:
@@ -1153,15 +1225,15 @@ class TelegramStoreTests(unittest.TestCase):
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "/produk"}})
 
         expected = (
-            "<b>Daftar Produk</b>\n\n"
+            "<b>Daftar Produk</b>\n"
+            "Halaman 1/1\n\n"
             "1. <b>Token PLN 100</b>\n"
             "   Rp 14.041\n\n"
             "2. <b>Brizzi 5</b>\n"
             "   Rp 7.570\n\n"
-            "Pilih nomor pada keyboard di bawah."
+            "Pilih produk pada tombol di bawah."
         )
         self.assertEqual(expected, sent[-1][1])
-        # Kode SKU dan baris brand/kategori tidak ditampilkan.
         self.assertNotIn("PLN100", sent[-1][1])
         self.assertNotIn("BRIZZI5", sent[-1][1])
 
@@ -1361,9 +1433,12 @@ class TelegramStoreTests(unittest.TestCase):
         self.assertIsNotNone(markup)
         rows = markup["inline_keyboard"]
         row_texts = {button["text"] for row in rows for button in row}
-        # Product numbers first, then the two remaining actions.
-        self.assertEqual(["1", "2"], [b["text"] for b in rows[0]])
-        self.assertEqual(["Daftar Produk", "Tambah Saldo"], [b["text"] for b in rows[-1]])
+        # Product names first, then all-catalog and top-up actions.
+        self.assertEqual(["Token PLN 100", "Brizzi 5"], [b["text"] for b in rows[0]])
+        self.assertEqual(
+            ["Daftar Produk", "Tambah Saldo"],
+            [b["text"] for b in rows[-1]],
+        )
         self.assertNotIn("Beli Produk", row_texts)
         self.assertNotIn("Cek Status", row_texts)
         self.assertNotIn("Mode Transaksi", row_texts)

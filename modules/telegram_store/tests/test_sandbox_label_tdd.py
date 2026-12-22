@@ -142,6 +142,7 @@ class SandboxLabelTddTests(unittest.TestCase):
         self.send("/produk")
         self.click("1")
         self.send("081234554320")
+        self.click("v1:pay")
 
         text = self.last_text()
         self.assertIn("MODE SANDBOX", text)

@@ -74,6 +74,7 @@ class PurchaseFlowTddTests(unittest.TestCase):
         self.click("/produk", chat_id=chat_id)
         self.click("1", chat_id=chat_id)
         self.send(CUSTOMER_NO, chat_id=chat_id)
+        self.click("v1:pay", chat_id=chat_id)
         return self.last_text().split("Invoice: <code>", 1)[1].split("</code>", 1)[0]
 
     def test_menu_to_successful_purchase(self) -> None:
@@ -82,16 +83,18 @@ class PurchaseFlowTddTests(unittest.TestCase):
 
         self.click("/produk")
         self.assertIn("<b>Daftar Produk</b>", self.last_text())
-        self.assertIn("Telkomsel 10.000", self.last_text())
+        self.assertIn("Telkomsel 10K", self.last_text())
 
         self.click("1")
         self.assertIn("Produk dipilih", self.last_text())
         self.assertIn("Rp 12.210", self.last_text())
 
         self.send(CUSTOMER_NO)
+        self.assertIn("<b>Konfirmasi pesanan</b>", self.last_text())
+        self.click("v1:pay")
         text = self.last_text()
         self.assertIn("<b>Pesanan Dibuat</b>", text)
-        self.assertIn("Telkomsel 10.000", text)
+        self.assertIn("Telkomsel 10K", text)
         self.assertIn("Status: <b>Pending</b>", text)
 
         invoice = text.split("Invoice: <code>", 1)[1].split("</code>", 1)[0]
@@ -110,6 +113,8 @@ class PurchaseFlowTddTests(unittest.TestCase):
         self.assertEqual([], self.provider.created)
 
         self.send(CUSTOMER_NO)
+        self.assertIn("<b>Konfirmasi pesanan</b>", self.last_text())
+        self.click("v1:pay")
         self.assertIn("<b>Pesanan Dibuat</b>", self.last_text())
         self.assertEqual(1, len(self.provider.created))
 
@@ -119,6 +124,7 @@ class PurchaseFlowTddTests(unittest.TestCase):
         self.click("1")
 
         self.send(CUSTOMER_NO)
+        self.click("v1:pay")
 
         self.assertIn("Saldo tidak cukup", self.last_text())
         self.assertEqual([], self.provider.created)
@@ -129,6 +135,7 @@ class PurchaseFlowTddTests(unittest.TestCase):
         self.click("1")
 
         self.send(CUSTOMER_NO)
+        self.click("v1:pay")
 
         self.assertIn("menu Tambah Saldo", self.last_text())
         self.assertEqual([], self.provider.created)
@@ -142,6 +149,7 @@ class PurchaseFlowTddTests(unittest.TestCase):
         self.click("1")
 
         self.send(CUSTOMER_NO)
+        self.click("v1:pay")
 
         self.assertIn("provider sedang gangguan", self.last_text())
         self.assertIn("Pesanan gagal", self.last_text())
@@ -184,6 +192,7 @@ class PurchaseFlowTddTests(unittest.TestCase):
         self.click("/produk")
         self.click("1")
         self.send(CUSTOMER_NO)
+        self.click("v1:pay")
 
         second = self.last_text().split("Invoice: <code>", 1)[1].split("</code>", 1)[0]
         self.assertEqual(first, second)

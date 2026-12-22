@@ -94,22 +94,22 @@ class StartDashboardTddTests(unittest.TestCase):
         self.assertIn("<b>Saldo</b>", text)
         self.assertIn("Rp 1.000.000", text)
         self.assertIn("<b>Pilih Produk</b>", text)
-        self.assertIn("Telkomsel 10.000", text)
-        self.assertIn("Telkomsel 25.000", text)
+        self.assertIn("Telkomsel 10K", text)
+        self.assertIn("Telkomsel 25K", text)
         self.assertLess(text.index("<b>Saldo</b>"), text.index("<b>Pilih Produk</b>"))
 
     def test_start_numbers_are_tappable_and_select_product(self) -> None:
         self.send("/start")
         buttons = self.buttons()
 
-        self.assertEqual("1", buttons.get("1"))
-        self.assertEqual("2", buttons.get("2"))
+        self.assertEqual("v1:item:1", buttons.get("Telkomsel 10K"))
+        self.assertEqual("v1:item:2", buttons.get("Telkomsel 25K"))
         self.assertEqual("/tambahsaldo", buttons.get("Tambah Saldo"))
 
         self.click("1")
 
         self.assertIn("Produk dipilih", self.last_text())
-        self.assertIn("Telkomsel 10.000", self.last_text())
+        self.assertIn("Telkomsel 10K", self.last_text())
         self.assertEqual(
             "tsel10", self.bot._selected_products[CHAT_ID]["buyer_sku_code"]
         )
@@ -124,7 +124,7 @@ class StartDashboardTddTests(unittest.TestCase):
         self.click("2")
 
         self.assertIn("Produk dipilih", self.last_text())
-        self.assertIn("Telkomsel 25.000", self.last_text())
+        self.assertIn("Telkomsel 25K", self.last_text())
         self.assertEqual(
             "tsel25", self.bot._selected_products[CHAT_ID]["buyer_sku_code"]
         )
@@ -139,7 +139,7 @@ class StartDashboardTddTests(unittest.TestCase):
         self.click("2")
 
         self.assertIn("Produk dipilih", self.last_text())
-        self.assertIn("Telkomsel 25.000", self.last_text())
+        self.assertIn("Telkomsel 25K", self.last_text())
         self.assertEqual([], self.provider.created)
 
     def test_typed_number_after_selection_is_still_a_customer_number(self) -> None:
@@ -147,6 +147,7 @@ class StartDashboardTddTests(unittest.TestCase):
         self.click("1")
 
         self.send("081234554320")
+        self.click("v1:pay")
 
         self.assertIn("<b>Pesanan Dibuat</b>", self.last_text())
         self.assertEqual(1, len(self.provider.created))
@@ -171,7 +172,7 @@ class StartDashboardTddTests(unittest.TestCase):
         text = self.last_text()
         self.assertIn("<b>Saldo</b>", text)
         self.assertIn("tidak tersedia", text)
-        self.assertIn("Telkomsel 10.000", text)
+        self.assertIn("Telkomsel 10K", text)
 
     def test_start_keeps_balance_when_products_fail(self) -> None:
         self.provider.price_error = RuntimeError("pricelist down")
@@ -199,7 +200,7 @@ class StartDashboardTddTests(unittest.TestCase):
 
         self.send("/start")
 
-        self.assertIn("Telkomsel 10.000", self.last_text())
+        self.assertIn("Telkomsel 10K", self.last_text())
         self.assertIn("Rp 1.000.000", self.last_text())
 
     def test_start_does_not_expose_removed_menu_entries(self) -> None:
@@ -223,7 +224,7 @@ class StartDashboardTddTests(unittest.TestCase):
         self.send("/perintah")
 
         self.assertIn("<b>Saldo</b>", self.last_text())
-        self.assertIn("Telkomsel 10.000", self.last_text())
+        self.assertIn("Telkomsel 10K", self.last_text())
 
 
 class CommandRegistryTddTests(unittest.TestCase):
@@ -276,7 +277,7 @@ class DashboardFormatterTests(unittest.TestCase):
         self.assertIn("Selamat datang di @hn_assistent_bot", text)
         self.assertIn("<b>Saldo</b>", text)
         self.assertIn("Rp 1.250.000", text)
-        self.assertIn("1. <b>Telkomsel 10.000</b>", text)
+        self.assertIn("1. <b>Telkomsel 10K</b>", text)
         self.assertIn("Rp 11.100", text)
 
     def test_formatter_handles_missing_balance(self) -> None:

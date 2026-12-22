@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import html
 import inspect
@@ -80,26 +80,135 @@ def load_env_file(path: str | Path = ".env", override: bool = False) -> None:
         else:
             os.environ.setdefault(key.strip(), value.strip())
 
-def format_product_list(products: list[dict[str, object]]) -> str:
-    lines = ["<b>Daftar Produk</b>", ""]
-    for index, item in enumerate(products, start=1):
+_TRAILING_NOMINAL = re.compile(r"\s(\d{1,3}(?:\.\d{3})+)$")
+PRODUCT_LABEL_LIMIT = 24
+
+def compact_product_name(name: str) -> str:
+    """Tulis nominal di akhir nama produk sebagai ``K``/``JT``.
+
+    Nama produk Digiflazz biasanya berakhir dengan nominal rupiah, misalnya
+    ``PLN 20.000``. Kalau nominal itu dibiarkan, pengguna melihat dua angka
+    uang pada satu produk: nominal di nama dan harga jual asli. Hanya nominal
+    di akhir nama yang dipadatkan, jadi ukuran data seperti ``2.5 GB`` atau
+    angka di tengah nama tidak ikut berubah.
+    """
+    text = str(name).strip()
+    match = _TRAILING_NOMINAL.search(text)
+    if not match:
+        return text
+    nominal = int(match.group(1).replace(".", ""))
+    if nominal >= 1_000_000 and nominal % 1_000_000 == 0:
+        suffix = f"{nominal // 1_000_000}JT"
+    elif nominal >= 1_000 and nominal % 1_000 == 0:
+        suffix = f"{nominal // 1_000}K"
+    else:
+        return text
+    return f"{text[: match.start()]} {suffix}"
+
+def product_button_label(item: dict[str, object]) -> str:
+    """Label tombol produk: nama ringkas, tanpa ``Rp``, maksimal 24 karakter."""
+    label = compact_product_name(str(item.get("product_name", "") or ""))
+    label = " ".join(label.replace("Rp", "").replace("rp", "").split())
+    if not label:
+        label = str(item.get("buyer_sku_code", ""))[:PRODUCT_LABEL_LIMIT]
+    if len(label) > PRODUCT_LABEL_LIMIT:
+        label = label[: PRODUCT_LABEL_LIMIT - 1].rstrip() + "\u2026"
+    return label
+
+def product_display_name(value: object) -> str:
+    """Nama produk untuk teks pesan: sudah di-escape dan nominalnya ringkas."""
+    return html.escape(compact_product_name(str(value or "")))
+
+def product_button_labels(products: list[dict[str, object]]) -> list[str]:
+    """Label tombol unik untuk satu layar; nama panjang bisa saling menimpa."""
+    labels: list[str] = []
+    used: set[str] = set()
+    for item in products:
+        label = product_button_label(item)
+        if label in used:
+            code = re.sub(r"[^A-Za-z0-9]", "", str(item.get("buyer_sku_code", "")))
+            size = 3
+            while label in used and size <= len(code):
+                tag = code[-size:].upper()
+                room = PRODUCT_LABEL_LIMIT - len(tag) - 1
+                base = label[:room].rstrip(" \u2026")
+                label = f"{base} {tag}"
+                size += 1
+        used.add(label)
+        labels.append(label)
+    return labels
+
+
+PRODUCT_PAGE_SIZE = 8
+
+def product_page_count(total: int) -> int:
+    """Jumlah halaman daftar produk; katalog kosong tetap satu halaman."""
+    return max(1, -(-int(total) // PRODUCT_PAGE_SIZE))
+
+def clamp_page(page: int, total: int) -> int:
+    return min(max(1, int(page)), product_page_count(total))
+
+def format_product_list(
+    products: list[dict[str, object]], page: int = 1
+) -> str:
+    """Satu halaman daftar produk: nomor global, nama ringkas, harga jual."""
+    pages = product_page_count(len(products))
+    current = clamp_page(page, len(products))
+    start = (current - 1) * PRODUCT_PAGE_SIZE
+    window = products[start : start + PRODUCT_PAGE_SIZE]
+    lines = ["<b>Daftar Produk</b>", f"Halaman {current}/{pages}", ""]
+    for offset, item in enumerate(window, start=start + 1):
         price = int(item.get("sale_price", item.get("price", 0)) or 0)
         lines.extend(
             [
-                f"{index}. <b>{html.escape(str(item['product_name']))}</b>",
+                f"{offset}. <b>{html.escape(compact_product_name(str(item['product_name'])))}</b>",
                 f"   {TelegramStoreService.format_rupiah(price)}",
                 "",
             ]
         )
-    lines.append("Pilih nomor pada keyboard di bawah.")
+    lines.append("Pilih produk pada tombol di bawah.")
     return "\n".join(lines)
+
+def product_page_keyboard(
+    products: list[dict[str, object]], page: int = 1
+) -> dict[str, object]:
+    """Tombol produk satu halaman plus navigasi halaman, semuanya inline."""
+    pages = product_page_count(len(products))
+    current = clamp_page(page, len(products))
+    start = (current - 1) * PRODUCT_PAGE_SIZE
+    window = products[start : start + PRODUCT_PAGE_SIZE]
+    labels = product_button_labels(window)
+    rows: list[list[dict[str, str]]] = []
+    row: list[dict[str, str]] = []
+    for offset, label in enumerate(labels, start=start + 1):
+        row.append({"text": label, "callback_data": f"v1:item:{offset}"})
+        if len(row) == 2:
+            rows.append(row)
+            row = []
+    if row:
+        rows.append(row)
+    nav: list[dict[str, str]] = []
+    if current > 1:
+        nav.append({"text": "\u2039 Sebelumnya", "callback_data": f"v1:page:{current - 1}"})
+    if current < pages:
+        nav.append({"text": "\u203a Berikutnya", "callback_data": f"v1:page:{current + 1}"})
+    if nav:
+        rows.append(nav)
+    rows.append(
+        [
+            {"text": "Menu Utama", "callback_data": "/start"},
+            {"text": TOPUP_MENU_LABEL, "callback_data": "/tambahsaldo"},
+        ]
+    )
+    return {"inline_keyboard": rows}
 def format_start_dashboard(
     balance: int | None,
     products: list[dict[str, object]],
     bot_username: str = "",
     error: str | None = None,
+    limit: int = 3,
 ) -> str:
-    """Render the /start dashboard: saldo first, then numbered products."""
+    """Render the /start dashboard: saldo first, then a few quick products."""
     lines = []
     if bot_username:
         lines.append(f"Selamat datang di {html.escape(bot_username)}.")
@@ -107,32 +216,45 @@ def format_start_dashboard(
         lines.append("Selamat datang.")
     lines.extend(["", "<b>Saldo</b>", format_balance(balance), "", "<b>Pilih Produk</b>"])
     if products:
-        for index, item in enumerate(products, start=1):
+        for index, item in enumerate(products[:limit], start=1):
             price = int(item.get("sale_price", item.get("price", 0)) or 0)
             lines.extend(
                 [
-                    f"{index}. <b>{html.escape(str(item.get('product_name', '')))}</b>",
+                    f"{index}. <b>{html.escape(compact_product_name(str(item.get('product_name', ''))))}</b>",
                     f"   {TelegramStoreService.format_rupiah(price)}",
                 ]
             )
-        lines.extend(["", "Silakan pilih nomor produk pada tombol di bawah."])
+        remaining = len(products) - min(len(products), limit)
+        if remaining > 0:
+            lines.extend(
+                ["", f"Masih ada {remaining} produk lain di daftar lengkap."]
+            )
+        lines.extend(["", "Ketuk produk untuk melihat harga dan membelinya."])
     elif error:
         lines.extend(["", f"Daftar produk gagal dimuat: {html.escape(error)}"])
     else:
         lines.extend(["", "Belum ada produk yang bisa ditampilkan."])
     return "\n".join(lines)
 
-def start_dashboard_keyboard(products: list[dict[str, object]]) -> dict[str, object]:
-    """Number buttons for each product plus a top-up shortcut."""
+DASHBOARD_PRODUCT_LIMIT = 3
+CATALOG_FETCH_LIMIT = 5_000
+
+def start_dashboard_keyboard(
+    products: list[dict[str, object]], total: int | None = None
+) -> dict[str, object]:
+    """Tiga produk cepat plus jalan ke seluruh katalog dan tambah saldo."""
+    quick = products[:DASHBOARD_PRODUCT_LIMIT]
+    labels = product_button_labels(quick)
     rows: list[list[dict[str, str]]] = []
     row: list[dict[str, str]] = []
-    for index in range(1, len(products) + 1):
-        row.append({"text": str(index), "callback_data": str(index)})
-        if len(row) == 5:
+    for index, label in enumerate(labels, start=1):
+        row.append({"text": label, "callback_data": f"v1:item:{index}"})
+        if len(row) == 2:
             rows.append(row)
             row = []
     if row:
         rows.append(row)
+    count = len(products) if total is None else int(total)
     rows.append(
         [
             {"text": "Daftar Produk", "callback_data": "/produk"},
@@ -167,6 +289,7 @@ def product_keypad(products: list[dict[str, object]]) -> dict[str, object]:
     rows.append([{"text": "Sembunyikan"}])
     return {"keyboard": rows, "resize_keyboard": True}
 DEPOSIT_NOMINALS = (200_000, 500_000, 1_000_000, 2_000_000)
+DEPOSIT_STEP_TOTAL = 4
 PRODUCTION_BANKS = ("BCA", "MANDIRI", "BRI", "BNI", "Flip", "ShopeePay")
 SANDBOX_BANKS = ("Flip", "ShopeePay")
 TELEGRAM_MESSAGE_LIMIT = 4096
@@ -233,14 +356,21 @@ def format_balance(balance: int | None) -> str:
         return "<b>tidak tersedia</b>"
     return f"<code>{TelegramStoreService.format_rupiah(balance)}</code>"
 
-def format_deposit_menu(balance: int | None, mode: str = "prod") -> str:
+def deposit_progress(step: int, label: str) -> str:
+    """Indikator posisi langkah Tambah Saldo, selalu dari empat langkah."""
+    current = max(1, min(int(step), DEPOSIT_STEP_TOTAL))
+    return f"Langkah {current} dari {DEPOSIT_STEP_TOTAL} · {label}"
+
+def format_deposit_menu(
+    balance: int | None, mode: str = "prod", step: int = 2
+) -> str:
     mode_label = "Production" if mode == "prod" else "Sandbox"
     nominal_lines = "\n".join(
         f"• Rp {nominal:,.0f}".replace(",", ".")
         for nominal in DEPOSIT_NOMINALS
     )
     return (
-        "<b>Tambah Saldo</b>\n\n"
+        f"<b>Tambah Saldo</b> ({step}/{DEPOSIT_STEP_TOTAL})\n\n"
         f"Mode: <b>{mode_label}</b>\n"
         f"Saldo saat ini: {format_balance(balance)}\n\n"
         "Pilih nominal deposit:\n"
@@ -250,7 +380,8 @@ def format_deposit_menu(balance: int | None, mode: str = "prod") -> str:
 
 def format_deposit_instruction(amount: int) -> str:
     return (
-        f"<b>Deposit {TelegramStoreService.format_rupiah(amount)}</b>\n\n"
+        f"<b>Deposit {TelegramStoreService.format_rupiah(amount)}</b>\n"
+        f"Langkah 3 dari {DEPOSIT_STEP_TOTAL}\n\n"
         "Kirim format berikut:\n"
         f"<code>/isidaldo {amount} BCA Nama Pemilik Rekening</code>\n\n"
         "Bank yang didukung:\n"
@@ -267,11 +398,20 @@ def bank_keyboard(amount: int, mode: str) -> dict[str, object]:
         ]
     }
 
+def format_bank_menu(amount: int) -> str:
+    """Layar pilih bank: posisi langkah tiga dan nominal yang akan ditransfer."""
+    return (
+        "<b>Pilih Bank</b>\n"
+        f"Langkah 3 dari {DEPOSIT_STEP_TOTAL}\n\n"
+        f"Deposit: <b>{TelegramStoreService.format_rupiah(amount)}</b>"
+    )
+
 def format_deposit_ticket(deposit: dict[str, object], amount: int) -> str:
     final_amount = int(deposit.get("amount", amount))
     account_no = re.sub(r"[\s-]", "", str(deposit.get("account_no", "")))
     return (
-        "<b>Tiket Deposit Dibuat</b>\n\n"
+        f"<b>Tiket Deposit Dibuat</b>\n"
+        f"Langkah {DEPOSIT_STEP_TOTAL} dari {DEPOSIT_STEP_TOTAL}\n\n"
         f"Metode: <b>{deposit.get('payment_method', '-')}</b>\n"
         f"Bank: <code>{deposit.get('bank', '-')}</code>\n"
         f"Nomor: <code>{account_no or '-'}</code>\n"
@@ -302,6 +442,186 @@ def deposit_success_keyboard() -> dict[str, object]:
             [{"text": "Menu Utama", "callback_data": "/start"}],
         ]
     }
+
+
+def recovery_keyboard(retry: str = "/produk") -> dict[str, object]:
+    """Every failure screen keeps a retry and a way back to the menu."""
+    rows: list[list[dict[str, str]]] = []
+    if retry:
+        rows.append([{"text": "Coba Lagi", "callback_data": retry}])
+    rows.append([{"text": "Menu Utama", "callback_data": "/start"}])
+    return {"inline_keyboard": rows}
+
+def product_detail_text(item: dict[str, object]) -> str:
+    """Detail produk dengan tepat satu angka rupiah: harga jual."""
+    price = int(item.get("sale_price", item.get("price", 0)) or 0)
+    lines = [
+        f"<b>{html.escape(compact_product_name(str(item.get('product_name', ''))))}</b>",
+        "Produk dipilih.",
+    ]
+    sku = str(item.get("buyer_sku_code", "") or "")
+    if sku:
+        lines.append(f"SKU: <code>{html.escape(sku)}</code>")
+    lines.extend(
+        [
+            "",
+            f"Harga jual: <b>{TelegramStoreService.format_rupiah(price)}</b>",
+            "",
+            "Kirim nomor tujuan sekarang.",
+        ]
+    )
+    return "\n".join(lines)
+
+def product_page_for_index(index: int) -> int:
+    """Halaman yang memuat nomor produk global (1-based)."""
+    return (max(1, int(index)) - 1) // PRODUCT_PAGE_SIZE + 1
+
+def selected_product_keyboard(index: int) -> dict[str, object]:
+    """Layar setelah produk dipilih: kembali ke halaman asalnya atau batal."""
+    page = product_page_for_index(index)
+    return {
+        "inline_keyboard": [
+            [
+                {"text": "\u2039 Kembali ke daftar", "callback_data": f"v1:page:{page}"},
+                {"text": "Batalkan pilihan", "callback_data": "v1:cancel"},
+            ]
+        ]
+    }
+
+def selected_product_text(item: dict[str, object]) -> str:
+    """Konfirmasi pilihan: nama ringkas dan satu harga jual."""
+    price = int(item.get("sale_price", item.get("price", 0)) or 0)
+    name = html.escape(compact_product_name(str(item.get("product_name", ""))))
+    lines = [f"Produk dipilih: <b>{name}</b>"]
+    sku = str(item.get("buyer_sku_code", "") or "")
+    if sku:
+        lines.append(f"SKU: <code>{html.escape(sku)}</code>")
+    lines.extend(
+        [
+            f"Harga: <code>{TelegramStoreService.format_rupiah(price)}</code>",
+            "",
+            "Kirim nomor tujuan sekarang.",
+        ]
+    )
+    return "\n".join(lines)
+
+def format_customer_no(value: object) -> str:
+    """Kelompokkan nomor tujuan per empat digit supaya salah ketik terlihat."""
+    digits = "".join(character for character in str(value or "") if character.isdigit())
+    return " ".join(
+        digits[index : index + 4] for index in range(0, len(digits), 4)
+    )
+
+def review_order_text(item: dict[str, object], customer_no: object) -> str:
+    """Layar review: tepat satu angka rupiah, sama dengan harga di detail."""
+    price = int(item.get("sale_price", item.get("price", 0)) or 0)
+    name = html.escape(compact_product_name(str(item.get("product_name", ""))))
+    number = html.escape(format_customer_no(customer_no))
+    return "\n".join(
+        [
+            "<b>Konfirmasi pesanan</b>",
+            "",
+            f"Produk: <b>{name}</b>",
+            f"Nomor tujuan: <code>{number}</code>",
+            f"Total: <code>{TelegramStoreService.format_rupiah(price)}</code>",
+            "",
+            "Periksa nomor tujuan. Saldo baru terpotong setelah tombol bayar ditekan.",
+        ]
+    )
+
+def review_order_keyboard() -> dict[str, object]:
+    """Aksi review: bayar, ubah nomor, atau batalkan."""
+    return {
+        "inline_keyboard": [
+            [{"text": "\u2705 Bayar sekarang", "callback_data": "v1:pay"}],
+            [{"text": "\u270f\ufe0f Ubah nomor", "callback_data": "v1:edit"}],
+            [{"text": "\u274c Batalkan", "callback_data": "v1:cancel"}],
+        ]
+    }
+
+def order_result_keyboard(invoice: str) -> dict[str, object]:
+    """Layar hasil pesanan: selalu ada tombol keluar."""
+    return {
+        "inline_keyboard": [
+            [{"text": "\U0001f504 Segarkan status", "callback_data": f"/status {invoice}"}],
+            [
+                {"text": "Beli lagi", "callback_data": "/produk"},
+                {"text": "Menu Utama", "callback_data": "/start"},
+            ],
+        ]
+    }
+
+
+def order_status_stage(status: object, message: object = "") -> str:
+    """Satu label tahap untuk tiap status provider."""
+    normalized = str(status or "Pending").strip().lower()
+    if normalized == "sukses":
+        return "\u2705 Berhasil"
+    if normalized == "gagal":
+        detail = str(message or "").strip()
+        return f"\u274c Gagal: {detail}" if detail else "\u274c Gagal"
+    if normalized in {"diproses", "proses", "processing"}:
+        return "\u23f3 Sedang diproses"
+    return "\u23f3 Pesanan diterima"
+
+def order_status_keyboard(invoice: str, status: object) -> dict[str, object]:
+    """Tombol mengikuti tahap: segarkan, beli lagi, atau minta bantuan admin."""
+    normalized = str(status or "Pending").strip().lower()
+    refresh = [{"text": "\U0001f504 Segarkan status", "callback_data": f"/status {invoice}"}]
+    if normalized == "sukses":
+        return {
+            "inline_keyboard": [
+                refresh,
+                [
+                    {"text": "Beli lagi", "callback_data": "/produk"},
+                    {"text": "Menu Utama", "callback_data": "/start"},
+                ]
+            ]
+        }
+    if normalized == "gagal":
+        return {
+            "inline_keyboard": [
+                refresh,
+                [
+                    {"text": "Coba lagi", "callback_data": "/produk"},
+                    {"text": "Hubungi admin", "callback_data": "v1:help"},
+                ],
+                [{"text": "Menu Utama", "callback_data": "/start"}],
+            ]
+        }
+    return {
+        "inline_keyboard": [
+            refresh,
+            [{"text": "Menu Utama", "callback_data": "/start"}],
+        ]
+    }
+
+def status_screen_text(
+    order: dict[str, object],
+    balance: object,
+    provider_error: object = None,
+) -> str:
+    """Layar status: tahap jelas di atas, detail invoice di bawah."""
+    stage = order_status_stage(order.get("status"), order.get("message"))
+    lines = [
+        "<b>Status Transaksi</b>",
+        "",
+        f"<b>{stage}</b>",
+        f"Saldo: {format_balance(balance)}",
+        f"Invoice: <code>{order['invoice']}</code>",
+        f"Status: <b>{order['status']}</b>"
+        + (" (data lokal)" if provider_error else ""),
+        f"Pesan: {html.escape(str(order.get('message', '')))}",
+    ]
+    if provider_error:
+        lines.extend(
+            [
+                "",
+                "<b>Cek status ke provider gagal</b>",
+                html.escape(str(provider_error)),
+            ]
+        )
+    return "\n".join(lines)
 
 
 def _positional_arg_count(sender: Callable[..., object]) -> int:
@@ -414,6 +734,7 @@ class TelegramStoreBot:
         self._hermes_chat_pending: dict[int, str] = {}
         self._hermes_chat_sessions: set[int] = set()
         self._selected_products: dict[int, dict[str, object]] = {}
+        self._pending_orders: dict[int, dict[str, object]] = {}
         self._catalog_numbers: dict[int, list[dict[str, object]]] = {}
         self._deposit_amounts: dict[int, int] = {}
         self._deposit_banks: dict[int, tuple[int, str]] = {}
@@ -576,6 +897,7 @@ class TelegramStoreBot:
         return {
             "catalog": self._catalog_numbers,
             "selected": self._selected_products,
+            "pending": self._pending_orders,
             "deposit_amounts": self._deposit_amounts,
             "deposit_banks": self._deposit_banks,
             "last_invoice": self._last_invoices,
@@ -588,6 +910,19 @@ class TelegramStoreBot:
     def clear_selected_product(self, chat_id: int) -> None:
         self._selected_products.pop(chat_id, None)
         self._drop_state(chat_id, "selected")
+
+    def set_pending_order(
+        self, chat_id: int, product: dict[str, object], customer_no: str
+    ) -> None:
+        self._pending_orders[chat_id] = {
+            "product": dict(product),
+            "customer_no": str(customer_no),
+        }
+        self._persist_state(chat_id, "pending")
+
+    def clear_pending_order(self, chat_id: int) -> None:
+        if self._pending_orders.pop(chat_id, None) is not None:
+            self._drop_state(chat_id, "pending")
 
     def set_catalog(self, chat_id: int, products: list[dict[str, object]]) -> None:
         self._catalog_numbers[chat_id] = [dict(item) for item in products]
@@ -707,6 +1042,7 @@ class TelegramStoreBot:
         restore = {
             "catalog": (self._catalog_numbers, list),
             "selected": (self._selected_products, dict),
+            "pending": (self._pending_orders, dict),
             "deposit_amounts": (self._deposit_amounts, int),
             "deposit_banks": (self._deposit_banks, (list, tuple)),
             "last_invoice": (self._last_invoices, str),
@@ -721,7 +1057,7 @@ class TelegramStoreBot:
                 continue
             if isinstance(value, dict) and str(chat_id) in value:
                 value = value[str(chat_id)]
-            if field in {"catalog", "selected"} and isinstance(value, str):
+            if field in {"catalog", "selected", "pending"} and isinstance(value, str):
                 try:
                     value = json.loads(value)
                 except ValueError:
@@ -741,6 +1077,17 @@ class TelegramStoreBot:
                 target[chat_id] = str(value)
             elif field == "catalog":
                 target[chat_id] = [dict(item) for item in value if isinstance(item, dict)]
+            elif field == "pending":
+                product = value.get("product")
+                customer_no = value.get("customer_no")
+                if not isinstance(product, dict) or not product.get("buyer_sku_code"):
+                    continue
+                if not str(customer_no or "").strip():
+                    continue
+                target[chat_id] = {
+                    "product": dict(product),
+                    "customer_no": str(customer_no),
+                }
             else:
                 if not value.get("buyer_sku_code"):
                     continue
@@ -780,7 +1127,10 @@ class TelegramStoreBot:
         products: list[dict[str, object]] = []
         error_text: str | None = None
         try:
-            products = sorted(self.service.list_products(), key=product_priority)
+            products = sorted(
+                self.service.list_products(limit=CATALOG_FETCH_LIMIT),
+                key=product_priority,
+            )
         except Exception as error:
             error_text = str(getattr(error, "reason", error))
         if products:
@@ -794,7 +1144,9 @@ class TelegramStoreBot:
         )
         if notice:
             text = f"{notice}\n\n{text}"
-        self.send_message(chat_id, text, start_dashboard_keyboard(products))
+        self.send_message(
+            chat_id, text, start_dashboard_keyboard(products, total=len(products))
+        )
 
     def handle_update(self, update: dict[str, object]) -> None:
         raw_id = update.get("update_id")
@@ -913,6 +1265,11 @@ class TelegramStoreBot:
     def _handle_callback(self, callback: dict[str, object]) -> None:
         data = callback.get("data")
         message = callback.get("message")
+        # Ack first: the client stops its spinner immediately, and a slow
+        # provider call can no longer look like a frozen bot.
+        query_id = callback.get("id")
+        if isinstance(query_id, str):
+            self.safe_answer_callback(query_id)
         if isinstance(data, str) and isinstance(message, dict):
             chat = message.get("chat")
             if isinstance(chat, dict):
@@ -932,9 +1289,6 @@ class TelegramStoreBot:
                     )
                 else:
                     self._handle_text(chat_id, data, from_callback=True)
-        query_id = callback.get("id")
-        if isinstance(query_id, str):
-            self.safe_answer_callback(query_id)
 
     def _handle_text(
         self, chat_id: int, text: str, from_callback: bool = False
@@ -951,6 +1305,230 @@ class TelegramStoreBot:
                 chat_id, text, command, args, from_callback=from_callback
             )
 
+    def _open_order_review(
+        self, chat_id: int, product: dict[str, object], customer_no: str
+    ) -> None:
+        """Validasi nomor tujuan, lalu tampilkan layar review tanpa memotong saldo."""
+        try:
+            normalized = self.service.validate_customer_no(product, customer_no)
+        except ValueError as error:
+            self.set_selected_product(chat_id, product)
+            self.clear_pending_order(chat_id)
+            self.send_message(
+                chat_id,
+                "<b>Pesanan gagal</b>\n\n"
+                f"{html.escape(str(error))}\n\n"
+                "Kirim nomor tujuan yang benar, atau buka daftar produk.",
+                recovery_keyboard(),
+            )
+            return
+        self.set_selected_product(chat_id, product)
+        self.set_pending_order(chat_id, product, normalized)
+        self.send_message(
+            chat_id,
+            review_order_text(product, normalized),
+            review_order_keyboard(),
+        )
+
+    def _finalize_order(
+        self, chat_id: int, product: dict[str, object], customer_no: str
+    ) -> dict[str, object]:
+        """Buat pesanan nyata dan tampilkan hasilnya dengan tombol keluar."""
+        order = self.service.order(
+            str(product["buyer_sku_code"]), customer_no, chat_id=chat_id
+        )
+        order = self._attach_chat_id(chat_id, order)
+        self.set_last_invoice(chat_id, str(order["invoice"]))
+        self.clear_selected_product(chat_id)
+        self.clear_pending_order(chat_id)
+        invoice = str(order["invoice"])
+        result_sent = False
+        try:
+            self.send_message(
+                chat_id,
+                "<b>Pesanan Dibuat</b>\n\n"
+                f"Invoice: <code>{invoice}</code>\n"
+                f"Produk: <b>{product_display_name(order['product'])}</b>\n"
+                f"Status: <b>{order['status']}</b>\n\n"
+                "Gunakan tombol <b>Segarkan status</b> untuk memantau.",
+                order_result_keyboard(invoice),
+            )
+            result_sent = True
+        except Exception as error:
+            print(f"Telegram message failed: {error}", flush=True)
+        if not result_sent:
+            # Kembalikan produk supaya pengguna bisa membuka ulang pesanan ini
+            # saat pesan hasil gagal terkirim. Dedupe order mencegah tagihan ganda.
+            self.set_selected_product(chat_id, product)
+            self.safe_send_message(
+                chat_id,
+                "\u26a0\ufe0f Pesanan sudah dibuat, tetapi pesan gagal dikirim. "
+                f"Kirim <code>/status {invoice}</code> untuk memantau.",
+            )
+        return order
+
+    def _confirm_pending_order(self, chat_id: int) -> None:
+        """Tombol Bayar: satu pesanan per review, aman dari tap ganda."""
+        pending = self._pending_orders.get(chat_id)
+        if not pending:
+            self.send_message(
+                chat_id,
+                "<b>Tidak ada pesanan menunggu konfirmasi</b>\n\n"
+                "Pilih produk, lalu kirim nomor tujuan untuk membuat review baru.",
+                recovery_keyboard(),
+            )
+            return
+        product = pending.get("product")
+        customer_no = pending.get("customer_no")
+        if not isinstance(product, dict) or not product.get("buyer_sku_code"):
+            self.clear_pending_order(chat_id)
+            self.send_message(
+                chat_id,
+                "<b>Pesanan tidak dapat dilanjutkan</b>\n\n"
+                "Muat ulang daftar produk dan pilih kembali.",
+                recovery_keyboard(),
+            )
+            return
+        # Hapus review lebih dulu supaya tap ganda tidak membuat dua transaksi.
+        self.clear_pending_order(chat_id)
+        try:
+            self.safe_send_message(chat_id, "\u23f3 <b>Memproses pesanan\u2026</b>")
+            self._finalize_order(chat_id, product, str(customer_no or ""))
+        except sqlite3.Error as error:
+            self.set_selected_product(chat_id, product)
+            self.send_message(
+                chat_id,
+                "<b>Pesanan gagal</b>\n\n"
+                f"Penyimpanan pesanan bermasalah: {html.escape(str(error))}",
+                recovery_keyboard(),
+            )
+        except (KeyError, ValueError, RuntimeError, urllib.error.URLError) as error:
+            self.set_selected_product(chat_id, product)
+            self.send_message(
+                chat_id,
+                "<b>Pesanan gagal</b>\n\n"
+                f"{html.escape(str(getattr(error, 'reason', error)))}\n\n"
+                "Kirim ulang nomor tujuan untuk mencoba lagi.",
+                recovery_keyboard(),
+            )
+
+    def _amend_pending_order(self, chat_id: int) -> None:
+        """Tombol Ubah nomor: buang review, sisakan produk tetap terpilih."""
+        pending = self._pending_orders.get(chat_id)
+        product = self._selected_products.get(chat_id)
+        if isinstance(pending, dict) and isinstance(pending.get("product"), dict):
+            product = pending["product"]
+        self.clear_pending_order(chat_id)
+        if not product:
+            self.send_start_dashboard(
+                chat_id, notice="<b>Pilih produk terlebih dahulu.</b>"
+            )
+            return
+        self.set_selected_product(chat_id, product)
+        index = 1
+        sku = str(product.get("buyer_sku_code", ""))
+        for position, candidate in enumerate(self._catalog_numbers.get(chat_id, []), 1):
+            if str(candidate.get("buyer_sku_code", "")) == sku:
+                index = position
+                break
+        self.send_message(
+            chat_id,
+            selected_product_text(product),
+            selected_product_keyboard(index),
+        )
+
+    def _handle_v1_callback(self, chat_id: int, data: str) -> None:
+        """Callback ber-versi: pindah halaman, pilih produk, batalkan pilihan."""
+        parts = data.split(":")
+        action = parts[1] if len(parts) > 1 else ""
+        if action in {"cancel", "abort"}:
+            self.clear_selected_product(chat_id)
+            self.clear_pending_order(chat_id)
+            notice = (
+                "<b>Pilihan dibatalkan.</b>"
+                if action == "cancel"
+                else "<b>Pesanan dibatalkan.</b>"
+            )
+            self.send_start_dashboard(chat_id, notice=notice)
+            return
+        if action == "help":
+            self.send_message(
+                chat_id,
+                "<b>Bantuan admin</b>\n\n"
+                "Sertakan nomor invoice agar admin bisa memeriksa pesanan.\n"
+                f"Invoice terakhir: <code>{self._last_invoices.get(chat_id, '-')}</code>\n\n"
+                "Admin toko: hubungi pemilik bot di Telegram.",
+                {
+                    "inline_keyboard": [
+                        [{"text": "Cek Status", "callback_data": f"/status {self._last_invoices.get(chat_id, '')}".strip()}],
+                        [{"text": "Menu Utama", "callback_data": "/start"}],
+                    ]
+                },
+            )
+            return
+        if action == "pay":
+            self._confirm_pending_order(chat_id)
+            return
+        if action == "edit":
+            self._amend_pending_order(chat_id)
+            return
+        if len(parts) < 3:
+            self.send_message(
+                chat_id,
+                "Menu tidak dikenali. Muat ulang daftar produk.",
+                recovery_keyboard(),
+            )
+            return
+        try:
+            number = int(parts[2])
+        except (TypeError, ValueError):
+            self.send_message(
+                chat_id,
+                "Menu tidak dikenali. Muat ulang daftar produk.",
+                recovery_keyboard(),
+            )
+            return
+        catalog = self._catalog_numbers.get(chat_id, [])
+        if not catalog:
+            self.send_start_dashboard(
+                chat_id,
+                notice=(
+                    "<b>Daftar produk perlu dimuat ulang</b>\n\n"
+                    "Silakan pilih produk dari menu terbaru."
+                ),
+            )
+            return
+        if action == "page":
+            page = clamp_page(number, len(catalog))
+            self.send_message(
+                chat_id,
+                format_product_list(catalog, page),
+                product_page_keyboard(catalog, page),
+            )
+            return
+        if action == "item":
+            index = number - 1
+            if not 0 <= index < len(catalog):
+                self.send_message(
+                    chat_id,
+                    "Nomor produk tidak ada di daftar. Muat ulang daftar produk.",
+                    recovery_keyboard(),
+                )
+                return
+            product = catalog[index]
+            self.set_selected_product(chat_id, product)
+            self.send_message(
+                chat_id,
+                selected_product_text(product),
+                selected_product_keyboard(number),
+            )
+            return
+        self.send_message(
+            chat_id,
+            "Menu tidak dikenali. Muat ulang daftar produk.",
+            recovery_keyboard(),
+        )
+
     def _handle_text_locked(
         self,
         chat_id: int,
@@ -966,6 +1544,9 @@ class TelegramStoreBot:
             if command in {"angka", "tampilkanangka"}:
                 self.show_product_keypad(chat_id)
                 return
+            if from_callback and text.strip().startswith("v1:"):
+                self._handle_v1_callback(chat_id, text.strip())
+                return
             if from_callback and command.isdigit():
                 # Dashboard number buttons stay tappable after a product was
                 # selected. They must switch the product, never be read as a
@@ -977,7 +1558,7 @@ class TelegramStoreBot:
                     self.set_selected_product(chat_id, product)
                     self.send_message(
                         chat_id,
-                        f"Produk dipilih: <b>{product['product_name']}</b>\n"
+                        f"Produk dipilih: <b>{html.escape(compact_product_name(str(product['product_name'])))}</b>\n"
                         f"Harga: <code>{TelegramStoreService.format_rupiah(int(product.get('sale_price', product.get('price', 0))))}</code>\n\n"
                         "Kirim nomor tujuan sekarang.",
                         {"remove_keyboard": True},
@@ -986,38 +1567,11 @@ class TelegramStoreBot:
                 self.send_message(
                     chat_id,
                     "Nomor produk tidak ada di daftar. Buka /start untuk memuat ulang.",
+                    recovery_keyboard(),
                 )
                 return
             if self.is_plain_text(text) and chat_id in self._selected_products:
-                product = self._selected_products[chat_id]
-                self.safe_send_message(chat_id, "\u23f3 <b>Memproses pesanan\u2026</b>")
-                try:
-                    order = self.service.order(
-                        str(product["buyer_sku_code"]), text.strip(), chat_id=chat_id
-                    )
-                    order = self._attach_chat_id(chat_id, order)
-                    self.set_last_invoice(chat_id, str(order["invoice"]))
-                except (KeyError, ValueError, RuntimeError, sqlite3.Error, urllib.error.URLError) as error:
-                    self.set_selected_product(chat_id, product)
-                    self.safe_send_message(chat_id, f"Pesanan gagal: {getattr(error, 'reason', error)}")
-                    return
-                self.clear_selected_product(chat_id)
-                result_sent = False
-                try:
-                    self.send_message(
-                        chat_id,
-                        "<b>Pesanan Dibuat</b>\n\n"
-                        f"Invoice: <code>{order['invoice']}</code>\n"
-                        f"Produk: <b>{order['product']}</b>\n"
-                        f"Status: <b>{order['status']}</b>\n\n"
-                        "Gunakan <code>/status " + str(order['invoice']) + "</code> untuk memantau.",
-                    )
-                    result_sent = True
-                except Exception as error:
-                    print(f"Telegram message failed: {error}", flush=True)
-                if not result_sent:
-                    self.set_selected_product(chat_id, product)
-                    self.safe_send_message(chat_id, "\u26a0\ufe0f Pesanan sudah dibuat, tetapi pesan gagal dikirim. Kirim <code>/status " + str(order['invoice']) + "</code> untuk memantau.")
+                self._open_order_review(chat_id, self._selected_products[chat_id], text)
                 return
             if command.isdigit() and (chat_id in self._catalog_numbers or chat_id in self._deposit_amounts):
                 catalog = self._catalog_numbers.get(chat_id, [])
@@ -1027,7 +1581,7 @@ class TelegramStoreBot:
                     self.set_selected_product(chat_id, product)
                     self.send_message(
                         chat_id,
-                        f"Produk dipilih: <b>{product['product_name']}</b>\n"
+                        f"Produk dipilih: <b>{html.escape(compact_product_name(str(product['product_name'])))}</b>\n"
                         f"Harga: <code>{TelegramStoreService.format_rupiah(int(product.get('sale_price', product.get('price', 0))))}</code>\n\n"
                         "Kirim nomor tujuan sekarang.",
                         {"remove_keyboard": True},
@@ -1042,12 +1596,16 @@ class TelegramStoreBot:
                     self._drop_state(chat_id, 'deposit_amounts')
                     self.send_message(
                         chat_id,
-                        f"<b>Pilih Bank</b>\n\nDeposit: <b>{TelegramStoreService.format_rupiah(amount)}</b>",
+        format_bank_menu(amount),
                         bank_keyboard(amount, getattr(self, "mode", "prod")),
                     )
                     return
                 if command.isdigit() and chat_id in self._catalog_numbers:
-                    self.send_message(chat_id, "Nomor produk tidak ada di daftar. Ketik /produk untuk memuat ulang.")
+                    self.send_message(
+                        chat_id,
+                        "Nomor produk tidak ada di daftar. Ketik /produk untuk memuat ulang.",
+                        recovery_keyboard(),
+                    )
                     return
             if command == "perintah":
                 self.send_start_dashboard(chat_id)
@@ -1075,7 +1633,7 @@ class TelegramStoreBot:
                 self._drop_state(chat_id, 'deposit_amounts')
                 self.send_message(
                     chat_id,
-                    f"<b>Pilih Bank</b>\n\nDeposit: <b>{TelegramStoreService.format_rupiah(amount)}</b>",
+                    format_bank_menu(amount),
                     bank_keyboard(amount, getattr(self, "mode", "prod")),
                 )
                 return
@@ -1093,7 +1651,7 @@ class TelegramStoreBot:
                 self._drop_state(chat_id, 'deposit_amounts')
                 self.send_message(
                     chat_id,
-                    f"<b>Pilih Bank</b>\n\nDeposit: <b>{TelegramStoreService.format_rupiah(typed_amount)}</b>",
+                    format_bank_menu(typed_amount),
                     bank_keyboard(typed_amount, getattr(self, "mode", "prod")),
                 )
                 return
@@ -1117,17 +1675,33 @@ class TelegramStoreBot:
             elif command in {"produk", "product"}:
                 self.safe_send_message(chat_id, "⏳ <b>Memuat produk…</b>")
                 try:
-                    products = self.service.list_products(" ".join(args))
+                    products = self.service.list_products(
+                        " ".join(args), limit=CATALOG_FETCH_LIMIT
+                    )
                 except Exception as error:
-                    self.send_message(chat_id, f"Daftar produk gagal dimuat: {error}")
+                    self.send_message(
+                        chat_id,
+                        "❌ <b>Daftar produk gagal dimuat</b>\n\n"
+                        f"{html.escape(str(getattr(error, 'reason', error)))}\n\n"
+                        "Coba lagi, atau buka menu utama.",
+                        recovery_keyboard(),
+                    )
                     return
                 ordered = sorted(products, key=product_priority)
                 self.clear_selected_product(chat_id)
                 self.set_catalog(chat_id, ordered)
                 if not products:
-                    self.send_message(chat_id, "Produk tidak ditemukan.")
+                    self.send_message(
+                        chat_id,
+                        "Produk tidak ditemukan. Coba kata kunci lain.",
+                        recovery_keyboard(),
+                    )
                     return
-                self.send_message(chat_id, format_product_list(ordered), product_keypad(ordered))
+                self.send_message(
+                    chat_id,
+                    format_product_list(ordered, 1),
+                    product_page_keyboard(ordered, 1),
+                )
             elif command == "pilih":
                 if not args:
                     self.send_message(chat_id, "Format: /pilih <SKU>")
@@ -1144,7 +1718,7 @@ class TelegramStoreBot:
                 harga = int(product.get("sale_price", product.get("price", 0)))
                 self.send_message(
                     chat_id,
-                    f"Produk dipilih: <b>{product['product_name']}</b>\n"
+                    f"Produk dipilih: <b>{html.escape(compact_product_name(str(product['product_name'])))}</b>\n"
                     f"Harga: <code>{TelegramStoreService.format_rupiah(harga)}</code>\n\n"
                     "Kirim nomor tujuan sekarang.",
                     {"remove_keyboard": True},
@@ -1177,7 +1751,7 @@ class TelegramStoreBot:
                     chat_id,
                     "<b>Pesanan Dibuat</b>\n\n"
                     f"Invoice: <code>{order['invoice']}</code>\n"
-                    f"Produk: <b>{order['product']}</b>\n"
+                        f"Produk: <b>{product_display_name(order['product'])}</b>\n"
                     f"Status: <b>{order['status']}</b>\n\n"
                     "Gunakan <code>/status " + str(order['invoice']) + "</code> untuk memantau.",
                 )
@@ -1215,40 +1789,10 @@ class TelegramStoreBot:
                     return
                 self.safe_send_message(chat_id, "⏳ <b>Memeriksa status…</b>")
                 order = self.service.status(invoice)
-                provider_error = order.get("provider_error")
-                if provider_error:
-                    # Provider menolak cek status; order lokal tidak diubah.
-                    # Tampilkan alasan sebenarnya supaya user tahu ini bukan
-                    # status transaksi, melainkan blocker koneksi/whitelist.
-                    detail = (
-                        "<b>Status Transaksi</b>\n\n"
-                        f"Saldo: {format_balance(balance)}\n"
-                        f"Invoice: <code>{order['invoice']}</code>\n"
-                        f"Status: <b>{order['status']}</b> (data lokal)\n\n"
-                        "<b>Cek status ke provider gagal</b>\n"
-                        f"{html.escape(str(provider_error))}"
-                    )
-                else:
-                    detail = (
-                        "<b>Status Transaksi</b>\n\n"
-                        f"Saldo: {format_balance(balance)}\n"
-                        f"Invoice: <code>{order['invoice']}</code>\n"
-                        f"Status: <b>{order['status']}</b>\n"
-                        f"Pesan: {order['message']}"
-                    )
                 self.safe_send_message(
                     chat_id,
-                    detail,
-                    {
-                        "inline_keyboard": [
-                            [
-                                {
-                                    "text": "Refresh",
-                                    "callback_data": f"/status {order['invoice']}",
-                                }
-                            ]
-                        ]
-                    },
+                    status_screen_text(order, balance, order.get("provider_error")),
+                    order_status_keyboard(str(order["invoice"]), order["status"]),
                 )
             elif command in {"saldo", "tambahsaldo"}:
                 self._deposit_flow_ids[chat_id] = (
@@ -1457,7 +2001,8 @@ class TelegramStoreBot:
                     self.set_deposit_bank(chat_id, amount, bank)
                     self.send_message(
                         chat_id,
-                        f"<b>Deposit {TelegramStoreService.format_rupiah(amount)}</b>\n\n"
+                        f"<b>Deposit {TelegramStoreService.format_rupiah(amount)}</b>\n"
+                        f"Langkah {DEPOSIT_STEP_TOTAL} dari {DEPOSIT_STEP_TOTAL}\n\n"
                         f"Bank: <b>{bank}</b>\n"
                         "Kirim nama pemilik rekening.",
                     )
@@ -1472,7 +2017,7 @@ class TelegramStoreBot:
                     self.clear_deposit_bank(chat_id)
                     self.send_message(
                         chat_id,
-                        f"<b>Pilih Bank</b>\n\nDeposit: <b>{TelegramStoreService.format_rupiah(amount)}</b>",
+                        format_bank_menu(amount),
                         bank_keyboard(amount, getattr(self, "mode", "prod")),
                     )
                     return
@@ -1495,7 +2040,8 @@ class TelegramStoreBot:
                     self.set_deposit_bank(chat_id, amount, bank)
                     self.send_message(
                         chat_id,
-                        f"<b>Deposit {TelegramStoreService.format_rupiah(amount)}</b>\n\n"
+                        f"<b>Deposit {TelegramStoreService.format_rupiah(amount)}</b>\n"
+                        f"Langkah {DEPOSIT_STEP_TOTAL} dari {DEPOSIT_STEP_TOTAL}\n\n"
                         f"Bank: <b>{bank}</b>\n"
                         "Kirim nama pemilik rekening.",
                     )

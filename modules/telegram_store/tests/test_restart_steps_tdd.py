@@ -98,6 +98,15 @@ class RestartStepsTddTests(unittest.TestCase):
         restarted.handle_update(
             {"message": {"chat": {"id": CHAT_ID}, "text": "081234567890"}}
         )
+        restarted.handle_update(
+            {
+                "callback_query": {
+                    "id": "cb-pay",
+                    "data": "v1:pay",
+                    "message": {"chat": {"id": CHAT_ID}},
+                }
+            }
+        )
 
         self.assertIn("Pesanan Dibuat", sent[-1][1])
         self.assertEqual(1, len(self.provider.created))

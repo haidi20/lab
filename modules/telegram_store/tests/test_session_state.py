@@ -36,6 +36,17 @@ class SessionStateTests(unittest.TestCase):
         )
         return bot, sent
 
+    def pay(self, bot: TelegramStoreBot, chat_id: int) -> None:
+        bot.handle_update(
+            {
+                "callback_query": {
+                    "id": f"cb-pay-{chat_id}",
+                    "data": "v1:pay",
+                    "message": {"chat": {"id": chat_id}},
+                }
+            }
+        )
+
     def test_selection_survives_bot_restart(self) -> None:
         service = self.service([product("tsel10", "Telkomsel 10.000")])
         first, _ = self.bot(service)
@@ -43,6 +54,7 @@ class SessionStateTests(unittest.TestCase):
 
         restarted, sent = self.bot(service)
         restarted.handle_update({"message": {"chat": {"id": 41}, "text": "081234567890"}})
+        self.pay(restarted, 41)
 
         self.assertIn("Pesanan Dibuat", sent[-1])
         self.assertEqual(1, len(service.digiflazz.created))
@@ -85,6 +97,8 @@ class SessionStateTests(unittest.TestCase):
         bot.handle_update({"message": {"chat": {"id": 52}, "text": "/pilih pln50"}})
         bot.handle_update({"message": {"chat": {"id": 51}, "text": "081234567890"}})
         bot.handle_update({"message": {"chat": {"id": 52}, "text": "530000000001"}})
+        self.pay(bot, 51)
+        self.pay(bot, 52)
 
         skus = {item["sku"] for item in bot.service.digiflazz.created}
         self.assertEqual({"tsel10", "pln50"}, skus)

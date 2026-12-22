@@ -119,7 +119,7 @@ class TopUpDashboardFlowTddTests(unittest.TestCase):
         self.send("/start")
         self.assertTrue(self.last_text().startswith(SANDBOX_LABEL))
         self.assertIn("Rp 1.000.000", self.dashboard_balance())
-        self.assertIn("Telkomsel 10.000", self.last_text())
+        self.assertIn("Telkomsel 10K", self.last_text())
         self.assertLess(
             self.last_text().index("<b>Saldo</b>"),
             self.last_text().index("<b>Pilih Produk</b>"),
@@ -213,8 +213,9 @@ class TopUpDashboardFlowTddTests(unittest.TestCase):
         self.click(f"/ceksaldo {ticket_no}")
 
         self.send("/start")
-        self.press("1")
+        self.press("Telkomsel 10K")
         self.send(CUSTOMER)
+        self.click("v1:pay")
 
         self.assertIn("<b>Pesanan Dibuat</b>", self.last_text())
         self.assertEqual(1, len(self.provider.created))

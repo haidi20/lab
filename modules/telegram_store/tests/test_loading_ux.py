@@ -91,7 +91,8 @@ class LoadingUxTests(unittest.TestCase):
         def send_message(chat_id: int, text: str, reply_markup=None) -> None:
             nonlocal send_calls
             send_calls += 1
-            if send_calls == 2:
+            # 1: review, 2: "memproses", 3: hasil pesanan.
+            if send_calls == 3:
                 raise RuntimeError("result message unavailable")
 
         bot = TelegramStoreBot(
@@ -103,6 +104,15 @@ class LoadingUxTests(unittest.TestCase):
         bot._selected_products[101] = {"buyer_sku_code": "BRIZZI5", "product_name": "Brizzi 5", "price": 6200}
 
         bot.handle_update({"message": {"chat": {"id": 101}, "text": "081234554320"}})
+        bot.handle_update(
+            {
+                "callback_query": {
+                    "id": "cb-pay",
+                    "data": "v1:pay",
+                    "message": {"chat": {"id": 101}},
+                }
+            }
+        )
 
         self.assertIn(101, bot._selected_products)
         self.assertEqual("BRIZZI5", bot._selected_products[101]["buyer_sku_code"])

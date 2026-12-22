@@ -40,7 +40,7 @@ class ProductListLayoutTddTests(unittest.TestCase):
             [{**product("byu10", "by.U 10.000", brand="by.U"), "sale_price": 11_438}]
         )
 
-        self.assertIn("1. <b>by.U 10.000</b>", text)
+        self.assertIn("1. <b>by.U 10K</b>", text)
         self.assertIn("Rp 11.438", text)
         self.assertNotIn("byu10", text)
         self.assertNotIn("<code>", text)
@@ -57,7 +57,7 @@ class ProductListLayoutTddTests(unittest.TestCase):
         self.assertNotIn("tsel10", text)
         self.assertNotIn("tsel25", text)
         self.assertNotIn("TELKOMSEL", text)
-        self.assertIn("2. <b>Telkomsel 25.000</b>", text)
+        self.assertIn("2. <b>Telkomsel 25K</b>", text)
         self.assertIn("Rp 27.750", text)
 
     def test_start_dashboard_products_have_no_sku_or_brand_line(self) -> None:
@@ -67,7 +67,7 @@ class ProductListLayoutTddTests(unittest.TestCase):
             bot_username="@hn_assistent_bot",
         )
 
-        self.assertIn("1. <b>by.U 10.000</b>", text)
+        self.assertIn("1. <b>by.U 10K</b>", text)
         self.assertIn("Rp 11.438", text)
         self.assertNotIn("byu10", text)
         self.assertNotIn("\u2022", text)
@@ -78,7 +78,7 @@ class ProductListLayoutTddTests(unittest.TestCase):
         self.bot.handle_update({"message": {"chat": {"id": CHAT_ID}, "text": "/produk"}})
 
         text = self.sent[-1][1]
-        self.assertIn("1. <b>by.U 10.000</b>", text)
+        self.assertIn("1. <b>by.U 10K</b>", text)
         self.assertNotIn("byu10", text)
         self.assertNotIn("<code>", text)
 
@@ -86,7 +86,7 @@ class ProductListLayoutTddTests(unittest.TestCase):
         self.bot.handle_update({"message": {"chat": {"id": CHAT_ID}, "text": "/start"}})
 
         text = self.sent[-1][1]
-        self.assertIn("1. <b>by.U 10.000</b>", text)
+        self.assertIn("1. <b>by.U 10K</b>", text)
         self.assertNotIn("byu10", text)
         product_section = text.split("<b>Pilih Produk</b>", 1)[1]
         self.assertNotIn("<code>", product_section)
@@ -96,7 +96,7 @@ class ProductListLayoutTddTests(unittest.TestCase):
         self.bot.handle_update({"message": {"chat": {"id": CHAT_ID}, "text": "1"}})
 
         text = self.sent[-1][1]
-        self.assertIn("Produk dipilih: <b>by.U 10.000</b>", text)
+        self.assertIn("Produk dipilih: <b>by.U 10K</b>", text)
         self.assertIn("Rp 11.100", text)
         self.assertNotIn("byu10", text)
         self.assertNotIn("SKU", text)
